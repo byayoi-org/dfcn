@@ -116,6 +116,9 @@ static void native_dfhack_graphics_display(void *renderer) {
     // producer therefore cannot create a T -> M blocking lock inversion.
     TranslationStateScope translation;
     NativeDfhackDisplayOwnershipScope ownership(renderer);
+#ifdef _WIN32
+    g_native_sdl3_display_incomplete = !ownership.valid();
+#endif
     if (!ownership.valid()) return;
     {
         struct OverlayReadScope {

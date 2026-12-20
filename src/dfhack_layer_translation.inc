@@ -20,6 +20,10 @@ static bool native_dfhack_translation_layout_compatible(
         const NativeDfhackLayerStorage &source, const NativeDfhackLayerStorage &latest) noexcept {
     if (!source.ready || !latest.ready || !source.graphics || !latest.graphics ||
             source.page_revision != latest.page_revision) return false;
+    // An overlay can close without changing the underlying viewscreen.
+    // Do not replay its window frame over an already empty submission.
+    if (source.translation_content_ready && latest.translation_content_ready &&
+            source.translation_has_content != latest.translation_has_content) return false;
     const auto &a = *source.graphics;
     const auto &b = *latest.graphics;
     if (source.realms_popups.size() != latest.realms_popups.size()) return false;

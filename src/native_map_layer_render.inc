@@ -73,9 +73,10 @@ public:
                 g_native_map_layer.foreground.dimx != gps->dimx ||
                 g_native_map_layer.foreground.dimy != gps->dimy) {
 #ifdef _WIN32
-            // A producer/buffer transition may leave this display without a
-            // retained map. Incremental drawing cannot rebuild a swap image.
-            if (gps && native_gameplay_map_screen(true))
+            // Menus and transitions draw directly to the SDL3 backbuffer too.
+            // update_all skips empty cells and the margins above/left of the
+            // centered grid. Only the full display path clears those pixels.
+            if (gps)
                 gps->force_full_display_count = std::max<int16_t>(gps->force_full_display_count, 1);
 #endif
             g_native_map_target_serial = g_native_map_target_layout = 0;
@@ -194,14 +195,19 @@ public:
         if (!entered_) return;
         if (bound_) {
 #ifdef _WIN32
-            // Copy the full base image before the native UI pass.
+            // The retained texture covers the logical image. Clear the
+            // physical window as well, including any letterbox margins.
             const SDL_FRect destination{0, 0, float(width_), float(height_)};
             const bool copied = state_->bind_composite(width_, height_) &&
+                (state_->target || (SDL_SetRenderDrawColor(renderer_, 0, 0, 0, 255) == 0 &&
+                    SDL_RenderClear(renderer_) == 0)) &&
                 sdl3_render.render_texture(renderer_, g_native_map_target.texture,
                     nullptr, &destination);
             state_->restore();
             if (!copied) {
-                // Do not keep submitting a failed target every frame.
+                // Keep the last complete frame on screen until direct drawing
+                // has rebuilt the background underneath the UI.
+                g_native_sdl3_display_incomplete = true;
                 // Resume retained drawing on resize or renderer reset.
                 g_native_map_direct = true;
                 g_native_map_target_serial = g_native_map_target_layout = 0;

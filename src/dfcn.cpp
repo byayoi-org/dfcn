@@ -45258,6 +45258,9 @@ static RenderCopyFn g_real_copy = nullptr;
 static uintptr_t g_base_glyph_return = 0;
 #ifdef _WIN32
 static uintptr_t g_lower_tile_return = 0;
+// The game calls Present even when display could not paint this frame.
+// A pinned graphics header can outlive the window pixels it described.
+static thread_local bool g_native_sdl3_display_incomplete = false;
 #endif
 static uintptr_t g_top_glyph_return = 0;
 static uintptr_t g_full_top_glyph_return = 0;
@@ -45325,10 +45328,15 @@ extern "C" void dfcn_render_present(SDL_Renderer *renderer) {
     // until the completed composite has been submitted to SDL. Native
     // Present does not access translation state and may wait for the GPU.
     SlowBoundaryTiming boundary("present boundary");
-    if (native_dfhack_display_inputs_active() && !native_dfhack_render_read_graphics()) {
+    const bool missing_inputs = native_dfhack_display_inputs_active() && !native_dfhack_render_read_graphics();
+#ifdef _WIN32
+    if (missing_inputs || g_native_sdl3_display_incomplete) return;
+#else
+    if (missing_inputs) {
         if (g_real_present) g_real_present(renderer);
         return;
     }
+#endif
     {
         TranslationStateScope translation;
         struct GraphicsReadScope {
