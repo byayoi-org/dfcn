@@ -2,8 +2,9 @@ DFCN · 矮人要塞简体中文汉化
 Byayoi 同人社区：https://byayoi.org/
 GitHub：https://github.com/byayoi-org/dfcn
 Releases：https://github.com/byayoi-org/dfcn/releases
+笼养食草动物的放牧与喂食指南：https://github.com/byayoi-org/dfcn/blob/main/docs/caged-grazers.zh-CN.md
 
-当前工坊版本：53.18-20261220（2026-12-20）。完整更新日志见本目录 CHANGELOG.txt。
+当前工坊版本：53.18-20261221（2026-12-21）。完整更新日志见本目录 CHANGELOG.txt。
 适用：Windows x64，Dwarf Fortress Steam 版与官网免费版 53.18 / 53.17 / 53.16。
 运行文件位于 DFCN/。Shift+F6 可临时停用或恢复扩展数据；Shift+F5 再次开启时重新读取核心与数据。
 首次订阅后运行 install.bat 自动安装引导；无需在创建世界时启用本工坊项目。

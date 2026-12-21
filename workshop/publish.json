@@ -10,8 +10,8 @@
     "Chinese"
   ],
   "visibility": 0,
-  "changelog": "- 修复 Windows 下切换界面时，画面顶部偶尔闪过一条横线、窗口边缘残留上一界面内容的问题。\n- 修复关闭 DFHack 浮窗后，画面上仍短暂显示旧窗框的问题。",
-  "release_tag": "v53.18-20261220",
-  "release_url": "https://github.com/byayoi-org/dfcn/releases/tag/v53.18-20261220",
+  "changelog": "- Windows 版恢复使用游戏自带的图形库。\n- 工坊安装时会自动备份并更新旧版引导文件。\n- 新增笼养食草动物的放牧与喂食指南。",
+  "release_tag": "v53.18-20261221",
+  "release_url": "https://github.com/byayoi-org/dfcn/releases/tag/v53.18-20261221",
   "github_url": "https://github.com/byayoi-org/dfcn"
 }
