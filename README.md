@@ -90,6 +90,8 @@ Windows 本版可用 **Shift+F6** 临时停用或恢复全部扩展数据，并�
 
 [如何召唤梦魇](docs/nightmare-summoning.zh-CN.md)
 
+[加固城墙的选材、抗冲车能力与价值](docs/reinforced-wall.zh-CN.md) · [下载材料组合计算表（Excel）](outputs/01a2a223-e7b0-78b3-a2dd-2e87d15eb92e/加固城墙材料强度与价值.xlsx?raw=true)
+
 ## 维护者打包
 
 打包使用已有 Windows 编译产物和运行数据。执行根目录的 `package-workshop.cmd`，或使用 Windows PowerShell 执行 `-File tools/package-workshop.ps1`。发布汉化本体时使用 `-File tools/package-workshop.ps1 -BaseOnly`，生成本体的 Windows 整包、工坊包与独立原生模组包，跳过汉化数据扩展和语义模型。打包不编译代码，也不需要下载 Linux 运行包。
