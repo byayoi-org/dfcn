@@ -1,0 +1,11 @@
+﻿行	图示类别	图中文字	候选英文_非原始记录	候选词槽_WORD.词性ID	可解释的领域示例	说明
+1	诗歌形式	诗人之球体	The Orb of Poets	N ORB.0 + Q POET.1	POETRY	POET 的 Q 只有复数，排除双复数后中心用 orb。
+2	诗歌形式	缕之风格	The Style of Wisps	N STYLE.0 + Q WISP.1	POETRY	WISP 的 Q 只有 wisps，中心取 style。
+3	诗歌形式	统治者之开膛者	The Eviscerator of Rulers	N EVISCERATE.0 + Q RULER.1	WAR	不是默认诗歌池。选战争题材即可，也可能来自特定人物、概念或组合领域。
+4	音乐形式	藏红花黄的论铃	The Saffron of Bells	N SAFFRON.0 + Q BELL.1	MUSIC	最能解释多出的“论”。The Saffron Bell / Bells 亦合法，但没有 of，单靠形容词与中心词解释不了“论”。
+5	音乐形式	闪耀之游戏	The Play of Sparkles	N PLAY PERFORM.0 + Q SPARKLE.1	MUSIC	Play(s) of Sparkling、Glittering、Scintillating 等也可成立。默认池的 play 是表演义，不是 PLAY FUN 或 GAME。
+6	音乐形式	巨石的奢侈	The Cyclopean Luxury / The Cyclopean Luxuries	A CYCLOPEAN.2 + N LUXURY.0/1	MUSIC	cyclopean 作形容词，中文不能判定中心词单复数。
+7	音乐形式	焦灼的争斗	The Singed Strife / The Singed Combat	A SINGE.2 + N STRIFE.0 或 COMBAT.0	CHAOS / NIGHTMARES / REVENGE / VALOR / WAR	若按这些词拆分，需非默认音乐池；五个单领域都显式包含 VIOLENT。不能据此锁定人物或用途。
+8	音乐形式	芬香的奇迹	The Fragrant Wonder / The Fragrant Wonders	A FRAGRANCE.2 + N WONDER_NOUN.0/1	MUSIC	均由 FLOWERY 提供，无法确定名词单复数。
+9	音乐形式	丝的香	The Silken Incense / The Silky Incense（也可用 Incenses）	A SILK.2 或 SILKY.2 + N INCENSE.0/1	MUSIC	silken 和 silky 对应两个 WORD；中文都可用“丝”。
+10	音乐形式	鲜红的草地	The Cardinal Meadow	A CARDINAL_COLOR.2 + N MEADOW.0	MUSIC	cardinal 为颜色；MEADOW 允许复数作 Q，但 N 只允许单数。
