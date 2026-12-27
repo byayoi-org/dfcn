@@ -27,6 +27,7 @@ class NativeIdentityTranslationJobs {
             // world lookup on this worker. The SDL replay supplies those rare
             // government/title fields under its existing native read scope.
             try {
+                dfcn::flame::Scope profile_scope("NativeIdentityTranslationJobs::work");
                 DfhackTranslationThreadScope owned_inputs;
                 run();
             } catch (...) {}

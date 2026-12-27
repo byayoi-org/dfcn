@@ -1,10 +1,13 @@
 #pragma once
 
+#include "flamegraph.h"
+
 #include <atomic>
 #include <cstddef>
 #include <limits>
 #include <memory>
 #include <optional>
+#include <source_location>
 #include <string>
 #include <string_view>
 #include <unordered_map>
@@ -98,11 +101,14 @@ public:
 };
 
 class TranslationWorkFrame {
+    flame::Scope profile_;
     TranslationWorkState *state_ = active_translation_work;
     std::string_view previous_stage_;
     std::string_view previous_input_;
 public:
-    TranslationWorkFrame(std::string_view stage = {}, std::string_view input = {}) {
+    TranslationWorkFrame(std::string_view stage = {}, std::string_view input = {},
+            const std::source_location caller = std::source_location::current())
+        : profile_(caller.function_name()) {
         if (state_) {
             previous_stage_ = state_->stage;
             previous_input_ = state_->input;
@@ -131,6 +137,9 @@ public:
             state_->input = previous_input_;
         }
     }
+    // Reuse the current recursive frame. Only static labels, never the
+    // translation source or the dynamically selected grammar identifier.
+    void profile_stage(const char *label) noexcept { profile_.rename(label); }
     TranslationWorkFrame(const TranslationWorkFrame &) = delete;
     TranslationWorkFrame &operator=(const TranslationWorkFrame &) = delete;
 };

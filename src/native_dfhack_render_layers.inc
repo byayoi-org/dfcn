@@ -170,6 +170,7 @@ static bool native_dfhack_render_game_method(uintptr_t address) noexcept {
 
 static void native_dfhack_render_custom_callback(void *screen, uint32_t tick) {
     NativeInputCallbackScope callback;
+    flame::Scope profile("汉化 · DFHack 插件视图捕获");
     NativeDfhackRenderMethod method = nullptr;
     void **table = nullptr;
     if (!screen || !native_history_copy(reinterpret_cast<uintptr_t>(screen), table) || !table) return;
@@ -187,10 +188,12 @@ static void native_dfhack_render_custom_callback(void *screen, uint32_t tick) {
     NativeDfhackFrameTransactionScope transaction(enabled, screen);
     NativeDfhackRenderForeignContentScope content(enabled);
     NativeDfhackRenderFrame foreign(enabled);
+    flame::ProducerScope render("DFHack · 插件视图绘制");
     callback.call_native([&] { method(screen, tick); });
 }
 
 static bool native_dfhack_render_ensure_custom(void *screen) {
+    flame::RefreshStep custom("维护自定义视图挂钩");
     auto &api = g_native_dfhack_render_api;
     if (!screen || !api.foreign_screen(screen) || api.identity(screen)) return true;
     void **table = nullptr;
@@ -225,6 +228,7 @@ static void native_dfhack_render_link_callback(void *screen, uint32_t tick,
     NativeInputCallbackScope callback;
     const auto method = reinterpret_cast<NativeDfhackRenderMethod>(context ? context->chain : 0);
     if (!method) return;
+    flame::Scope profile("共用 · 视图绘制链");
     void *chain_this = reinterpret_cast<void *>(reinterpret_cast<uintptr_t>(screen) +
         static_cast<intptr_t>(context->this_shift));
     if (!native_dfhack_render_capture_enabled()) {
@@ -246,6 +250,7 @@ static void native_dfhack_render_link_callback(void *screen, uint32_t tick,
         // Only the game's method receives native output pointers. Inherited
         // plugin/sentinel chains stay private until their own game boundary.
         NativeDfhackNativeRenderSegment native;
+        flame::ProducerScope render(flame::ProducerScope::native_view);
         callback.call_native([&] { method(chain_this, tick); });
     } else if (!context->bottom && context->native_only &&
             !native_dfhack_render_link_changed(*context) &&
@@ -254,14 +259,18 @@ static void native_dfhack_render_link_callback(void *screen, uint32_t tick,
         // Our top/bottom sentinels also exist on unmodified game viewscreens.
         // Passing through their known native-only chain requires no private
         // layer switch at either side of the game render.
+        flame::ProducerScope render(native_method ? flame::ProducerScope::native_view : "共用 · 原版视图转发");
         callback.call_native([&] { method(chain_this, tick); });
     } else {
         NativeDfhackRenderFrame foreign(true);
+        // Private output can also wrap a relay to a native parent.
+        flame::ProducerScope render(native_method ? flame::ProducerScope::native_view : flame::ProducerScope::chain);
         callback.call_native([&] { method(chain_this, tick); });
     }
 }
 
 static bool native_dfhack_prepare_render_link_relay(NativeDfhackRenderLinkContext *context) {
+    flame::RefreshStep relay_step("准备绘制链中继");
     constexpr const char *label = "DFHack render-layer native relay";
 #ifdef _WIN32
     using AddFunctionTable = BOOLEAN (WINAPI *)(PRUNTIME_FUNCTION, DWORD, DWORD64);
@@ -279,8 +288,10 @@ static bool native_dfhack_prepare_render_link_relay(NativeDfhackRenderLinkContex
     range.include(reinterpret_cast<uintptr_t>(g_native_dfhack_render_api.construct));
 #endif
     size_t allocation = 0;
+    relay_step.next("分配中继内存");
     auto *memory = static_cast<unsigned char *>(allocate_native_relay(range, 0x228, &allocation, label));
     if (!memory) return false;
+    relay_step.next("生成中继代码");
     const auto emit = [&](std::initializer_list<unsigned char> bytes) { code.insert(code.end(), bytes); };
     const auto load_context = [&] {
         emit({0x49,0xba});
@@ -317,6 +328,7 @@ static bool native_dfhack_prepare_render_link_relay(NativeDfhackRenderLinkContex
     emit({0xf0,0x41,0xff,0x4a,0x08,0x48,0x83,0xc4,0x08,0xc3});
 #endif
     std::copy(code.begin(), code.end(), memory);
+    relay_step.next("封装与注册中继");
 #ifdef _WIN32
     auto *table = reinterpret_cast<PRUNTIME_FUNCTION>(memory + 0x200);
     *table = RUNTIME_FUNCTION{};
@@ -336,6 +348,7 @@ static bool native_dfhack_prepare_render_link_relay(NativeDfhackRenderLinkContex
 }
 
 static std::string_view native_dfhack_render_name(const void *host) noexcept {
+    flame::RefreshStep name_read("读取宿主类型名");
     const auto getter = g_native_dfhack_render_api.name;
     const char *name = getter && host ? getter(host) : nullptr;
     if (!name) return {};
@@ -349,19 +362,25 @@ static std::string_view native_dfhack_render_name(const void *host) noexcept {
 
 static bool native_dfhack_render_ensure_host(const void *host, bool foreign_content) {
     auto &api = g_native_dfhack_render_api;
+    flame::RefreshStep table("DFHack · 查询宿主虚表");
     if (!host || !api.table(host)) return false;
+    table.stop();
     for (bool bottom : {true, false}) {
         auto it = std::find_if(g_native_dfhack_render_links.begin(), g_native_dfhack_render_links.end(),
             [&](const auto *link) { return link->host == host && link->bottom == bottom && link->object; });
         if (it != g_native_dfhack_render_links.end()) {
             auto *link = *it;
             link->foreign_content = foreign_content;
-            if (!api.registry.applied(link->object) && !api.registry.apply_function()(link->object, true)) return false;
+            if (!api.registry.applied(link->object)) {
+                flame::RefreshStep restore("DFHack · 恢复现有挂钩 apply");
+                if (!api.registry.apply_function()(link->object, true)) return false;
+            }
             if (!api.registry.applied(link->object)) return false;
             std::atomic_ref<uintptr_t>(link->helper).store(
                 reinterpret_cast<uintptr_t>(&native_dfhack_render_link_callback), std::memory_order_seq_cst);
             continue;
         }
+        flame::RefreshStep create("新建绘制链节点");
         g_native_dfhack_render_links.reserve(g_native_dfhack_render_links.size() + 1);
 #ifdef _WIN32
         auto *link = static_cast<NativeDfhackRenderLinkContext *>(HeapAlloc(
@@ -388,13 +407,20 @@ static bool native_dfhack_render_ensure_host(const void *host, bool foreign_cont
         link->object = std::calloc(1, 0xb0);
 #endif
         if (!link->object) return false;
-        api.construct(link->object, host, 3, link->relay, &link->chain,
-            bottom ? INT_MIN : INT_MAX, bottom ? "dfcn native render segment" : "dfcn DFHack render layer");
+        {
+            flame::RefreshStep construct("DFHack · 构造绘制挂钩");
+            api.construct(link->object, host, 3, link->relay, &link->chain,
+                bottom ? INT_MIN : INT_MAX, bottom ? "dfcn native render segment" : "dfcn DFHack render layer");
+        }
         g_native_dfhack_render_links.push_back(link);
         g_native_dfhack_render_objects_live.fetch_add(1, std::memory_order_release);
         std::atomic_ref<uintptr_t>(link->helper).store(
             reinterpret_cast<uintptr_t>(&native_dfhack_render_link_callback), std::memory_order_seq_cst);
-        if (!api.registry.apply_function()(link->object, true) || !api.registry.applied(link->object)) return false;
+        {
+            flame::RefreshStep apply("DFHack · 安装新挂钩 apply");
+            if (!api.registry.apply_function()(link->object, true)) return false;
+        }
+        if (!api.registry.applied(link->object)) return false;
     }
     return true;
 }
@@ -456,15 +482,89 @@ static bool native_dfhack_render_place_bottom(NativeDfhackRenderLinkContext &bot
     // bookkeeping, while the loader ends with each user's enabled intent true.
     bool success = true;
     for (auto it = plugins.rbegin(); it != plugins.rend(); ++it) {
+        flame::RefreshStep remove("DFHack · 底端重排 remove");
         registry.remove_function()(*it);
+        remove.stop();
         if (registry.applied(*it)) { success = false; break; }
     }
-    for (auto *plugin : plugins)
-        if (!registry.apply_function()(plugin, true) || !registry.applied(plugin)) success = false;
+    for (auto *plugin : plugins) {
+        flame::RefreshStep apply("DFHack · 底端重排 apply");
+        const bool applied = registry.apply_function()(plugin, true);
+        apply.stop();
+        if (!applied || !registry.applied(plugin)) success = false;
+    }
     return success;
 }
 
-static bool native_dfhack_render_refresh(bool reorder) noexcept {
+enum class NativeDfhackRefreshSource { BeforeUpdate, AfterUpdate, LuaView };
+
+#ifdef _WIN32
+// Optional detail inside the already observed doUpdate. Follow its direct
+// calls to the public DLL entries, including any resident switch detours.
+// Never replace the switch's onUpdate entry or walk its live plugin list.
+namespace native_dfhack_update_trace {
+using StateChange = void (*)(void *, void *, int);
+static StateChange state_change;
+static NativeDfhackRenderUpdate update, plugins;
+static NativeCallHook calls;
+static bool attempted = false;
+static constexpr char label[] = "DFHack update timing";
+
+static void state_callback(void *core, void *console, int event) {
+    NativeInputCallbackScope callback;
+    const char *name = "DFHack · onStateChange · 其他";
+    switch (event) {
+    case 0: case 1: name = "DFHack · onStateChange · 世界载入或卸载"; break;
+    case 2: case 3: name = "DFHack · onStateChange · 地图载入或卸载"; break;
+    case 4: name = "DFHack · onStateChange · 视图切换"; break;
+    case 7: case 8: name = "DFHack · onStateChange · 暂停或继续"; break;
+    }
+    flame::ProducerScope phase(name);
+    callback.call_native([&] { state_change(core, console, event); });
+}
+static void update_callback(void *core, void *console) {
+    NativeInputCallbackScope callback;
+    flame::ProducerScope phase(flame::ProducerScope::on_update);
+    callback.call_native([&] { update(core, console); });
+}
+static void plugins_callback(void *manager, void *console) {
+    NativeInputCallbackScope callback;
+    flame::ProducerScope phase(flame::ProducerScope::plugins);
+    callback.call_native([&] { plugins(manager, console); });
+}
+
+// Called under the render registry lock on the suspended producer, before
+// entering the original doUpdate. A different layout keeps coarse timing.
+static void observe() noexcept try {
+    if (attempted || !flame::enabled.load(std::memory_order_relaxed)) return;
+    attempted = true;
+    const auto module = static_cast<HMODULE>(g_native_dfhack_render_api.module);
+    const auto base = reinterpret_cast<uintptr_t>(module);
+    const auto outer = reinterpret_cast<uintptr_t>(GetProcAddress(module,
+        "?doUpdate@Core@DFHack@@AEAAXAEAVcolor_ostream@2@@Z"));
+    state_change = reinterpret_cast<StateChange>(GetProcAddress(module,
+        "?onStateChange@Core@DFHack@@AEAAXAEAVcolor_ostream@2@W4state_change_event@2@@Z"));
+    update = reinterpret_cast<NativeDfhackRenderUpdate>(GetProcAddress(module,
+        "?onUpdate@Core@DFHack@@AEAAXAEAVcolor_ostream@2@@Z"));
+    plugins = reinterpret_cast<NativeDfhackRenderUpdate>(GetProcAddress(module,
+        "?OnUpdate@PluginManager@DFHack@@AEAAXAEAVcolor_ostream@2@@Z"));
+    if (!outer || !state_change || !update || !plugins) return;
+    std::vector<NativeCall> edges;
+    const auto edge = [&](uintptr_t site, auto target, auto wrapper) {
+        edges.push_back({site - base, reinterpret_cast<uintptr_t>(target) - base,
+            reinterpret_cast<const void *>(wrapper)});
+    };
+    for (const uintptr_t at : {0x26b, 0x290, 0x2f2, 0x30d, 0x335})
+        edge(outer + at, state_change, &state_callback);
+    edge(outer + 0x346, update, &update_callback);
+    edge(reinterpret_cast<uintptr_t>(update) + 0x97, plugins, &plugins_callback);
+    // NativeCallHook validates every CALL and its exact target before writing.
+    calls.install(base, edges, label);
+} catch (...) { /* Profiling cannot disable native update or private output. */ }
+} // namespace native_dfhack_update_trace
+#endif
+
+static bool native_dfhack_render_refresh(NativeDfhackRefreshSource source) noexcept {
     // The resident switch defers apply(true) while DFHack is disabled: success
     // records enabled intent but intentionally leaves the native link inactive.
     // No render chain needs capture until that switch restores its hooks.
@@ -474,11 +574,24 @@ static bool native_dfhack_render_refresh(bool reorder) noexcept {
         Maintenance() { g_native_dfhack_render_maintaining = true; }
         ~Maintenance() { g_native_dfhack_render_maintaining = false; }
     } maintenance;
+    const bool reorder = source == NativeDfhackRefreshSource::AfterUpdate;
+    flame::RefreshTrace trace(reorder ? "汉化 · doUpdate 后刷新" :
+        source == NativeDfhackRefreshSource::BeforeUpdate ? "汉化 · doUpdate 前刷新" : "汉化 · Lua 视图刷新");
     try {
+        flame::RefreshStep probe("获取绘制链锁");
         std::lock_guard<std::recursive_mutex> lock(g_native_dfhack_render_mutex);
+#ifdef _WIN32
+        if (source == NativeDfhackRefreshSource::BeforeUpdate && !native_dfhack_update_trace::attempted &&
+                flame::enabled.load(std::memory_order_relaxed)) {
+            probe.next("汉化 · 接入 DFHack 更新计时");
+            native_dfhack_update_trace::observe();
+        }
+#endif
+        probe.next("定位当前视图与宿主");
         auto &api = g_native_dfhack_render_api;
         auto *screen = api.screen(false);
         const auto *current_host = screen ? api.identity(screen) : nullptr;
+        probe.next("检测绘制链变化");
         const auto revision = g_native_dfhack_render_registry_revision.load(std::memory_order_acquire);
         // The resident loader already detours apply/remove. Watch only our
         // native-maintained sentinel links instead of patching those entries
@@ -487,13 +600,23 @@ static bool native_dfhack_render_refresh(bool reorder) noexcept {
             g_native_dfhack_render_links.end(), [](const auto *link) {
                 return native_dfhack_render_link_changed(*link);
             });
-        if (revision == g_native_dfhack_render_refreshed_revision &&
-                screen == g_native_dfhack_render_refreshed_screen &&
-                current_host == g_native_dfhack_render_refreshed_host && !changed_links) return true;
-        const bool changed_registry = revision != g_native_dfhack_render_refreshed_revision || changed_links;
+        const bool revision_changed = revision != g_native_dfhack_render_refreshed_revision;
+        const bool screen_changed = screen != g_native_dfhack_render_refreshed_screen;
+        const bool host_changed = current_host != g_native_dfhack_render_refreshed_host;
+        const bool changed_registry = revision_changed || changed_links;
+        probe.stop();
+        if (!changed_registry && !screen_changed && !host_changed) {
+            trace.completed();
+            return true;
+        }
+        flame::Scope refresh("汉化 · DFHack 绘制链维护");
+        trace.maintenance(revision_changed, screen_changed, host_changed, changed_links);
         std::vector<void *> links;
         std::vector<const void *> hosts, foreign_hosts;
+        flame::RefreshStep step("获取挂钩注册表快照");
         if (!api.registry.snapshot(links)) return false;
+        trace.links(links.size());
+        step.next("扫描绘制挂钩与宿主");
         for (auto *link : links) {
             const void *host = nullptr;
             int32_t index = -1;
@@ -508,10 +631,12 @@ static bool native_dfhack_render_refresh(bool reorder) noexcept {
                 if (!own) foreign_hosts.push_back(host);
             }
         }
+        step.next("判定当前视图归属");
         g_native_dfhack_render_current_foreign.store(
             (screen && api.foreign_screen(screen)) ||
             std::find(foreign_hosts.begin(), foreign_hosts.end(), current_host) != foreign_hosts.end(),
             std::memory_order_release);
+        step.next("遍历父视图");
         std::vector<void *> seen;
         auto *parent_screen = screen;
         while (parent_screen) {
@@ -526,17 +651,22 @@ static bool native_dfhack_render_refresh(bool reorder) noexcept {
             if (!native_history_copy(reinterpret_cast<uintptr_t>(parent_screen) + 0x10, parent)) return false;
             parent_screen = parent;
         }
+        step.next("宿主排序去重");
         std::sort(hosts.begin(), hosts.end(), std::less<const void *>{});
         hosts.erase(std::unique(hosts.begin(), hosts.end()), hosts.end());
+        trace.hosts(hosts.size());
+        step.next("确保宿主绘制链");
         for (const auto *host : hosts)
             if (!native_dfhack_render_ensure_host(host,
                     std::find(foreign_hosts.begin(), foreign_hosts.end(), host) != foreign_hosts.end())) return false;
+        step.next("调整底端挂钩位置");
         for (auto *link : g_native_dfhack_render_links)
             if (link->object && link->bottom && !native_dfhack_render_place_bottom(*link)) return false;
         // Reapply the top sentinel after plugin updates so later equal-highest
         // priorities remain inside its capture boundary. The native constructor
         // and apply/remove APIs keep inherited chains and loader intent valid.
         if (reorder || changed_registry) {
+            step.next("调整顶端挂钩位置");
             for (auto *link : g_native_dfhack_render_links) {
                 if (!link->object || link->bottom) continue;
                 // A stable sentinel already encloses every plugin. Removing
@@ -545,10 +675,13 @@ static bool native_dfhack_render_refresh(bool reorder) noexcept {
                 void *higher = nullptr;
                 std::memcpy(&higher, static_cast<unsigned char *>(link->object) + 0x40, sizeof(higher));
                 if (!higher) continue;
+                flame::RefreshStep update("DFHack · 顶端重排 remove");
                 api.registry.remove_function()(link->object);
+                update.next("DFHack · 顶端重排 apply");
                 if (!api.registry.apply_function()(link->object, true)) return false;
             }
         }
+        step.next("关联与分类绘制链");
         for (auto *link : g_native_dfhack_render_links) {
             if (!link->object || link->bottom) continue;
             const auto bottom = std::find_if(g_native_dfhack_render_links.begin(),
@@ -556,15 +689,19 @@ static bool native_dfhack_render_refresh(bool reorder) noexcept {
                     return candidate->object && candidate->bottom && candidate->host == link->host;
                 });
             link->native_bottom = bottom != g_native_dfhack_render_links.end() ? *bottom : nullptr;
+            flame::RefreshStep classify("识别绘制方法所属模块");
             link->native_only = native_dfhack_render_game_method(link->chain) ||
                 (bottom != g_native_dfhack_render_links.end() &&
                  link->chain == reinterpret_cast<uintptr_t>((*bottom)->relay) &&
                  native_dfhack_render_game_method((*bottom)->chain));
         }
+        step.next("记录绘制链状态");
         for (auto *link : g_native_dfhack_render_links) native_dfhack_render_remember_link(*link);
         g_native_dfhack_render_refreshed_revision = revision;
         g_native_dfhack_render_refreshed_screen = screen;
         g_native_dfhack_render_refreshed_host = current_host;
+        step.stop();
+        trace.completed();
         return true;
     } catch (...) { return false; }
 }
@@ -619,10 +756,11 @@ static void native_dfhack_render_update_callback(void *core, void *console) {
         callback.call_native([&] { original(core, console); });
         return;
     }
+    flame::ProducerScope profile("汉化 · DFHack 更新接入");
     const bool desired_enabled = g_native_dfhack_render_enabled.load(std::memory_order_acquire);
     if (!desired_enabled) native_dfhack_render_retire_links();
     const bool enabled = native_dfhack_render_capture_enabled();
-    const bool guarded = enabled && native_dfhack_render_refresh(false);
+    const bool guarded = enabled && native_dfhack_render_refresh(NativeDfhackRefreshSource::BeforeUpdate);
     if (enabled && !guarded) native_dfhack_render_capture_failed(true);
     {
         // The resident switch can restore plugins inside this doUpdate and
@@ -630,10 +768,16 @@ static void native_dfhack_render_update_callback(void *core, void *console) {
         // across that transition even when registry capture starts disabled.
         NativeDfhackRenderForeignContentScope content(desired_enabled);
         NativeDfhackLayerUpdateScope foreign(desired_enabled);
+        const char *stage = "DFHack · doUpdate";
+#ifdef _WIN32
+        if (native_dfhack_update_trace::calls.installed) stage = "DFHack · doUpdate · 其他";
+#endif
+        flame::ProducerScope update(stage);
         callback.call_native([&] { original(core, console); });
     }
     if (native_dfhack_render_capture_enabled()) {
-        if (!native_dfhack_render_refresh(true)) native_dfhack_render_capture_failed(true);
+        if (!native_dfhack_render_refresh(NativeDfhackRefreshSource::AfterUpdate))
+            native_dfhack_render_capture_failed(true);
     } else if (native_dfhack_switch_disabled()) {
         // doUpdate still owns the resident switch's lifecycle/reenable callback.
         // Keep deferred links intact and rediscover their restored chains once
@@ -651,12 +795,14 @@ static void native_dfhack_render_lua_callback(void *screen, uint32_t tick) {
         callback.call_native([&] { original(screen, tick); });
         return;
     }
+    flame::Scope profile("汉化 · DFHack Lua 视图捕获");
     const bool enabled = native_dfhack_render_capture_enabled();
-    const bool guarded = enabled && native_dfhack_render_refresh(false);
+    const bool guarded = enabled && native_dfhack_render_refresh(NativeDfhackRefreshSource::LuaView);
     if (enabled && !guarded) native_dfhack_render_capture_failed();
     NativeDfhackFrameTransactionScope transaction(enabled, screen);
     NativeDfhackRenderForeignContentScope content(enabled);
     NativeDfhackRenderFrame foreign(enabled);
+    flame::ProducerScope render("DFHack · Lua 视图绘制");
     callback.call_native([&] { original(screen, tick); });
 }
 
@@ -671,20 +817,30 @@ static void native_dfhack_render_thread_callback() {
     const bool enabled = native_dfhack_render_capture_enabled();
     // Leave newly enqueued callbacks for the next render loop rather than
     // consuming them outside the private target after an empty observation.
+    flame::RenderScope profile(flame::Phase::CallbackHost);
     if (enabled && !native_dfhack_render_callbacks_pending()) return;
+#ifdef _WIN32
+    // The batch may own a GPU resource or be completing a synchronous
+    // request. It is never delayed, replayed or consumed as a frame.
+    native_pipeline_schedule_interrupt();
+#endif
     NativeDfhackRenderForeignContentScope content(enabled);
     NativeDfhackLayerGpuScope gpu(enabled);
     if (enabled && !gpu.valid()) {
         native_dfhack_render_capture_failed();
         // The native queue also completes synchronization/lifecycle work.
         // Losing our optional target must not strand its pending callbacks.
+        flame::RenderScope run(flame::Phase::Callbacks);
         callback.call_native([&] { original(); });
         return;
     }
     // SDL callback batches own their GPU destination, not the simulation's
     // graphicst binding. Screen APIs acquire private CPU output ownership for
     // each write; GPU calls cannot retain that ownership across the batch.
-    callback.call_native([&] { original(); });
+    {
+        flame::RenderScope run(flame::Phase::Callbacks);
+        callback.call_native([&] { original(); });
+    }
     if (enabled) native_dfhack_commit_callback_writes();
 }
 
@@ -855,6 +1011,13 @@ static void uninstall_native_dfhack_render_layers() {
                 [](const auto *link) { return link->object != nullptr; }) ||
                 g_native_dfhack_render_custom_live.load(std::memory_order_acquire) != 0 ||
                 !native_callbacks_idle()) return;
+#ifdef _WIN32
+        // Keep the outer update hook (and hence the core) live until all
+        // inner call sites are restored, including a failed cache flush.
+        auto &trace = native_dfhack_update_trace::calls;
+        if (trace.active() && !trace.uninstall(native_dfhack_update_trace::label)) return;
+        native_dfhack_update_trace::attempted = false;
+#endif
         constexpr const char *label = "DFHack private rendering layer";
         for (auto *hook : {&g_native_dfhack_render_thread_entry, &g_native_dfhack_render_lua_entry,
                 &g_native_dfhack_render_update_entry}) {

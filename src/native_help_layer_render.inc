@@ -134,7 +134,7 @@ static void native_help_reset_frame(void *renderer) {
 
 static void native_help_begin_frame(void *renderer) {
     NativeInputCallbackScope callback;
-    TranslationStateScope translation;
+    TranslationStateScope translation("共用 · 帧缓冲交换");
     // Only restore unfinished output bindings before native arrays swap.
     // Keep the last completed layer available until the producer takes over.
     native_tooltip_restore_output();
@@ -151,7 +151,10 @@ static void native_help_begin_frame(void *renderer) {
     native_map_restore_missing_outputs();
 #endif
     const auto original = reinterpret_cast<NativeHelpDrawFn>(g_native_help_frame_hook.original);
-    if (original) callback.call_native([&] { original(renderer); });
+    if (original) {
+        flame::ProducerScope native("原版渲染 · swap_arrays");
+        callback.call_native([&] { original(renderer); });
+    }
 #ifdef _WIN32
     g_native_help_frame_renderer = renderer;
 #else
@@ -161,7 +164,7 @@ static void native_help_begin_frame(void *renderer) {
 
 static void native_help_produce_frame() {
     NativeInputCallbackScope callback;
-    TranslationStateScope translation;
+    TranslationStateScope translation("共用 · 画面生成 render_things");
     const auto original = reinterpret_cast<void (*)()>(g_native_help_producer_hook.original);
     if (!original) return;
     // A caption batch belongs to the render that writes it. SDL can present
@@ -190,8 +193,10 @@ static void native_help_produce_frame() {
                 reset_native_announcement_notification_capture();
             }
         } finish_notifications;
+        flame::ProducerScope native("原版渲染 · render_things");
         callback.call_native([&] { original(); });
     }
+    flame::ProducerScope publish("汉化 · 生成收尾与画面发布");
 #ifdef _WIN32
     try { capture_native_embark_item_frame(native_graphics()); }
     catch (...) { /* The next completed item frame can supply its fields. */ }
@@ -205,6 +210,12 @@ static void native_help_produce_frame() {
     native_settings_menu_prepare();
     native_mouse_coordinates_prepare();
     native_map_preview_prepare();
+#ifdef _WIN32
+    // This is the last producer action. swap_arrays alone, a completed map,
+    // and an empty native 'complete' are not completed pictures.
+    native_pipeline_publish(g_native_help_frame_renderer);
+    native_pipeline_produced();
+#endif
 }
 
 static bool install_native_help_layer_hook() {
@@ -362,7 +373,16 @@ static NativeUiLayerTarget g_native_help_target;
 
 static void native_ui_paint_grid(NativeUiLayerStorage &layer, SDL_Renderer *renderer,
         const std::vector<Match> &matches, const SDL_Rect *opaque_frame) {
+    dfcn::flame::Scope profile_scope("native_ui_paint_grid");
     if (!layer.ready || layer.renderer != renderer || !layer.native_renderer) return;
+#ifdef _WIN32
+    struct Receiver {
+        NativeUiLayerStorage &layer;
+        void *saved = std::exchange(layer.native_renderer,
+            native_pipeline_renderer_select(layer.native_renderer));
+        ~Receiver() { layer.native_renderer = saved; }
+    } receiver{layer};
+#endif
     auto *gps = layer.foreground.graphics();
     const bool log_layer = opaque_frame && &layer == &g_native_announcement_log_layer;
     std::optional<NativeBitmapFontTextures> local_fonts;
@@ -543,6 +563,7 @@ static void native_ui_paint_grid(NativeUiLayerStorage &layer, SDL_Renderer *rend
             }
     }
     const auto paint_tiles = [&] {
+    dfcn::flame::Scope tile_scope("native_ui_paint_grid::paint_tiles · 含原版绘制");
 #ifndef _WIN32
     // ELF raster consumers use the SDL-owned selected gps header. Select
     // this private layer alongside the renderer's own array bindings.

@@ -1,5 +1,5 @@
-// A completed submission keeps its owned source and matches together. SDL
-// can retain that whole submission while the worker prepares newer content.
+// A completed submission keeps its owned source and matches together. Only
+// an exact input match permits reusing its ink for a new submission.
 
 struct NativeDfhackTranslationGraphicsScope {
     graphicst *&overlay_graphics;
@@ -16,13 +16,19 @@ struct NativeDfhackTranslationGraphicsScope {
     }
 };
 
-static bool native_dfhack_translation_layout_compatible(
+static bool native_dfhack_translation_input_matches(
         const NativeDfhackLayerStorage &source, const NativeDfhackLayerStorage &latest) noexcept {
     if (!source.ready || !latest.ready || !source.graphics || !latest.graphics ||
             source.page_revision != latest.page_revision) return false;
     const auto &a = *source.graphics;
     const auto &b = *latest.graphics;
-    if (source.realms_popups.size() != latest.realms_popups.size()) return false;
+    if (&source == &latest) return true;
+    if (!source.translation_content_ready || !latest.translation_content_ready ||
+            source.translation_fingerprint != latest.translation_fingerprint ||
+            source.translation_has_content != latest.translation_has_content ||
+            source.stocks_palette != latest.stocks_palette ||
+            source.command_bytes != latest.command_bytes ||
+            source.realms_popups.size() != latest.realms_popups.size()) return false;
     for (size_t i = 0; i < source.realms_popups.size(); ++i) {
         const auto &old = *source.realms_popups[i], &now = *latest.realms_popups[i];
         if (old.id != now.id || !SDL_RectEquals(&old.bounds, &now.bounds)) return false;
@@ -46,7 +52,6 @@ void Overlay::start_dfhack_translation_worker() {
     dfhack_translation_consumed_identity_context_.store(0, std::memory_order_release);
     dfhack_translation_consumed_catalog_.store(0, std::memory_order_release);
     dfhack_translation_completed_frame_.store({}, std::memory_order_release);
-    dfhack_translation_world_frame_.store({}, std::memory_order_release);
     dfhack_extension_prose_pending_.store(false, std::memory_order_release);
     dfhack_translation_cache_.clear();
     dfhack_translation_blocked_keys_.clear();
@@ -82,7 +87,6 @@ void Overlay::stop_dfhack_translation_worker() {
     dfhack_translation_requested_frame_.store({}, std::memory_order_release);
     dfhack_translation_consumed_frame_.store({}, std::memory_order_release);
     dfhack_translation_completed_frame_.store({}, std::memory_order_release);
-    dfhack_translation_world_frame_.store({}, std::memory_order_release);
     dfhack_translation_pending_.store(false, std::memory_order_release);
     dfhack_translation_cache_.clear();
     dfhack_translation_blocked_keys_.clear();
@@ -131,87 +135,146 @@ void Overlay::queue_dfhack_layer_translation() {
     queue_dfhack_layer_frame(native_dfhack_published_frame());
 }
 
-std::shared_ptr<const NativeDfhackTranslatedFrame> Overlay::completed_dfhack_layer_frame(
-        std::shared_ptr<const NativeDfhackLayerStorage> latest) noexcept {
-    if (!latest || !latest->ready || !latest->graphics ||
-            latest->page_revision != native_dfhack_layer_page_revision()) return {};
-    if (!translation_enabled()) {
-        // DFHack still draws into private output in English mode. Publish
-        // its original source with no suppressed glyphs or translated text;
-        // displaying it must not depend on the translation worker.
-        try {
-            static const auto empty_matches = std::make_shared<const std::vector<Match>>();
-            auto original = std::make_shared<NativeDfhackTranslatedFrame>();
-            original->source = std::move(latest);
-            original->matches = empty_matches;
-            return original;
-        } catch (...) { return {}; }
+// The worker is a prefetcher, not a visibility gate. Both callers already
+// own the translation domain. The SDL caller is still before any speculative
+// render send, so a miss (including a world-dependent field) can be finished
+// from this exact source without waiting for the worker or borrowing another
+// window's pixels. Never hold the result-cache mutex while matching.
+std::shared_ptr<const NativeDfhackTranslatedFrame> Overlay::resolve_dfhack_layer_frame(
+        const std::shared_ptr<const NativeDfhackLayerStorage> &source, bool prefetch,
+        const std::shared_ptr<const NativeDfhackTranslatedFrame> &painted) {
+    if (!source || !source->ready || !source->graphics ||
+            source->page_revision != native_dfhack_layer_page_revision()) return {};
+    auto *graphics = source->graphics.get();
+    if (!graphics->screen || !config_.enabled || !face_ || rules_.empty() ||
+            graphics->dimx <= 0 || graphics->dimx > 1000 ||
+            graphics->dimy <= 0 || graphics->dimy > 1000) return {};
+
+    const auto catalog = g_dfhack_output_snapshot.load(std::memory_order_acquire);
+    const auto revision = dfhack_translation_catalog_revision_.load(std::memory_order_acquire);
+    const auto context = native_identity_translation_context();
+    if (prefetch) {
+        dfhack_translation_consumed_catalog_revision_.store(revision, std::memory_order_release);
+        dfhack_translation_consumed_identity_context_.store(context, std::memory_order_release);
+        dfhack_translation_consumed_catalog_.store(reinterpret_cast<uintptr_t>(catalog.get()),
+            std::memory_order_release);
     }
-    if (!dfhack_translation_running_.load(std::memory_order_acquire)) return {};
-    queue_dfhack_layer_frame(latest);
-    // Sitemap's civilization/location names and a few other typed fields
-    // need live-world references. Finish those owned submissions at the SDL
-    // translation boundary, before an older compatible frame can hide them.
-    if (auto pending = dfhack_translation_world_frame_.exchange({}, std::memory_order_acq_rel)) {
-        const auto current = [&] {
-            return pending->source && pending->source->ready && pending->source->graphics &&
-                pending->source->page_revision == native_dfhack_layer_page_revision() &&
-                pending->catalog_revision == dfhack_translation_catalog_revision_.load(std::memory_order_acquire) &&
-                pending->identity_context == native_identity_translation_context() &&
-                pending->catalog == g_dfhack_output_snapshot.load(std::memory_order_acquire) &&
-                native_dfhack_translation_layout_compatible(*pending->source, *latest);
-        };
-        try {
-            TranslationStateScope translation;
-            if (current()) {
-                NativeDfhackLayerFrameReadScope frame_scope(pending->source);
-                NativeDfhackTranslationGraphicsScope graphics(gps_, pending->source->graphics.get());
-                NativeDfhackForegroundScope foreground;
-                NativePanelReadScope panels(gps_);
-                CellReadCacheScope cells(*this);
-                auto completed = std::make_shared<NativeDfhackTranslatedFrame>(*pending);
-                completed->matches = std::make_shared<const std::vector<Match>>(find_dfhack_matches(-1));
-                if (current()) {
-                    std::lock_guard<std::mutex> lock(dfhack_translation_mutex_);
-                    if (!dfhack_translation_stop_) {
-                        if (!dfhack_extension_prose_pending_.load(std::memory_order_acquire))
-                            remember_dfhack_layer_frame(completed);
-                        dfhack_translation_completed_frame_.store(std::move(completed), std::memory_order_release);
-                    }
-                } else queue_dfhack_layer_translation();
-            } else queue_dfhack_layer_translation();
-        } catch (const std::exception &error) {
-            log_line("ERROR", std::string("DFHack world-field translation failed: ") + error.what());
-            std::lock_guard<std::mutex> lock(dfhack_translation_mutex_);
-            block_dfhack_layer_frame(pending->key);
-        } catch (...) {
-            log_line("ERROR", "DFHack world-field translation failed: unknown exception");
-            std::lock_guard<std::mutex> lock(dfhack_translation_mutex_);
-            block_dfhack_layer_frame(pending->key);
+    const auto current = [&] {
+        return source->page_revision == native_dfhack_layer_page_revision() &&
+            revision == dfhack_translation_catalog_revision_.load(std::memory_order_acquire) &&
+            context == native_identity_translation_context() &&
+            catalog == g_dfhack_output_snapshot.load(std::memory_order_acquire);
+    };
+    const auto compatible = [&](const auto &frame) {
+        return frame && frame->key && frame->source && frame->matches &&
+            frame->catalog_revision == revision && frame->identity_context == context &&
+            frame->catalog == catalog &&
+            native_dfhack_translation_input_matches(*frame->source, *source);
+    };
+    const bool pending = dfhack_extension_prose_pending_.load(std::memory_order_acquire);
+    const auto last = dfhack_translation_completed_frame_.load(std::memory_order_acquire);
+    if ((!pending || (!prefetch && last && last->source == source)) && compatible(last))
+        return last;
+    if (!pending && compatible(painted)) return painted;
+
+    NativeDfhackLayerFrameReadScope frame_scope(source);
+    NativeDfhackTranslationGraphicsScope layer_graphics(gps_, graphics);
+    const auto key = dfhack_layer_translation_key();
+    if (!key || !current()) return {};
+    {
+        std::lock_guard<std::mutex> lock(dfhack_translation_mutex_);
+        if (std::find(dfhack_translation_blocked_keys_.begin(),
+                dfhack_translation_blocked_keys_.end(), key) != dfhack_translation_blocked_keys_.end())
+            return {};
+        if (!pending) {
+            const auto cached = std::find_if(dfhack_translation_cache_.begin(),
+                dfhack_translation_cache_.end(), [&](const auto &entry) {
+                    return entry->key == key && compatible(entry);
+                });
+            if (cached != dfhack_translation_cache_.end()) {
+                auto hit = *cached;
+                remember_dfhack_layer_frame(hit);
+                dfhack_translation_completed_frame_.store(hit, std::memory_order_release);
+                return hit;
+            }
         }
     }
-    const auto compatible = [&](const auto &frame) {
-        return frame && frame->source && frame->matches &&
-            native_dfhack_translation_layout_compatible(*frame->source, *latest);
-    };
-    // Catalog/context changes request another job. The previous complete
-    // source remains safe to show while that replacement is being prepared.
-    auto completed = dfhack_translation_completed_frame_.load(std::memory_order_acquire);
-    if (compatible(completed)) return completed;
+
+    auto result = std::make_shared<NativeDfhackTranslatedFrame>();
+    result->source = source;
+    result->key = key;
+    result->catalog_revision = revision;
+    result->identity_context = context;
+    result->catalog = catalog;
     try {
-        std::unique_lock<std::mutex> lock(dfhack_translation_mutex_, std::try_to_lock);
-        if (!lock.owns_lock()) return {};
-        for (auto it = dfhack_translation_cache_.rbegin(); it != dfhack_translation_cache_.rend(); ++it)
-            if (compatible(*it)) return *it;
-    } catch (...) {}
-    return {};
+        NativeDfhackForegroundScope foreground;
+        NativePanelReadScope layer_reads(gps_);
+        CellReadCacheScope layer_cells(*this);
+        std::optional<DfhackTranslationThreadScope> worker_scope;
+        if (prefetch) worker_scope.emplace();
+        result->matches = std::make_shared<const std::vector<Match>>(
+            source->translation_content_ready && !source->translation_has_content
+                ? std::vector<Match>{} : find_dfhack_matches(-1));
+    } catch (const DfhackTranslationNeedsWorld &) {
+        // No result is published. SDL resolves its own pinned input on miss,
+        // not a separately queued world frame which might already be stale.
+        return {};
+    } catch (const TranslationWorkCancelled &) {
+        return {};
+    } catch (...) {
+        std::lock_guard<std::mutex> lock(dfhack_translation_mutex_);
+        if (!dfhack_translation_stop_) block_dfhack_layer_frame(key);
+        throw;
+    }
+    if (!current()) {
+        dfhack_translation_consumed_identity_context_.store(~context, std::memory_order_release);
+        queue_dfhack_layer_translation();
+        return {};
+    }
+    {
+        std::lock_guard<std::mutex> lock(dfhack_translation_mutex_);
+        if (!dfhack_translation_stop_) {
+            if (!dfhack_extension_prose_pending_.load(std::memory_order_acquire))
+                remember_dfhack_layer_frame(result);
+            dfhack_translation_completed_frame_.store(result, std::memory_order_release);
+        }
+    }
+    return result;
+}
+
+std::shared_ptr<const NativeDfhackTranslatedFrame> Overlay::completed_dfhack_layer_frame(
+        const std::shared_ptr<const NativeDfhackLayerStorage> &latest,
+        const std::shared_ptr<const NativeDfhackTranslatedFrame> &painted) noexcept {
+    if (!latest || !latest->ready || !latest->graphics ||
+            latest->page_revision != native_dfhack_layer_page_revision()) return {};
+    // An explicit empty publication closes the CPU window immediately.
+    // A separately captured GPU layer can still be composed by the caller.
+    if (latest->translation_content_ready && !latest->translation_has_content) return {};
+    if (translation_enabled()) {
+        queue_dfhack_layer_frame(latest);
+        try {
+            if (auto result = resolve_dfhack_layer_frame(latest, false, painted)) return result;
+        } catch (const std::exception &error) {
+            log_line("ERROR", std::string("DFHack foreground translation failed: ") + error.what());
+        } catch (...) {
+            log_line("ERROR", "DFHack foreground translation failed: unknown exception");
+        }
+    }
+    // English mode or an unavailable translation must not erase an entire
+    // CPU window. Draw only the current source, without any old glyph masks.
+    if (latest->page_revision != native_dfhack_layer_page_revision()) return {};
+    try {
+        static const auto empty_matches = std::make_shared<const std::vector<Match>>();
+        auto original = std::make_shared<NativeDfhackTranslatedFrame>();
+        original->source = latest;
+        original->matches = empty_matches;
+        return original;
+    } catch (...) { return {}; }
 }
 
 void Overlay::dfhack_translation_worker_loop() {
     for (;;) {
-        uint64_t key = 0;
         std::shared_ptr<const NativeDfhackLayerStorage> source;
-        std::shared_ptr<NativeDfhackTranslatedFrame> completed;
         dfhack_translation_pending_.wait(false, std::memory_order_acquire);
         {
             std::unique_lock<std::mutex> lock(dfhack_translation_mutex_);
@@ -222,106 +285,13 @@ void Overlay::dfhack_translation_worker_loop() {
         }
         try {
             TranslationWorkCancellationScope cancellation(&dfhack_translation_stop_);
-            NativeDfhackLayerFrameReadScope frame_scope(source);
-            const auto *input = frame_scope.storage();
-            if (!source || !input || !input->ready || !input->graphics ||
-                    input->page_revision != native_dfhack_layer_page_revision()) continue;
             TranslationStateScope translation_scope;
-            {
-                std::lock_guard<std::mutex> lock(dfhack_translation_mutex_);
-                if (dfhack_translation_stop_) break;
-            }
-            auto *graphics = input->graphics.get();
-            if (!graphics->screen || !config_.enabled || !face_ || rules_.empty() ||
-                    graphics->dimx <= 0 || graphics->dimx > 1000 ||
-                    graphics->dimy <= 0 || graphics->dimy > 1000) continue;
-            NativeDfhackTranslationGraphicsScope layer_graphics(gps_, graphics);
-            NativeDfhackForegroundScope foreground;
-            NativePanelReadScope layer_reads(gps_);
-            CellReadCacheScope layer_cells(*this);
-            const auto catalog = g_dfhack_output_snapshot.load(std::memory_order_acquire);
-            const auto revision = dfhack_translation_catalog_revision_.load(std::memory_order_acquire);
-            const auto context = native_identity_translation_context();
-            dfhack_translation_consumed_catalog_revision_.store(revision, std::memory_order_release);
-            dfhack_translation_consumed_identity_context_.store(context, std::memory_order_release);
-            dfhack_translation_consumed_catalog_.store(reinterpret_cast<uintptr_t>(catalog.get()),
-                std::memory_order_release);
-            key = dfhack_layer_translation_key();
-            if (!key) continue;
-            // The completed UI source also includes drawing commands.
-            // Do not reuse a text-only key's old complete graphical source.
-            for (const auto byte : input->command_bytes) {
-                key ^= byte;
-                key *= 1099511628211ULL;
-            }
-            if (!key) key = 1;
-            const auto inputs_current = [&] {
-                return revision == dfhack_translation_catalog_revision_.load(std::memory_order_acquire) &&
-                    context == native_identity_translation_context() &&
-                    catalog == g_dfhack_output_snapshot.load(std::memory_order_acquire) &&
-                    input->page_revision == native_dfhack_layer_page_revision();
-            };
-            if (!inputs_current()) {
-                dfhack_translation_consumed_identity_context_.store(~context, std::memory_order_release);
-                queue_dfhack_layer_translation();
-                continue;
-            }
-            {
-                std::lock_guard<std::mutex> lock(dfhack_translation_mutex_);
-                if (std::find(dfhack_translation_blocked_keys_.begin(),
-                        dfhack_translation_blocked_keys_.end(), key) != dfhack_translation_blocked_keys_.end())
-                    continue;
-                const auto cached = std::find_if(dfhack_translation_cache_.begin(),
-                    dfhack_translation_cache_.end(), [key](const auto &entry) { return entry->key == key; });
-                if (cached != dfhack_translation_cache_.end() &&
-                        !dfhack_extension_prose_pending_.load(std::memory_order_acquire)) {
-                    auto completed = *cached;
-                    remember_dfhack_layer_frame(completed);
-                    dfhack_translation_completed_frame_.store(std::move(completed), std::memory_order_release);
-                    continue;
-                }
-            }
-            completed = std::make_shared<NativeDfhackTranslatedFrame>();
-            completed->source = source;
-            completed->key = key;
-            completed->catalog_revision = revision;
-            completed->identity_context = context;
-            completed->catalog = catalog;
-            DfhackTranslationThreadScope worker_scope;
-            completed->matches = std::make_shared<const std::vector<Match>>(
-                input->translation_content_ready && !input->translation_has_content
-                    ? std::vector<Match>{} : find_dfhack_matches(-1));
-            if (!inputs_current()) {
-                dfhack_translation_consumed_identity_context_.store(~context, std::memory_order_release);
-                queue_dfhack_layer_translation();
-                continue;
-            }
-            {
-                std::lock_guard<std::mutex> lock(dfhack_translation_mutex_);
-                if (dfhack_translation_stop_) break;
-                if (!dfhack_extension_prose_pending_.load(std::memory_order_acquire))
-                    remember_dfhack_layer_frame(completed);
-                dfhack_translation_completed_frame_.store(std::move(completed), std::memory_order_release);
-            }
-        } catch (const TranslationWorkCancelled &) {
-            // Stop is requested before join and does not need the renderer's
-            // translation lock. Unwind an active parse instead of finishing a
-            // retired book while shutdown waits for this worker.
             if (dfhack_translation_stop_.load(std::memory_order_acquire)) break;
-        } catch (const DfhackTranslationNeedsWorld &) {
-            std::lock_guard<std::mutex> lock(dfhack_translation_mutex_);
-            // World-dependent names are deferred work, not failed keys. The
-            // SDL consumer binds this exact source and completes its matches.
-            if (!dfhack_translation_stop_ && completed)
-                dfhack_translation_world_frame_.store(std::move(completed), std::memory_order_release);
+            resolve_dfhack_layer_frame(source, true);
         } catch (const std::exception &error) {
             log_line("ERROR", std::string("DFHack layer translation failed: ") + error.what());
-            std::lock_guard<std::mutex> lock(dfhack_translation_mutex_);
-            if (!dfhack_translation_stop_) block_dfhack_layer_frame(key);
         } catch (...) {
             log_line("ERROR", "DFHack layer translation failed: unknown exception");
-            std::lock_guard<std::mutex> lock(dfhack_translation_mutex_);
-            if (!dfhack_translation_stop_) block_dfhack_layer_frame(key);
         }
     }
 }

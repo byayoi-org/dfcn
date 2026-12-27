@@ -1,0 +1,195 @@
+text_set	source	line	raw	tokens	weight_per_line
+BOOK_ART	text_book_art.txt	7	[NAME]	NAME	1/18
+BOOK_ART	text_book_art.txt	8	[PHRASE]	PHRASE	1/18
+BOOK_ART	text_book_art.txt	9	[ADJ] [NO_ART_NAME]	ADJ|NO_ART_NAME	1/18
+BOOK_ART	text_book_art.txt	10	The [ADJ] [NO_ART_NAME]	ADJ|NO_ART_NAME	1/18
+BOOK_ART	text_book_art.txt	11	[NAME] [ADJ]	NAME|ADJ	1/18
+BOOK_ART	text_book_art.txt	12	[NAME] and the [NOUN]	NAME|NOUN	1/18
+BOOK_ART	text_book_art.txt	13	[NAME] and the [ADJ] [NOUN]	NAME|ADJ|NOUN	1/18
+BOOK_ART	text_book_art.txt	14	The [NOUN] and [NAME]	NOUN|NAME	1/18
+BOOK_ART	text_book_art.txt	15	The [ADJ] [NOUN] and [NAME]	ADJ|NOUN|NAME	1/18
+BOOK_ART	text_book_art.txt	16	[NAME]: [PHRASE]	NAME|PHRASE	1/18
+BOOK_ART	text_book_art.txt	17	It Must Have Been [NAME]	NAME	1/18
+BOOK_ART	text_book_art.txt	18	My Friend [NAME]	NAME	1/18
+BOOK_ART	text_book_art.txt	19	The Birth of [NAME]	NAME	1/18
+BOOK_ART	text_book_art.txt	20	The Sun Sets on [NAME]	NAME	1/18
+BOOK_ART	text_book_art.txt	21	We See [NAME]	NAME	1/18
+BOOK_ART	text_book_art.txt	22	[NAME] Ever Onward	NAME	1/18
+BOOK_ART	text_book_art.txt	23	[NAME] and Nothing More	NAME	1/18
+BOOK_ART	text_book_art.txt	24	And [ANY_PRONOUN] Sang '[NAME]!'	ANY_PRONOUN|NAME	1/18
+BOOK_INSTRUCTION	text_book_instruction.txt	7	[NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	8	A Course on [NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	9	A Humble Offering to [NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	10	A Meditation on [NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	11	A Record of [NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	12	A Treatise on [NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	13	A World of [NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	14	About [NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	15	After [NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	16	Against [NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	17	An Exploration of [NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	18	An Introduction to [NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	19	An Offering to [NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	20	At One With [NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	21	Before [NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	22	Better [NO_ART_NAME]	NO_ART_NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	23	Beyond [NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	24	Book of [NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	25	Captivated by [NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	26	Choose [NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	27	Classic [NO_ART_NAME]	NO_ART_NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	28	Commentary on [NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	29	Common Sense [NO_ART_NAME]	NO_ART_NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	30	Concerning [NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	31	Discourse on [NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	32	Discovering [NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	33	Doubts About [NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	34	Dreams of [NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	35	Elements of [NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	36	Errors In [NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	37	Exploring [NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	38	Explorations of [NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	39	Factual [NO_ART_NAME]	NO_ART_NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	40	For the Love of [NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	41	Foundations of [NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	42	Give Me [NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	43	Great [NO_ART_NAME]	NO_ART_NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	44	In Pursuit of [NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	45	Inquiries on [NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	46	Interpretations of [NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	47	Introduction to [NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	48	It All Begins With [NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	49	It Is [NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	50	Journey to [NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	51	Life With [NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	52	Master of [NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	53	Mastering [NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	54	Meditations on [NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	55	Misconceptions About [NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	56	More [NO_ART_NAME]	NO_ART_NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	57	Musings on [NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	58	My Thoughts on [NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	59	Mysteries of [NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	60	Never Underestimate [NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	61	New [NO_ART_NAME]	NO_ART_NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	62	Of [NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	63	On [NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	64	Pathways to [NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	65	Principles of [NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	66	Question [NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	67	Questions About [NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	68	Records of [NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	69	Reflections on [NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	70	Secret [NO_ART_NAME]	NO_ART_NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	71	Start Your Day With [NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	72	Strange [NO_ART_NAME]	NO_ART_NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	73	The Art of [NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	74	The Book of [NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	75	The Future of [NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	76	The Great [NO_ART_NAME]	NO_ART_NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	77	The Hidden Meaning of [NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	78	The History of [NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	79	The Interpretation of [NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	80	The Journey into [NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	81	The Knowledge of [NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	82	The Meaning of [NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	83	The Mysteries of [NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	84	The Mystery of [NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	85	The Nuanced [NO_ART_NAME]	NO_ART_NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	86	The Possibilities of [NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	87	The Pursuit of [NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	88	The Secret of [NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	89	The Student's [NO_ART_NAME]	NO_ART_NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	90	The Study of [NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	91	The True [NO_ART_NAME]	NO_ART_NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	92	The Truth About [NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	93	The Unabridged [NO_ART_NAME]	NO_ART_NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	94	The Way With [NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	95	The Wizard's Guide to [NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	96	The World of [NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	97	The World Without [NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	98	Thoughts on [NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	99	Time Spent With [NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	100	Traditional [NO_ART_NAME]	NO_ART_NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	101	Treatise on [NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	102	True [NO_ART_NAME]	NO_ART_NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	103	Uncanny [NO_ART_NAME]	NO_ART_NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	104	Uncovering [NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	105	Understanding [NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	106	Unknown [NO_ART_NAME]	NO_ART_NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	107	Unusual [NO_ART_NAME]	NO_ART_NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	108	Useful [NO_ART_NAME]	NO_ART_NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	109	Victory By [NAME]	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	110	[NAME] After The End	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	111	[NAME] and Beyond	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	112	[NAME] and More	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	113	[NAME] and Other Topics	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	114	[NAME] and Other Travesties	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	115	[NAME] and The Coming Troubles	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	116	[NAME] and The Universe	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	117	[NAME] Came Full Circle	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	118	[NAME] Explained	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	119	[NAME] Exposed	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	120	[NAME] For Everyone	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	121	[NAME] For Students	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	122	[NAME] For The Beginning Practitioner	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	123	[NAME] In Practice	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	124	[NAME] In The Modern Era	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	125	[NAME] In The Time of My Ancestors	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	126	[NAME] In Theory	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	127	[NAME] In [ANY_AGE]	NAME|ANY_AGE	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	128	[NAME] Interpreted	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	129	[NAME] Might Help	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	130	[NAME] Questioned	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	131	[NAME] The Easy Way	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	132	[NAME] Uncovered	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	133	[NAME] Understood	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	134	[NAME] When It Counts	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	135	[NAME] Within Reason	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	136	[NAME] Without Limits	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	137	[NAME], Abridged	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	138	[NAME], My Life	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	139	[NAME], My Love	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	140	[NAME]: A Brief History	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	141	[NAME]: A Brief Introduction	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	142	[NAME]: A New Approach	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	143	[NAME]: A Quandary	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	144	[NAME]: Before and After	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	145	[NAME]: Common Practice	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	146	[NAME]: Fact or Fiction?	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	147	[NAME]: Further Musings	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	148	[NAME]: My Only Mistake	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	149	[NAME]: Natural or Supernatural?	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	150	[NAME]: Principles and Practice	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	151	[NAME]: Problems And Solutions	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	152	[NAME]: The Definitive Guide	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	153	[NAME]: The Truth	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	154	Can [NAME] Save The World?	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	155	Could It Be [NAME]?	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	156	Did [NAME] Falter?	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	157	Do We Understand [NAME]?	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	158	Do You Know [NAME]?	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	159	First [NAME], Then The World!	NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	160	The [NO_ART_NAME] Book	NO_ART_NAME	1/155
+BOOK_INSTRUCTION	text_book_instruction.txt	161	To [NAME] and Glory!	NAME	1/155
+SECRET_DEATH	text_secret_death.txt	7	Annihilation		1/21
+SECRET_DEATH	text_secret_death.txt	8	Bereavement		1/21
+SECRET_DEATH	text_secret_death.txt	9	Death		1/21
+SECRET_DEATH	text_secret_death.txt	10	Demise		1/21
+SECRET_DEATH	text_secret_death.txt	11	Departure		1/21
+SECRET_DEATH	text_secret_death.txt	12	Doom		1/21
+SECRET_DEATH	text_secret_death.txt	13	Dying		1/21
+SECRET_DEATH	text_secret_death.txt	14	Eternal Rest		1/21
+SECRET_DEATH	text_secret_death.txt	15	Expiration		1/21
+SECRET_DEATH	text_secret_death.txt	16	Extinction		1/21
+SECRET_DEATH	text_secret_death.txt	17	Mortality		1/21
+SECRET_DEATH	text_secret_death.txt	18	Immortality		1/21
+SECRET_DEATH	text_secret_death.txt	19	Loss		1/21
+SECRET_DEATH	text_secret_death.txt	20	Oblivion		1/21
+SECRET_DEATH	text_secret_death.txt	21	Parting		1/21
+SECRET_DEATH	text_secret_death.txt	22	Ruin		1/21
+SECRET_DEATH	text_secret_death.txt	23	Ruination		1/21
+SECRET_DEATH	text_secret_death.txt	24	Sleep		1/21
+SECRET_DEATH	text_secret_death.txt	25	the Afterlife		1/21
+SECRET_DEATH	text_secret_death.txt	26	the End		1/21
+SECRET_DEATH	text_secret_death.txt	27	the Grave		1/21

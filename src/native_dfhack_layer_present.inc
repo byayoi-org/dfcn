@@ -1,6 +1,9 @@
 // DFHack owns this target and its logical buffers. Native rendering and native
 // translation finish before this layer is composed; no game pixels are read.
 static graphicst *native_dfhack_display_inputs_select(graphicst *inputs) noexcept;
+#ifdef _WIN32
+static void *native_pipeline_renderer_select(void *candidate) noexcept;
+#endif
 
 static bool native_dfhack_switch_disabled() noexcept {
 #ifdef _WIN32
@@ -228,6 +231,9 @@ struct NativeDfhackLayerNativeRenderer {
                 !result.object || !native_history_copy(
                     reinterpret_cast<uintptr_t>(result.object), result.methods) ||
                 !result.methods) return {};
+        // A nested private layer must bind its grid on the same receiver as
+        // display, never on the renderer currently executing swap_arrays.
+        result.object = native_pipeline_renderer_select(result.object);
 #else
         auto *enabler = static_cast<enablerst *>(dlsym(RTLD_DEFAULT, "enabler"));
         if (!enabler) return result;
@@ -867,6 +873,7 @@ static bool native_dfhack_layer_has_content(SDL_Renderer *renderer,
 }
 
 static void native_dfhack_present_layer(SDL_Renderer *renderer,
+        const std::shared_ptr<const NativeDfhackLayerStorage> &latest,
         void (*translate)(SDL_Renderer *, const NativeDfhackTranslatedFrame &, uint16_t)) {
     if (!renderer) return;
 #ifdef _WIN32
@@ -890,20 +897,10 @@ static void native_dfhack_present_layer(SDL_Renderer *renderer,
         hidden = disabled;
     }
     if (disabled) return;
-    const auto latest = native_dfhack_published_frame();
-    auto completed = g_overlay.completed_dfhack_layer_frame(latest);
-    if (!completed && g_native_dfhack_painted_frame &&
-            g_native_dfhack_painted_frame->key && latest &&
-            g_overlay.translation_enabled() &&
-            latest->page_revision == native_dfhack_layer_page_revision() &&
-            native_dfhack_translation_layout_compatible(
-                *g_native_dfhack_painted_frame->source, *latest)) {
-        // A busy result cache must not withdraw a complete compatible target.
-        completed = g_native_dfhack_painted_frame;
-    }
+    auto completed = g_overlay.completed_dfhack_layer_frame(latest, g_native_dfhack_painted_frame);
     if (!completed || !completed->source || !completed->matches) {
-        // Unknown GPU-only textures may contain plugin-owned text. They do
-        // not bypass completion or expose a raw target while matching waits.
+        // Missing or retired CPU input is distinct from a translation miss.
+        // Only independently confirmed GPU graphics can still be visible.
         g_native_dfhack_painted_frame.reset();
         g_native_dfhack_paint_storage.reset();
         g_native_dfhack_paint_source.reset();
@@ -922,7 +919,9 @@ static void native_dfhack_present_layer(SDL_Renderer *renderer,
         }
         return;
     }
-    NativeDfhackLayerPresentScope layer(completed->source);
+    // An exact content hit can reuse its ink, not a prior submission's
+    // cursor, artwork, widget lifetime or popup ownership.
+    NativeDfhackLayerPresentScope layer(latest);
     if (!layer.valid()) return;
     auto *gps = layer.graphics();
     if (!gps || gps->dimx <= 0 || gps->dimy <= 0) return;
@@ -935,23 +934,32 @@ static void native_dfhack_present_layer(SDL_Renderer *renderer,
     if (!native_dfhack_layer_target_size(renderer, state, width, height, gps)) return;
     auto &target = g_native_dfhack_layer_target;
     const bool same_completed = g_native_dfhack_painted_frame &&
-        g_native_dfhack_painted_frame->source == completed->source &&
         g_native_dfhack_painted_frame->matches == completed->matches &&
-        g_native_dfhack_painted_frame->key == completed->key;
+        g_native_dfhack_painted_frame->key == completed->key &&
+        native_dfhack_translation_input_matches(
+            *g_native_dfhack_painted_frame->source, *latest);
     const bool retained = same_completed && target.texture && target.renderer == renderer &&
         target.width == width && target.height == height;
     NativeDfhackLayerDrawingScope drawing;
     if (retained) {
-        // A pending source keeps this complete target and translated ink.
-        // Never overlay the new raw GPU cache.
+        // Reuse the texture only for identical artwork, masks and text.
         if (!state.bind_composite(width, height)) return;
         native_dfhack_compose_graphical_gpu(renderer, width, height);
-        if (completed->source->page_revision != native_dfhack_layer_page_revision()) return;
+        if (latest->page_revision != native_dfhack_layer_page_revision()) return;
         const SDL_Rect destination{0, 0, width, height};
         SDL_RenderCopy(renderer, target.texture, nullptr, &destination);
         return;
     }
 
+    // A retained texture needs no new paint bundle. When repainting a cache
+    // hit, use this submission's cursor, popup ownership and surface bindings.
+    if (completed->source != latest) {
+        try {
+            auto selected = std::make_shared<NativeDfhackTranslatedFrame>(*completed);
+            selected->source = latest;
+            completed = std::move(selected);
+        } catch (...) { return; }
+    }
     if (!same_completed || !completed->source->realms_popups.empty() || g_native_dfhack_paint_source != completed->source ||
             !g_native_dfhack_paint_storage) {
         try {

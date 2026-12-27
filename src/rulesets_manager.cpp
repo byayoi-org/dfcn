@@ -2011,6 +2011,7 @@ namespace Hooks {
     /// 获取各匹配前缀的首条路径和最佳路径，保留不同的语义选择资格。
     /// @param partial_match true 时返回部分匹配结果，false 时仅返回完整匹配
     std::vector<std::shared_ptr<const RulesetsManager::ResultTree>> RulesetsManager::find_translations(const std::string& text, bool partial_match) const {
+        dfcn::flame::Scope profile_scope("RulesetsManager::find_translations");
         auto results = resolve_namespace(text, "::", 0);
         if (partial_match) return results;
         std::vector<std::shared_ptr<const ResultTree>> full;
@@ -2044,6 +2045,7 @@ namespace Hooks {
         size_t level
     ) const {
         dfcn::TranslationWorkFrame translation_work_frame(identifier, text);
+        translation_work_frame.profile_stage("resolve_namespace · 查询准备与缓存查找");
         const bool preserve_native_language = native_language_original_ &&
             (identifier == "::dwarf_language" ||
              identifier.starts_with("::dwarf_language::"));
@@ -2099,6 +2101,7 @@ namespace Hooks {
         const size_t shared_cycle_revision = dfcn::active_translation_work
             ? dfcn::active_translation_work->cycle_revision : 0;
         const auto complete_query = [&](LruMemoMap::Value results) {
+            translation_work_frame.profile_stage("resolve_namespace · 结果合并与缓存写回");
             results = compact_results(std::move(results));
             // Only closed searches prove a miss. A suppressed circular
             // dependency must not publish an incomplete parse as final.
@@ -2118,15 +2121,20 @@ namespace Hooks {
 
         // === 1. 处理 Replacer 引用（% 前缀）===
         if (!identifier.empty() && identifier[0] == '%') {
+            translation_work_frame.profile_stage("resolve_namespace · 替换器");
             auto results = resolve_replacer(text, identifier, level);
             return complete_query(std::move(results));
         }
 
+        translation_work_frame.profile_stage("resolve_namespace · 外部前缀");
         auto all_results = resolve_external_prefixes(text, identifier);
         std::set<size_t> resolved_external_lengths;
         for (const auto& result : all_results)
             resolved_external_lengths.insert(result->matched.size());
 
+        // Keep one label across all rejected rules, not a transition per token.
+        static constexpr char filter_stage[] = "resolve_namespace · 规则索引与预筛";
+        translation_work_frame.profile_stage(filter_stage);
         // === 2. 查找规则集 ===
         auto ruleset_it = rulesets_.find(identifier);
         if (ruleset_it == rulesets_.end()) {
@@ -2201,6 +2209,7 @@ namespace Hooks {
             if (!cyclic_rule_signatures_.empty() && cyclic_rule_signatures_.contains({identifier, orig_tokens})) continue;
 
             // === 3.1 逐 Token 匹配（AND 序列）—— 生成 Candidate 列表 ===
+            translation_work_frame.profile_stage("resolve_namespace · 候选扩展与合并");
             std::vector<Candidate> candidates{Candidate({}, text)};
 
             for (size_t ti = 0; ti < orig_tokens.size(); ++ti) {
@@ -2390,6 +2399,7 @@ namespace Hooks {
             }
 
             // === 3.2 为每个存活的 Candidate 构建 ResultTree ===
+            if (!candidates.empty()) translation_work_frame.profile_stage("resolve_namespace · 构建结果树");
             for (auto& candidate : candidates) {
                 dfcn::translation_work_step();
                 std::string matched = text.substr(0, text.size() - candidate.remaining.size());
@@ -2426,6 +2436,7 @@ namespace Hooks {
                 );
                 all_results.push_back(std::move(result));
             }
+            translation_work_frame.profile_stage(filter_stage);
         }
 
         // === 4. 缓存结果 — 形成 DAG 边，共享子问题可复用 ===

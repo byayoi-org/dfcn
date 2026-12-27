@@ -16,6 +16,7 @@ struct NativeDfhackDisplayInputs {
     uintptr_t graphics = 0;
     size_t native_texture_base_slot = ~size_t{0};
     graphicst *selected = nullptr;
+    bool renderer_cache_bound = false;
     bool installed = false;
     bool active() const noexcept { return installed || relay || data; }
     graphicst *snapshot() const noexcept {
@@ -60,6 +61,7 @@ struct NativeDfhackDisplayInputs {
         // A display callback covers every call into the instruction selectors.
         // Keep patch ownership and both allocations until it has left.
         if (!native_callbacks_idle()) return false;
+        renderer_cache_bound = false;
         select(nullptr);
         if (installed && !write_native_code_patches(patches, false, label, &installed)) return false;
         if (!flush_native_code_patches(patches, label)) return false;
@@ -74,6 +76,7 @@ struct NativeDfhackDisplayInputs {
     }
 };
 static NativeDfhackDisplayInputs g_native_dfhack_display_inputs;
+#include "native_pipeline_renderer.inc"
 
 static bool native_dfhack_display_input_profile(uintptr_t base,
         std::vector<NativeDfhackDisplayInputSite> &sites) {
@@ -344,17 +347,20 @@ static bool install_native_dfhack_display_inputs() {
     if (!base || !native_dfhack_display_input_profile(base, sites)) return false;
     NativeRelayRange range;
     for (const auto &site : sites) range.include(reinterpret_cast<uintptr_t>(site.address));
+    const auto tile_lookup = native_pe_address(base, 0x8dd100);
+    if (tile_lookup) range.include(tile_lookup);
     const uintptr_t graphics = native_pe_address(base, 0x264a3f0);
     range.include(graphics);
     range.include(graphics + sizeof(graphicst));
     constexpr size_t stride = 64;
-    hook.relay = allocate_native_relay(range, sites.size() * stride, &hook.relay_size, label);
+    const auto relay_bytes = (sites.size() + 1) * stride;
+    hook.relay = allocate_native_relay(range, relay_bytes, &hook.relay_size, label);
     if (!hook.relay) return false;
     NativeRelayGuard relay_guard{hook.relay, hook.relay_size, hook.installed, label};
     // The selected addresses, enabled flag and snapshot reach every stub.
     NativeRelayRange data_range = range;
     data_range.include(reinterpret_cast<uintptr_t>(hook.relay));
-    data_range.include(reinterpret_cast<uintptr_t>(hook.relay) + sites.size() * stride);
+    data_range.include(reinterpret_cast<uintptr_t>(hook.relay) + relay_bytes);
     hook.data = allocate_native_relay(data_range,
         NativeDfhackDisplayInputs::field_slots_offset + sites.size() * sizeof(uintptr_t),
         &hook.data_size, label);
@@ -468,6 +474,10 @@ static bool install_native_dfhack_display_inputs() {
         }
         hook.patches.push_back(std::move(patch));
     }
+    // Optional: an unknown tile cache accessor leaves the existing synchronous
+    // input selectors intact, but never admits a detached renderer.
+    hook.renderer_cache_bound = g_overlay.fortress_render_overlap() && native_pipeline_renderer_bind_cache(
+        tile_lookup, relay + sites.size() * stride, hook.patches);
     if (!seal_native_relay(hook.relay, hook.relay_size, label) ||
             !write_native_code_patches(hook.patches, true, label, &hook.installed)) return false;
     relay_guard.committed = true;

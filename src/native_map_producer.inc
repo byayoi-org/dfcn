@@ -112,7 +112,7 @@ static void native_map_producer(void *map, int32_t tick, void *context) {
     const auto original = reinterpret_cast<NativeMapProducerFn>(
         g_native_map_producer_hook.original);
     if (!original) return;
-    TranslationStateScope translation;
+    TranslationStateScope translation("共用 · 地图生成");
     auto *gps = native_graphics();
     auto &layer = g_native_map_layer;
     bool isolate = gps && gps->screen &&
@@ -139,6 +139,7 @@ static void native_map_producer(void *map, int32_t tick, void *context) {
             g_native_map_display_source = {};
         }
         NativeUiReadScope::invalidate_reads();
+        flame::ProducerScope native("原版渲染 · 地图生成");
         callback.call_native([&] { original(map, tick, context); });
         return;
     }
@@ -157,7 +158,10 @@ static void native_map_producer(void *map, int32_t tick, void *context) {
             explicit WriteScope(const graphicst *graphics) { g_native_map_write_graphics = graphics; }
             ~WriteScope() { g_native_map_write_graphics = previous; }
         } writing(gps);
-        callback.call_native([&] { original(map, tick, context); });
+        {
+            flame::ProducerScope native("原版渲染 · 地图生成");
+            callback.call_native([&] { original(map, tick, context); });
+        }
         layer.foreground.graphics()->top_in_use = gps->top_in_use;
     }
     g_native_map_background_grid = background;

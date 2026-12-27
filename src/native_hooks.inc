@@ -253,11 +253,28 @@ static bool install_sdl_hooks() {
     }
     g_copy_hook_active = true;
     g_legends_mouse_hook_active = true;
+#ifdef _WIN32
+    // Failure to recognize the command protocol must not disable the
+    // existing synchronous display hooks.
+    if (g_overlay.fortress_render_overlap()) {
+        if (install_native_pipeline_schedule())
+            g_pipeline_enabled.store(true, std::memory_order_release);
+        else
+            log_line("WARN", "Fortress frame handoff unavailable; keeping native scheduling");
+    }
+#endif
     log_line("INFO", "Enabled shared text capture, Unicode search, glyph suppression and mouse mapping");
     return true;
 }
 
 static void uninstall_sdl_hooks() {
+#ifdef _WIN32
+    native_pipeline_stop();
+    if (native_pipeline_busy()) return;
+    uninstall_native_pipeline_schedule();
+    if (native_pipeline_schedule_active()) return;
+    native_pipeline_reset_resources();
+#endif
     uninstall_native_save_name_hook();
     uninstall_native_riding_hook();
     [[maybe_unused]] NativePatchMappingScope mapping_scope;
@@ -346,6 +363,9 @@ static void uninstall_sdl_hooks() {
 }
 
 static bool native_hooks_detached() {
+#ifdef _WIN32
+    if (native_pipeline_schedule_active() || native_pipeline_busy()) return false;
+#endif
     return !native_riding_hooks_active() && std::none_of(g_render_hooks.begin(), g_render_hooks.end(),
                        [](const auto &hook) { return hook.active(); }) &&
         !native_dfhack_capture_hook_active() &&
@@ -431,7 +451,9 @@ static bool native_can_shutdown() {
 
 static void request_native_process_exit() noexcept {
     if (g_native_process_exiting.exchange(true, std::memory_order_acq_rel)) return;
+    flame::enabled.store(false, std::memory_order_release);
 #ifdef _WIN32
+    native_pipeline_stop();
     g_native_dfhack_render_enabled.store(false, std::memory_order_release);
     g_native_dfhack_render_retiring.store(true, std::memory_order_release);
     g_native_dfhack_graphics_ownership_ready.store(false, std::memory_order_release);
@@ -447,6 +469,12 @@ static void request_native_process_exit() noexcept {
 
 static bool stop_reloadable_core() {
     if (!native_can_shutdown()) return false;
+#ifdef _WIN32
+    native_pipeline_stop();
+    if (native_pipeline_busy() && !g_native_process_exiting.load(std::memory_order_acquire))
+        return false;
+#endif
+    flame::sampler.shutdown();
     // Hook retirement can defer until a later DFHack update, but normal game
     // shutdown has already stopped that update loop. Stop our owned-snapshot
     // workers even when live callbacks require the core to remain mapped;

@@ -281,6 +281,7 @@ class NativeAnnouncementLogTranslationService {
             Document document;
             std::shared_ptr<const NativeAnnouncementLogTranslator> translator;
             std::shared_ptr<std::atomic_bool> cancellation;
+            bool urgent_at_dispatch = false;
             {
                 std::unique_lock<std::mutex> lock(mutex_);
                 ready_.wait(lock, [&] { return stopping_ || (translators_[lane] && !viewport_depth_ &&
@@ -296,6 +297,7 @@ class NativeAnnouncementLogTranslationService {
                 busy_[lane] = true;
                 entry->queued.reset(); entry->running = true;
                 entry->running_lane = static_cast<int>(lane); entry->urgent_job = queue == 0;
+                urgent_at_dispatch = entry->urgent_job;
                 running_[lane] = &job;
                 document = entry->document; translator = translators_[lane];
                 cancellation = entry->cancelled;
@@ -304,6 +306,10 @@ class NativeAnnouncementLogTranslationService {
             References references;
             bool dependency = false, cancelled = false;
             try {
+                dfcn::flame::Scope profile_scope("NativeAnnouncementLogTranslationService::work");
+                dfcn::flame::ProducerScope queue_scope(urgent_at_dispatch
+                    ? "汉化 · 公告可见优先队列" : "汉化 · 公告预热队列",
+                    dfcn::flame::announcement_buffer);
                 TranslationWorkCancellationScope cancel_scope(cancellation.get());
                 NativeAnnouncementLogWorkerInputScope inputs(document->worker_inputs.get());
                 auto value = (*translator)(*document, job.foreground);

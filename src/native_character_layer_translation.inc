@@ -225,7 +225,10 @@ void Overlay::render_native_character_layer(SDL_Renderer *renderer) {
     NativeUiReadScope component(gps_, nullptr);
     NativePanelReadScope panels(gps_);
     CellReadCacheScope cells(*this);
-    prepared_matches_ = find_native_character_matches();
+    {
+        flame::RenderPhase match(flame::Phase::CharacterMatch);
+        prepared_matches_ = find_native_character_matches();
+    }
     normalize_native_split_text();
     (void)prepare_frame_layout(renderer);
     normalize_native_split_text();

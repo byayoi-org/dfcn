@@ -61,32 +61,43 @@ public:
         // unavailable. Its SDL copies must never enter text glyph discovery.
         g_drawing_overlay = true;
         auto *gps = native_graphics();
-        bind_native_map_display_frame(gps);
-        if (!native_map_background_view(gps) ||
-                g_native_map_layer.foreground.dimx != gps->dimx ||
-                g_native_map_layer.foreground.dimy != gps->dimy) {
-            g_native_map_target_serial = g_native_map_target_layout = 0;
-            return;
+        uint64_t layout, serial;
+#ifdef _WIN32
+        if (const auto *frame = g_pipeline_paint) {
+            // The producer may already have reset all of the map globals.
+            // The layout key contains the original owners, not slot addresses.
+            renderer_ = frame->sdl;
+            layout = frame->layout;
+            serial = frame->serial;
+        } else
+#endif
+        {
+            bind_native_map_display_frame(gps);
+            if (!native_map_background_view(gps) ||
+                    g_native_map_layer.foreground.dimx != gps->dimx ||
+                    g_native_map_layer.foreground.dimy != gps->dimy) {
+                g_native_map_target_serial = g_native_map_target_layout = 0;
+                return;
+            }
+            layout = native_map_layout_signature(*gps);
+            serial = g_native_map_frame_serial;
+            std::memcpy(&renderer_, static_cast<unsigned char *>(native_renderer) + 0x108,
+                sizeof(renderer_));
+            g_native_map_layer.native_renderer = native_renderer;
+            g_native_map_layer.renderer = renderer_;
         }
         source_isolated_ = true;
-        std::memcpy(&renderer_, static_cast<unsigned char *>(native_renderer) + 0x108,
-            sizeof(renderer_));
         if (!renderer_) {
             g_native_map_target_serial = g_native_map_target_layout = 0;
             return;
         }
-        auto &layer = g_native_map_layer;
-        layer.native_renderer = native_renderer;
-        layer.renderer = renderer_;
         width_ = gps->screen_pixel_x; height_ = gps->screen_pixel_y;
         state_.emplace(renderer_);
         const bool new_target = !g_native_map_target.texture ||
             g_native_map_target.renderer != renderer_ ||
             g_native_map_target.width != width_ || g_native_map_target.height != height_;
-        const auto layout = native_map_layout_signature(*gps);
         const bool new_layout = new_target || layout != g_native_map_target_layout ||
-            (g_native_map_target_serial != g_native_map_frame_serial &&
-                g_native_map_frame_serial != g_native_map_target_serial + 1);
+            (g_native_map_target_serial != serial && serial != g_native_map_target_serial + 1);
         // Includes allocation failure: native map copies still bypass text
         // capture, and its private ASCII grid is painted before the UI.
         bound_ = g_native_map_target.prepare(renderer_, width_, height_) &&
@@ -109,7 +120,7 @@ public:
             state_->restore();
         }
         if (bound_) {
-            g_native_map_target_serial = g_native_map_frame_serial;
+            g_native_map_target_serial = serial;
             g_native_map_target_layout = layout;
         } else {
             // The native dirty history still advances during direct drawing.
@@ -157,13 +168,26 @@ public:
 
     void finish() {
         if (!entered_) return;
+        flame::RenderScope composite(flame::Phase::MapComposite);
+        bool painted = false;
         if (bound_) {
             if (state_->bind_composite(width_, height_)) {
                 const SDL_Rect destination{0, 0, width_, height_};
-                SDL_RenderCopy(renderer_, g_native_map_target.texture, nullptr, &destination);
+                painted = SDL_RenderCopy(renderer_, g_native_map_target.texture, nullptr, &destination) == 0;
+#ifdef _WIN32
+                if (painted && g_pipeline_paint && g_pipeline_paint->glyphs)
+                    painted = SDL_RenderCopy(renderer_, g_pipeline_paint->glyphs, nullptr, &destination) == 0;
+#endif
             }
             state_->restore();
         }
+#ifdef _WIN32
+        if (g_pipeline_paint) {
+            if (!painted) g_pipeline_paint->failed = true;
+        } else
+#else
+        (void)painted;
+#endif
         if (source_isolated_ && renderer_ && g_native_map_classic) {
             // ASCII is a complete fresh grid each producer frame. Give it a
             // separate cleared target so a disappearing glyph cannot survive
@@ -188,7 +212,11 @@ public:
 
 static void native_map_clear(void *renderer) {
     NativeInputCallbackScope callback;
-    TranslationStateScope translation;
+    std::optional<TranslationStateScope> translation;
+#ifdef _WIN32
+    if (!g_pipeline_paint)
+#endif
+        translation.emplace();
     const auto original = reinterpret_cast<void (*)(void *)>(g_native_map_clear_hook.original);
     if (!original) return;
     const auto clear = [&] { callback.call_native([&] { original(renderer); }); };
@@ -225,12 +253,36 @@ void Overlay::draw_native_embark_item_text(SDL_Renderer *renderer) {
 
 static void native_map_ui_draw(void *renderer) {
     NativeInputCallbackScope callback;
-    TranslationStateScope translation;
-    NativeMapGpuFrame::before_ui(renderer);
+    flame::RenderPhase ui(flame::Phase::Ui);
     const auto original = reinterpret_cast<void (*)(void *)>(g_native_map_ui_draw_hook.original);
     if (!original) return;
-    if (g_native_process_exiting.load(std::memory_order_acquire) || g_native_ui_input_masked) {
+    const auto raster = [&] {
+        flame::RenderScope native(flame::Phase::GameUi);
         callback.call_native([&] { original(renderer); });
+    };
+#ifdef _WIN32
+    if (auto *frame = g_pipeline_paint) {
+        if (renderer != frame->receiver || frame->ui_drawn) { frame->failed = true; return; }
+        NativeMapGpuFrame::before_ui(renderer);
+        auto &input = *frame->masked;
+        auto &source = *frame->source;
+        // The map pass wrote refresh hints into this very slot. Never stamp
+        // the game's next grid, or feed our private scalar back to that grid.
+        input.refresh_buffer_val = source.refresh_buffer_val;
+        input.force_full_display_count = source.force_full_display_count;
+        NativeDfhackLayerRendererGrid grid(renderer, input);
+        raster();
+        source.refresh_buffer_val = input.refresh_buffer_val;
+        source.force_full_display_count = input.force_full_display_count;
+        source.last_display_background = input.last_display_background;
+        frame->ui_drawn = true;
+        return;
+    }
+#endif
+    TranslationStateScope translation("共用 · UI 绘制 update_all");
+    NativeMapGpuFrame::before_ui(renderer);
+    if (g_native_process_exiting.load(std::memory_order_acquire) || g_native_ui_input_masked) {
+        raster();
         return;
     }
     auto *source = native_graphics();
@@ -242,7 +294,7 @@ static void native_map_ui_draw(void *renderer) {
     try { prepared = g_overlay.prepare_native_ui_input(g_native_ui_input, sdl_renderer); }
     catch (...) { /* Preserve native output when an input copy cannot be prepared. */ }
     if (!prepared || !source) {
-        callback.call_native([&] { original(renderer); });
+        raster();
         return;
     }
     // Supply the masked copy to every native glyph/texture input, including
@@ -256,7 +308,7 @@ static void native_map_ui_draw(void *renderer) {
             InputScope() { g_native_ui_input_masked = true; }
             ~InputScope() { g_native_ui_input_masked = previous; }
         } masked;
-        callback.call_native([&] { original(renderer); });
+        raster();
     }
     source->refresh_buffer_val = input->refresh_buffer_val;
     source->force_full_display_count = input->force_full_display_count;

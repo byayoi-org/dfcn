@@ -2,6 +2,8 @@
 // Preserve the complete character productions without entering the shared
 // world, fortress-management, embark, history or map matching pipeline.
 std::vector<Match> Overlay::find_native_character_matches() const {
+    dfcn::flame::Scope profile_scope("Overlay::find_native_character_matches");
+    dfcn::flame::Scope match_stage("角色 · 面板与原生库存");
     std::vector<Match> result;
     if (!gps_ || !gps_->screen || !native_character_foreground_view(gps_) ||
             gps_->dimx <= 0 || gps_->dimx > 1000 ||
@@ -30,6 +32,7 @@ std::vector<Match> Overlay::find_native_character_matches() const {
                 sizeof(portrait)), portrait);
         sheet_bottom = std::min(sheet_bottom, sheet_top + (portrait ? 13 : 11));
     }
+    match_stage.rename("角色 · 页面采集与字段");
     // Preserve native absolute coordinates and column stride. Only the
     // producer-owned pane supplies source cells or row-discovery candidates;
     // the surrounding full-size strings remain blank addressable storage.
@@ -286,6 +289,7 @@ std::vector<Match> Overlay::find_native_character_matches() const {
         }
     }
 
+    match_stage.rename("角色 · 概览与头部");
     // Overview's footer is full-width prose (with or without a quoted
     // utterance), not another pair of summary cells. Resolve it before generic words, names and two-space
     // field splitting can claim any fragment. During glyph suppression the
@@ -357,6 +361,7 @@ std::vector<Match> Overlay::find_native_character_matches() const {
         return source == "spatter" || source == "covering" ||
             source.ends_with(" spatter") || source.ends_with(" covering");
     };
+    match_stage.rename("角色 · 库存行与物品位置");
     // Inventory records own complete names and optional location lines.
     // Graphical records are bounded by their current picture/action controls;
     // lists without action controls pair body-part rows with item names.
@@ -501,6 +506,7 @@ std::vector<Match> Overlay::find_native_character_matches() const {
             locations.push_back(std::move(*location));
         }
     }
+    match_stage.rename("角色 · 需求重建");
     // Needs are normally emitted as one logical row, but a generated deity
     // title can make the final entry wrap onto one or more immediately
     // following rows.  The continuation has no subject or focus state, so it
@@ -632,11 +638,13 @@ std::vector<Match> Overlay::find_native_character_matches() const {
         for (const auto &match : batch) claim(match);
     for (const auto &batch : reconstructed_need_rows)
         for (const auto &match : batch) claim(match);
+    match_stage.rename("角色 · 知识字段与身份");
     if (native_knowledge.empty())
         append_character_knowledge_matches(screen_rows, result, only_y, nullptr);
     append_character_skill_tab_matches(screen_rows, result, only_y);
 #include "native_unit_identity_rows.inc"
 
+    match_stage.rename("角色 · 伤口字段");
     // Wound rows can split direction, anatomy and tissue into separate native
     // fields. Prefer the longest complete grammar, then claim remaining exact
     // fields, using the same anatomy translations as the shared matcher.
@@ -721,6 +729,7 @@ std::vector<Match> Overlay::find_native_character_matches() const {
         return append_bounded_paragraph(std::move(rows), target, screen_rows, result,
             only_y, clip_right, box_right, foregrounds, false, -1, std::nullopt, {});
     };
+    match_stage.rename("角色 · 界面消息与网格匹配");
 #include "ui_messages.inc"
     append_limited_skill_matches(screen_rows, result, only_y, clipped_template_captions);
     append_native_info_grid_matches(screen_rows, result, only_y, true);
@@ -729,6 +738,7 @@ std::vector<Match> Overlay::find_native_character_matches() const {
     // for native boxes constructed before this draw. Every viewport below is
     // read from the same private character grid and scoped paragraph sources.
     if (native_knowledge.empty()) {
+    match_stage.rename("角色 · 知识段落与诗歌");
     // Character information -> Skills -> Knowledge shows generated art-form
     // prose through a scrolling grid. The five-tab band identifies that
     // viewport; its visible rows locate the native draw, while the complete
@@ -1633,6 +1643,7 @@ std::vector<Match> Overlay::find_native_character_matches() const {
     }
     } // Poetic descriptions not already owned by a closed chooser frame.
 
+    match_stage.rename("角色 · 音乐与舞蹈知识");
     // Musical- and dance-form knowledge use sequences of independently
     // wrapped prose paragraphs. Match visible rows to their captured native
     // pstringst rows, translate the corresponding complete in-memory
@@ -2375,6 +2386,7 @@ std::vector<Match> Overlay::find_native_character_matches() const {
 
     } // Native rich-text knowledge documents bypass viewport reconstruction.
 
+    match_stage.rename("角色 · 外貌与健康描述");
     // Appearance and personality creation share the description recovery path
     // for a core reload before DF rebuilds its native rich-text boxes. The
     // native document above is authoritative whenever its exact draws exist.
@@ -2757,6 +2769,7 @@ std::vector<Match> Overlay::find_native_character_matches() const {
         }
     }
 
+    match_stage.rename("角色 · 性格与偏好");
     // Character information -> Personality -> Traits/Values contains generated
     // semantic paragraphs. DF first constructs complete sentences and only
     // then wraps them to the current grid width. Matching the physical rows
@@ -2962,6 +2975,7 @@ std::vector<Match> Overlay::find_native_character_matches() const {
         }
     }
 
+    static constexpr char merge_stage[] = "角色 · 结果合并";
     // The same tab strip also exists on Needs. If no block uses either the
     // complete Traits/Values grammar or the generated Preferences grammar,
     // leave that other subtab to its ordinary translation rules.
@@ -2978,6 +2992,7 @@ std::vector<Match> Overlay::find_native_character_matches() const {
                     failed_preference->source.substr(0, 480));
             }
         }
+        match_stage.rename(merge_stage);
         return finish_matches();
     }
 
@@ -3157,6 +3172,7 @@ std::vector<Match> Overlay::find_native_character_matches() const {
             }
         }
     }
+    match_stage.rename(merge_stage);
     if (!native_knowledge.empty()) {
         std::erase_if(result, [&](const Match &match) {
             return std::any_of(native_knowledge.begin(), native_knowledge.end(),

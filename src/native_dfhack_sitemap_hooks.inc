@@ -1572,6 +1572,7 @@ static void refresh_realms_script(NativeDfhackLuaState *state, std::string_view 
 
 static void capture_native_dfhack_sitemap_text(NativeDfhackLuaState *state) noexcept {
     NativeInputCallbackScope callback;
+    flame::Scope profile("汉化 · DFHack Lua 绘制文本捕获");
     try {
         const bool inside_popup = NativeDfhackLayerWriteScope::in_progress() &&
             g_native_dfhack_layer_staging.realms_drawing_popup;
@@ -1597,6 +1598,7 @@ static void capture_native_dfhack_sitemap_text(NativeDfhackLuaState *state) noex
         // Whisperer draws its window frame directly, omitting the map flag.
         // A missed module scan leaves no extension painter to request a bind.
         if (top == 4) {
+            flame::Scope extension("汉化 · DFHack 扩展绘制绑定");
             if (!inside_popup && g_overlay.translation_enabled() && extensions::enabled())
                 attach_native_dfhack_whisperer_renderer(state, 1, true);
             return;
@@ -1604,10 +1606,12 @@ static void capture_native_dfhack_sitemap_text(NativeDfhackLuaState *state) noex
         size_t paint_length = 0;
         const char *paint_bytes = stack.tolstring(state, 4, &paint_length);
         if (top == 6) {
+            flame::Scope unicode("汉化 · DFHack Unicode 控件捕获");
             if (!paint_length) capture_native_dfhack_unicode_widgets(state);
             return;
         }
         if (g_native_dfhack_unicode_lua.load(std::memory_order_acquire) != state) {
+            flame::Scope unicode("汉化 · DFHack Unicode 控件安装");
             install_native_dfhack_unicode_widgets(state);
             stack.settop(state, top);
         }
@@ -1617,6 +1621,7 @@ static void capture_native_dfhack_sitemap_text(NativeDfhackLuaState *state) noex
         // Copy the explicit display list into the same private frame as its
         // English source. No callback or Lua object survives this call.
         if (!paint_length) {
+            flame::Scope extension("汉化 · DFHack 扩展绘制列表捕获");
             if ((!extensions::enabled() && !inside_popup) || !stack.getstack(state, 1, &painter) ||
                     !stack.getinfo(state, "S", &painter)) return;
             const auto path = native_dfhack_lua_text(painter.source, 32768);
@@ -1647,6 +1652,7 @@ static void capture_native_dfhack_sitemap_text(NativeDfhackLuaState *state) noex
         // A registered popup publishes every field itself. Ordinary DFHack
         // text observers have no ownership of anything painted into it.
         if (inside_popup) return;
+        flame::Scope stage("汉化 · DFHack Lua 绘制来源与文本范围");
         if (paint_bytes && static_cast<unsigned char>(*paint_bytes) >= 128)
             refresh_realms_script(state, std::string_view(paint_bytes, paint_length));
         if (!stack.getstack(state, 1, &painter) || !stack.getinfo(state, "Slu", &painter) ||
@@ -1673,6 +1679,7 @@ static void capture_native_dfhack_sitemap_text(NativeDfhackLuaState *state) noex
                 visible_length > full_length - static_cast<size_t>(dx) ||
                 std::memcmp(full + dx, visible, visible_length)) return;
         stack.settop(state, top);
+        stage.rename("汉化 · DFHack Lua 控件归属");
         auto control_panel = profiled_painter ? native_dfhack_control_panel_label_text(state,
             std::string_view(full, full_length), static_cast<int>(dx)) :
             std::optional<NativeDfhackControlPanelText>{};
@@ -1691,6 +1698,7 @@ static void capture_native_dfhack_sitemap_text(NativeDfhackLuaState *state) noex
         // List rows still require their original authored submit provenance.
         // Actual Labels use their own onRenderBody/render_text source above;
         // helper windows need no inferred caption or copied callback owner.
+        if (!owned) stage.rename("汉化 · DFHack Lua 列表来源与对象");
         for (int level = 2; !owned && level <= 8; ++level) {
             if (!stack.getstack(state, level, &list) || !stack.getinfo(state, "Slu", &list)) break;
             const auto list_source = native_dfhack_lua_text(list.source, 32768);
@@ -1736,6 +1744,7 @@ static void capture_native_dfhack_sitemap_text(NativeDfhackLuaState *state) noex
             break;
         }
         if (!owned || (!overlay && !control_panel && dx != 0)) return;
+        stage.rename("汉化 · DFHack Lua 文本与图层关联");
         int valid_x = 0, valid_y = 0;
         const int64_t x = stack.tointegerx(state, 2, &valid_x);
         const int64_t y = stack.tointegerx(state, 3, &valid_y);
@@ -1767,7 +1776,9 @@ static void capture_native_dfhack_sitemap_text(NativeDfhackLuaState *state) noex
             overlay->visible = text.visible;
             text.overlay = std::move(*overlay);
         }
+        stage.rename("汉化 · 获取 DFHack 文本缓存锁");
         std::lock_guard<std::mutex> lock(g_native_dfhack_sitemap_text_mutex);
+        stage.rename("汉化 · DFHack Lua 文本缓存与收尾");
         if (text.page_revision != g_native_dfhack_sitemap_text_page_revision) {
             g_native_dfhack_sitemap_text.clear();
             g_native_dfhack_control_panel_text.clear();

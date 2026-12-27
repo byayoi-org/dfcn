@@ -1,0 +1,1087 @@
+sphere	slot	word	pos_id	english	gloss_zh	adj_dist	eligibility	flag_line	form_line	from_symbols	DWARF	ELF	HUMAN	GOBLIN
+POETRY	N	ABBEY	0	abbey	修道院		THE_NOUN_SING	9	6	THOUGHT	kulet	cebela	nithros	xenmu
+POETRY	N	BERRY	0	berry	浆果		THE_NOUN_SING	413	409	FLOWERY	lisig	ada	tikbo	smug
+POETRY	N	BLOSSOM	0	blossom	花		THE_NOUN_SING	541	537	FLOWERY	âtrid	lolama	shibbi	zöslu
+POETRY	N	BOOK	0	book	书		THE_NOUN_SING	648	644	THOUGHT	thîkut	soya	thothil	zosto
+POETRY	N	BRAIN	0	brain	脑		THE_NOUN_SING	687	683	THOUGHT	idek	ereni	tura	ulux
+POETRY	N	BRIDE	0	bride	新娘		THE_NOUN_SING	770	766	FLOWERY	noval	awiri	thina	snonggom
+POETRY	N	BUTTERFLY	0	butterfly	蝴蝶		THE_NOUN_SING	1010	1008	FLOWERY	comníth	ithithe	loli	nuxka
+POETRY	N	COUPLE	0	couple	一对		THE_NOUN_SING	1579	1575	FLOWERY	dan	ana	kamloc	otûst
+POETRY	N	FLOWER	0	flower	花		THE_NOUN_SING	2731	2727	FLOWERY	totmon	ima	testri	resm
+POETRY	N	FLUTE	0	flute	笛		THE_NOUN_SING	2742	2738	FLOWERY	bem	nèmile	ras	ongum
+POETRY	N	FOCUS	0	focus	焦点		THE_NOUN_SING	2776	2772	THOUGHT	atham	ené	ahdo	rosmnu
+POETRY	N	GLIMMER	0	glimmer	微光		THE_NOUN_SING	3168	3164	FLOWERY	kåtdir	pili	ener	ong
+POETRY	N	GLOSS	0	gloss	光泽		THE_NOUN_SING	3183	3179	FLOWERY	igest	nìno	em	uram
+POETRY	N	INCENSE	0	incense	香		THE_NOUN_SING	4056	4052	FLOWERY	âzkob	thone	mab	ungo
+POETRY	N	LACE	0	lace	花边		THE_NOUN_SING	4382	4378	FLOWERY	vakist	arane	pethit	ngok
+POETRY	N	LARK	0	lark	云雀		THE_NOUN_SING	4425	4421	FLOWERY	ìddor	sidaya	innu	baspu
+POETRY	N	LENS	0	lens	透镜		THE_NOUN_SING	4545	4541	THOUGHT	cerol	dena	lum	ez
+POETRY	N	LETTER	0	letter	字母		THE_NOUN_SING	4583	4579	THOUGHT	lolor	ÿora	cil	engo
+POETRY	N	LUTE	0	lute	鲁特琴		THE_NOUN_SING	4826	4822	FLOWERY	itur	fale	oñec	nusgoz
+POETRY	N	LYRIC	0	lyric	抒情诗		THE_NOUN_SING	4837	4833	FLOWERY	avan	lapama	athrab	lomno
+POETRY	N	MEADOW	0	meadow	草地		THE_NOUN_SING	4958	4954	FLOWERY	kenis	pari	ethba	stobux
+POETRY	N	MEDITATION	0	meditation	沉思		THE_NOUN_SING	4991	4989	THOUGHT	an	neba	aba	gotkol
+POETRY	N	MIND	0	mind	思想		THE_NOUN_SING	5070	5066	THOUGHT	ottan	sede	mubo	ugsmez
+POETRY	N	MOTHER	0	mother	母亲		THE_NOUN_SING	5196	5192	FLOWERY	bobrur	eléde	rithma	ozod
+POETRY	N	MUSIC	0	music	音乐		THE_NOUN_SING	5308	5304	FLOWERY	shasad	sanera	joñu	bagost
+POETRY	N	NUMBER	0	number	数		THE_NOUN_SING	5513	5509	THOUGHT	nunok	noletha	idur	rusnut
+POETRY	N	ORB	0	orb	球体		THE_NOUN_SING	5645	5641	THOUGHT	vabôk	niwora	mesm	uka
+POETRY	N	PAGE	0	page	页		THE_NOUN_SING	5712	5708	THOUGHT	mörul	epe	anir	smox
+POETRY	N	PAPER	0	paper	纸		THE_NOUN_SING	5792	5788	THOUGHT	monom	yane	ecod	eru
+POETRY	N	PREGNANT	0	pregnancy	怀孕		THE_NOUN_SING	5978	5976	FLOWERY	merir	imeva	kupe	dumo
+POETRY	N	PROPHECY	0	prophecy	预言		THE_NOUN_SING	6030	6028	THOUGHT	arkoth	etha	acath	sûttu
+POETRY	N	PROPHET	0	prophet	预言者		THE_NOUN_SING	6040	6036	THOUGHT	lashëd	ethi	pibang	ala
+POETRY	N	QUEEN	0	queen	女王		THE_NOUN_SING	6140	6136	FLOWERY	esrel	evala	asháb	odgas
+POETRY	N	SATIN	0	satin	缎子		THE_NOUN_SING	6690	6686	FLOWERY	gasìs	lesana	smenre	ungxa
+POETRY	N	SHEEN	0	sheen	光辉		THE_NOUN_SING	7007	7003	FLOWERY	otik	itha	ibu	oko
+POETRY	N	SILK	0	silk	丝		THE_NOUN_SING	7156	7152	FLOWERY	nesteth	yarare	sushsath	egod
+POETRY	N	SILKY	0	silkiness	丝般		THE_NOUN_SING	7168	7166	FLOWERY	thebil	amane	desli	ogna
+POETRY	N	SING	0	song	歌		THE_NOUN_SING	7233	7229	FLOWERY	osal	ova	thruni	okum
+POETRY	N	SISTER	0	sister	姐妹		THE_NOUN_SING	7246	7242	FLOWERY	anir	betha	lani	bëxo
+POETRY	N	SKIRT_CLOTHING	0	skirt	裙子		THE_NOUN_SING	7255	7251	FLOWERY	nabreth	ecafe	beksur	ar
+POETRY	N	SMILE	0	smile	微笑		THE_NOUN_SING	7415	7411	FLOWERY	kal	lali	cañi	uspuk
+POETRY	N	STYLE	0	style	风格		THE_NOUN_SING	8058	8054	FLOWERY	tunur	kifino	gicast	ustgast
+POETRY	N	SWEET	0	sweetness	甜蜜		THE_NOUN_SING	8197	8193	FLOWERY	tecàk	tira	ciko	xospo
+POETRY	N	TOME	0	tome	典籍		THE_NOUN_SING	8497	8493	THOUGHT	melbil	emora	nithim	bossu
+POETRY	N	TULIP	0	tulip	郁金香		THE_NOUN_SING	8730	8726	FLOWERY	shilràr	enina	lasiv	tusm
+POETRY	N	VELVET	0	velvet	天鹅绒		THE_NOUN_SING	8922	8918	FLOWERY	mirstal	penopu	gostrim	rûxu
+POETRY	N	WATCHFUL	0	watchfulness	警觉		THE_NOUN_SING	9108	9106	THOUGHT	isden	aletha	staddat	ngustrëk
+POETRY	N	WISP	0	wisp	缕		THE_NOUN_SING	9331	9327	FLOWERY	lim	ririli	ulet	xor
+POETRY	N	WONDER_NOUN	0	wonder	奇迹		THE_NOUN_SING	9353	9349	FLOWERY	anur	adela	ashi	bagsnub
+POETRY	N	ZEPHYR	0	zephyr	西风		THE_NOUN_SING	9525	9521	FLOWERY	shesam	defiyi	ñithpa	umxox
+POETRY	N	DESSERT	0	dessert	餐后甜点		THE_NOUN_SING	9604	9600	FLOWERY	tislam	laci	ismir	umsest
+POETRY	N	GENIUS	0	genius	天才		THE_NOUN_SING	9746	9742	THOUGHT	kast	ariva	sula	spukom
+POETRY	N	PETAL	0	petal	花瓣		THE_NOUN_SING	9895	9891	FLOWERY	rithul	líceyi	bese	suslem
+POETRY	N	DROPLET	0	droplet	小滴		THE_NOUN_SING	9905	9901	FLOWERY	óboth	niri	timta	snexå
+POETRY	N	PANTOMIME	0	pantomime	手势		THE_NOUN_SING	10146	10144	FLOWERY	tetthush	taviti	dinrit	olax
+POETRY	N	INSIGHT	0	insight	洞察		THE_NOUN_SING	10392	10388	THOUGHT	lûk	nami	pabat	zodod
+POETRY	N	PLAY PERFORM	0	play	戏剧		THE_NOUN_SING	10914	10911	FLOWERY	stisträs	quathari	stathra	osles
+POETRY	N	FRAGRANCE	0	fragrance	芬芳		THE_NOUN_SING	11005	11002	FLOWERY	shosêl	camela	adil	mûra
+POETRY	N	GLITTER	0	glitter	闪光		THE_NOUN_SING	11127	11124	FLOWERY	eser	fecici	pena	dadu
+POETRY	N	SPARKLE	0	sparkle	闪耀		THE_NOUN_SING	11147	11144	FLOWERY	kebul	epeve	tiquo	smaz
+POETRY	N	SAVANT	0	savant	学者		THE_NOUN_SING	11188	11185	THOUGHT	vumom	mequema	enthep	strusnu
+POETRY	N	LUXURY	0	luxury	奢侈		THE_NOUN_SING	11513	11512	FLOWERY	ertal	salore	lelgo	slusa
+POETRY	N	EUPHORIA	0	euphoria	兴奋		THE_NOUN_SING	11522	11521	FLOWERY	râmol	arí	justras	stost
+POETRY	N	VENERATE	0	veneration	尊敬		THE_NOUN_SING	11999	11998	FLOWERY	lanzil	obe	onuth	oka
+POETRY	N	TRESS	0	tress	发绺		THE_NOUN_SING	12324	12321	FLOWERY	stëlmith	ìmimi	tiqua	tudo
+POETRY	N	SCHOLAR	0	scholar	学者		THE_NOUN_SING	12879	12876	THOUGHT	mishthem	naquina	rushán	mol
+POETRY	N	MIRTH	0	mirth	欢笑		THE_NOUN_SING	13282	13279	FLOWERY	lêgan	aleÿa	mebas	kunam
+POETRY	N	VISIONARY	0	visionary	先知		THE_NOUN_SING	13336	13335	THOUGHT	vanel	ilaya	sekel	tokla
+POETRY	N	ORACLE	0	oracle	神谕		THE_NOUN_SING	13343	13340	THOUGHT	som	anetha	ledir	snûn
+POETRY	N	LIBRARY	0	library	图书馆		THE_NOUN_SING	13745	13743	THOUGHT	koshosh	dethara	adith	ruspdo
+POETRY	N	QUIESCENT	0	quiescence	静止		THE_NOUN_SING	13838	13837	FLOWERY	esar	úle	osmah	uspuz
+POETRY	N	RETICENT	0	reticence	无言		THE_NOUN_SING	13855	13854	FLOWERY	zìzcun	tosace	shethbah	aspu
+POETRY	N	SATURNINE	0	saturninity	忧郁		THE_NOUN_SING	13862	13861	FLOWERY	vathem	mokathi	themsol	ösle
+POETRY	N	PLAN	0	plan	计划		THE_NOUN_SING	14094	14091	THOUGHT	ison	nemathe	zapas	buru
+POETRY	N	STRATEGY	0	strategy	战略		THE_NOUN_SING	14107	14106	THOUGHT	arceth	tiveyè	ormol	ngosteb
+POETRY	N	SUITOR	0	suitor	追求者		THE_NOUN_SING	14609	14606	FLOWERY	conngim	riramo	iñi	omzust
+POETRY	N	LESSON	0	lesson	课		THE_NOUN_SING	16618	16615	THOUGHT	kashez	eÿeyo	teme	stung
+POETRY	N	TEACH	0	teacher	教师		THE_NOUN_SING	16627	16624	THOUGHT	amal	maci	rossu	ungnô
+POETRY	N	ADORE	0	adoration	崇拜		THE_NOUN_SING	16745	16744	FLOWERY	salir	emofe	emim	loma
+POETRY	N	TRUTH	0	truth	真理		THE_NOUN_SING	17025	17022	THOUGHT	atol	rena	cusal	ustrul
+POETRY	N	EMBRACE	0	embrace	拥抱		THE_NOUN_SING	17703	17700	FLOWERY	kurol	thilu	cusith	rombu
+POETRY	N	BEWILDER	0	bewilderment	困惑		THE_NOUN_SING	17806	17805	FLOWERY	zutshosh	iÿe	quamun	ostrug
+POETRY	N	INTRICATE	0	intricacy	纷乱		THE_NOUN_SING	17831	17830	FLOWERY	izkil	lida	naspa	sermok
+POETRY	N	POEM	0	poem	诗		THE_NOUN_SING	18502	18499	FLOWERY|THOUGHT	komut	rathè	oli	sam
+POETRY	N	POETRY	0	poetry	诗		THE_NOUN_SING	18508	18507	FLOWERY|THOUGHT	dimshas	pila	saquar	tastro
+POETRY	N	POET	0	poet	诗人		THE_NOUN_SING	18517	18514	FLOWERY|THOUGHT	olnen	athifi	pimra	tozûx
+POETRY	N	SCRIBE	0	scribe	文书		THE_NOUN_SING	18525	18522	THOUGHT	tathur	kema	dosla	gusno
+POETRY	N	MONK	0	monk	修道士		THE_NOUN_SING	18535	18532	THOUGHT	evud	ete	emung	oddosp
+POETRY	N	AMETHYST	0	amethyst	紫水晶		THE_NOUN_SING	19004	19003	FLOWERY	alron	fece	zebna	exost
+POETRY	N	AQUAMARINE	0	aquamarine	海蓝宝石		THE_NOUN_SING	19018	19017	FLOWERY	útost	ÿalùmi	tihsa	ekûng
+POETRY	N	LILAC	0	lilac	淡紫		THE_NOUN_SING	19248	19245	FLOWERY	náshas	meÿi	shal	dastbu
+POETRY	N	PERIWINKLE	0	periwinkle	长春花蓝		THE_NOUN_SING	19312	19311	FLOWERY	thethrus	fira	xiza	ngusna
+POETRY	N	SAFFRON	0	saffron	藏红花黄		THE_NOUN_SING	19347	19344	FLOWERY	ushdish	ethithi	shezpa	ongox
+POETRY	N	LEARN	0	learning	学问		THE_NOUN_SING	19642	19640	THOUGHT	turel	ridethe	cando	sobus
+POETRY	N	WISDOM	0	wisdom	智慧		THE_NOUN_SING	19664	19661	THOUGHT	dosîm	thadayi	mospar	zare
+POETRY	N	KNOW	0	knower	智者		THE_NOUN_SING	19674	19672	THOUGHT	musar	ícena	agal	strag
+POETRY	N	KNOWLEDGE	0	knowledge	知识		THE_NOUN_SING	19686	19683	THOUGHT	misttar	ipeÿa	fedem	amos
+POETRY	N	REASON	0	reason	理由		THE_NOUN_SING	19771	19768	THOUGHT	ograd	rayo	kabár	xonzom
+POETRY	N	FESTIVAL	0	festival	节		THE_NOUN_SING	19784	19783	FLOWERY	korsid	omíva	raqui	êzslust
+POETRY	N	BERRY	1	berries	浆果		THE_NOUN_PLUR	416	409	FLOWERY	lisig	ada	tikbo	smug
+POETRY	N	BOOK	1	books	书		THE_NOUN_PLUR	650	644	THOUGHT	thîkut	soya	thothil	zosto
+POETRY	N	BRAIN	1	brains	脑		THE_NOUN_PLUR	689	683	THOUGHT	idek	ereni	tura	ulux
+POETRY	N	FLUTE	1	flutes	笛		THE_NOUN_PLUR	2745	2738	FLOWERY	bem	nèmile	ras	ongum
+POETRY	N	GLOSS	1	glosses	光泽		THE_NOUN_PLUR	3186	3179	FLOWERY	igest	nìno	em	uram
+POETRY	N	INCENSE	1	incenses	香		THE_NOUN_PLUR	4059	4052	FLOWERY	âzkob	thone	mab	ungo
+POETRY	N	LACE	1	laces	花边		THE_NOUN_PLUR	4386	4378	FLOWERY	vakist	arane	pethit	ngok
+POETRY	N	LARK	1	larks	云雀		THE_NOUN_PLUR	4428	4421	FLOWERY	ìddor	sidaya	innu	baspu
+POETRY	N	LENS	1	lenses	透镜		THE_NOUN_PLUR	4548	4541	THOUGHT	cerol	dena	lum	ez
+POETRY	N	LUTE	1	lutes	鲁特琴		THE_NOUN_PLUR	4829	4822	FLOWERY	itur	fale	oñec	nusgoz
+POETRY	N	LYRIC	1	lyrics	抒情诗		THE_NOUN_PLUR	4839	4833	FLOWERY	avan	lapama	athrab	lomno
+POETRY	N	MEDITATION	1	meditations	沉思		THE_NOUN_PLUR	4993	4989	THOUGHT	an	neba	aba	gotkol
+POETRY	N	MUSIC	1	musics	音乐		THE_NOUN_PLUR	5311	5304	FLOWERY	shasad	sanera	joñu	bagost
+POETRY	N	NUMBER	1	numbers	数		THE_NOUN_PLUR	5515	5509	THOUGHT	nunok	noletha	idur	rusnut
+POETRY	N	ORB	1	orbs	球体		THE_NOUN_PLUR	5649	5641	THOUGHT	vabôk	niwora	mesm	uka
+POETRY	N	PAGE	1	pages	页		THE_NOUN_PLUR	5715	5708	THOUGHT	mörul	epe	anir	smox
+POETRY	N	PAPER	1	papers	纸		THE_NOUN_PLUR	5795	5788	THOUGHT	monom	yane	ecod	eru
+POETRY	N	PROPHECY	1	prophecies	预言		THE_NOUN_PLUR	6032	6028	THOUGHT	arkoth	etha	acath	sûttu
+POETRY	N	SATIN	1	satins	缎子		THE_NOUN_PLUR	6693	6686	FLOWERY	gasìs	lesana	smenre	ungxa
+POETRY	N	SHEEN	1	sheens	光辉		THE_NOUN_PLUR	7010	7003	FLOWERY	otik	itha	ibu	oko
+POETRY	N	SILK	1	silks	丝		THE_NOUN_PLUR	7159	7152	FLOWERY	nesteth	yarare	sushsath	egod
+POETRY	N	SILKY	1	silkinesses	丝般		THE_NOUN_PLUR	7170	7166	FLOWERY	thebil	amane	desli	ogna
+POETRY	N	SING	1	songs	歌		THE_NOUN_PLUR	7236	7229	FLOWERY	osal	ova	thruni	okum
+POETRY	N	SKIRT_CLOTHING	1	skirts	裙子		THE_NOUN_PLUR	7257	7251	FLOWERY	nabreth	ecafe	beksur	ar
+POETRY	N	SMILE	1	smiles	微笑		THE_NOUN_PLUR	7417	7411	FLOWERY	kal	lali	cañi	uspuk
+POETRY	N	STYLE	1	styles	风格		THE_NOUN_PLUR	8063	8054	FLOWERY	tunur	kifino	gicast	ustgast
+POETRY	N	SWEET	1	sweetnesses	甜蜜		THE_NOUN_PLUR	8199	8193	FLOWERY	tecàk	tira	ciko	xospo
+POETRY	N	TOME	1	tomes	典籍		THE_NOUN_PLUR	8501	8493	THOUGHT	melbil	emora	nithim	bossu
+POETRY	N	TULIP	1	tulips	郁金香		THE_NOUN_PLUR	8733	8726	FLOWERY	shilràr	enina	lasiv	tusm
+POETRY	N	WISP	1	wisps	缕		THE_NOUN_PLUR	9333	9327	FLOWERY	lim	ririli	ulet	xor
+POETRY	N	WONDER_NOUN	1	wonders	奇迹		THE_NOUN_PLUR	9356	9349	FLOWERY	anur	adela	ashi	bagsnub
+POETRY	N	DESSERT	1	desserts	餐后甜点		THE_NOUN_PLUR	9606	9600	FLOWERY	tislam	laci	ismir	umsest
+POETRY	N	PETAL	1	petals	花瓣		THE_NOUN_PLUR	9897	9891	FLOWERY	rithul	líceyi	bese	suslem
+POETRY	N	DROPLET	1	droplets	小滴		THE_NOUN_PLUR	9907	9901	FLOWERY	óboth	niri	timta	snexå
+POETRY	N	INSIGHT	1	insights	洞察		THE_NOUN_PLUR	10396	10388	THOUGHT	lûk	nami	pabat	zodod
+POETRY	N	PLAY PERFORM	1	plays	戏剧		THE_NOUN_PLUR	10916	10911	FLOWERY	stisträs	quathari	stathra	osles
+POETRY	N	FRAGRANCE	1	fragrances	芬芳		THE_NOUN_PLUR	11006	11002	FLOWERY	shosêl	camela	adil	mûra
+POETRY	N	SPARKLE	1	sparkles	闪耀		THE_NOUN_PLUR	11149	11144	FLOWERY	kebul	epeve	tiquo	smaz
+POETRY	N	SAVANT	1	savants	学者		THE_NOUN_PLUR	11190	11185	THOUGHT	vumom	mequema	enthep	strusnu
+POETRY	N	LUXURY	1	luxuries	奢侈		THE_NOUN_PLUR	11515	11512	FLOWERY	ertal	salore	lelgo	slusa
+POETRY	N	TRESS	1	tresses	发绺		THE_NOUN_PLUR	12326	12321	FLOWERY	stëlmith	ìmimi	tiqua	tudo
+POETRY	N	SCHOLAR	1	scholars	学者		THE_NOUN_PLUR	12881	12876	THOUGHT	mishthem	naquina	rushán	mol
+POETRY	N	LESSON	1	lessons	课		THE_NOUN_PLUR	16620	16615	THOUGHT	kashez	eÿeyo	teme	stung
+POETRY	N	EMBRACE	1	embraces	拥抱		THE_NOUN_PLUR	17704	17700	FLOWERY	kurol	thilu	cusith	rombu
+POETRY	N	INTRICATE	1	intricacies	纷乱		THE_NOUN_PLUR	17833	17830	FLOWERY	izkil	lida	naspa	sermok
+POETRY	A	FLOWER	2	flowery	多花	2	ADJ	2734	2734	FLOWERY	totmon	ima	testri	resm
+POETRY	A	LACE	2	lacy	丝带	2	ADJ	4388	4388	FLOWERY	vakist	arane	pethit	ngok
+POETRY	A	LYRIC	2	lyrical	抒情	4	ADJ	4841	4841	FLOWERY	avan	lapama	athrab	lomno
+POETRY	A	MELLOW	2	mellow	醇和	4	ADJ	4997	4997	FLOWERY	unob	nowo	pañad	zusmuz
+POETRY	A	MIND	2	mindful	留心	2	ADJ	5073	5073	THOUGHT	ottan	sede	mubo	ugsmez
+POETRY	A	MUSIC	2	musical	音乐	4	ADJ	5312	5312	FLOWERY	shasad	sanera	joñu	bagost
+POETRY	A	PREGNANT	2	pregnant	怀孕	4	ADJ	5981	5981	FLOWERY	merir	imeva	kupe	dumo
+POETRY	A	PRIM	2	prim	整洁	4	ADJ	6006	6006	FLOWERY	enal	coquani	strelas	ossnus
+POETRY	A	SATIN	2	satiny	缎子似	4	ADJ	6694	6694	FLOWERY	gasìs	lesana	smenre	ungxa
+POETRY	A	SILK	2	silken	丝	4	ADJ	7160	7160	FLOWERY	nesteth	yarare	sushsath	egod
+POETRY	A	SILKY	2	silky	丝	4	ADJ	7171	7171	FLOWERY	thebil	amane	desli	ogna
+POETRY	A	SWEET	2	sweet	甜	4	ADJ	8200	8200	FLOWERY	tecàk	tira	ciko	xospo
+POETRY	A	VELVET	2	velvety	柔绒	4	ADJ	8925	8925	FLOWERY	mirstal	penopu	gostrim	rûxu
+POETRY	A	WATCHFUL	2	watchful	警觉	4	ADJ	9110	9110	THOUGHT	isden	aletha	staddat	ngustrëk
+POETRY	A	WISP	2	wispy	小束状	4	ADJ	9335	9335	FLOWERY	lim	ririli	ulet	xor
+POETRY	A	WONDER_NOUN	2	wondrous	奇妙	4	ADJ	9357	9357	FLOWERY	anur	adela	ashi	bagsnub
+POETRY	A	FANCY	2	fancy	华丽	2	ADJ	9697	9697	FLOWERY	lemlor	vipa	dastre	smörtuk
+POETRY	A	INSIGHT	2	insightful	洞察	2	ADJ	10398	10398	THOUGHT	lûk	nami	pabat	zodod
+POETRY	A	FRAGRANCE	2	fragrant	芬香	2	ADJ	11008	11008	FLOWERY	shosêl	camela	adil	mûra
+POETRY	A	GLITTER	2	glittery	闪光	2	ADJ	11129	11129	FLOWERY	eser	fecici	pena	dadu
+POETRY	A	CYCLOPEAN	2	cyclopean	巨石	2	ADJ	11411	11411	FLOWERY	nguteg	sethere	boldol	ötstux
+POETRY	A	LUXURY	2	luxurious	豪华	2	ADJ	11517	11517	FLOWERY	ertal	salore	lelgo	slusa
+POETRY	A	EUPHORIA	2	euphoric	欣快症	2	ADJ	11524	11524	FLOWERY	râmol	arí	justras	stost
+POETRY	A	SCINTILLATE	2	scintillating	闪耀	2	ADJ	11528	11528	FLOWERY	girust	thineli	nicast	spasnom
+POETRY	A	SENSUAL	2	sensual	肉欲	2	ADJ	11741	11741	FLOWERY	gathil	alana	ula	ozä
+POETRY	A	SABLE COLOR	2	sable	深黑	1	ADJ	11814	11814	FLOWERY	fenok	tuthi	jubu	obosp
+POETRY	A	VENERATE	2	venerable	庄严	2	ADJ	12001	12001	FLOWERY	lanzil	obe	onuth	oka
+POETRY	A	TRESS	2	tressed	束发	2	ADJ	12328	12328	FLOWERY	stëlmith	ìmimi	tiqua	tudo
+POETRY	A	SCHOLAR	2	scholarly	博学	2	ADJ	12883	12883	THOUGHT	mishthem	naquina	rushán	mol
+POETRY	A	FABULOUS	2	fabulous	神奇	4	ADJ	13049	13049	FLOWERY	sankest	elethi	taro	ukke
+POETRY	A	MIRTH	2	mirthful	愉快	2	ADJ	13284	13284	FLOWERY	lêgan	aleÿa	mebas	kunam
+POETRY	A	ORACLE	2	oracular	神谕	4	ADJ	13345	13345	THOUGHT	som	anetha	ledir	snûn
+POETRY	A	LACONIC	2	laconic	简洁	2	ADJ	13807	13807	FLOWERY	elol	elathi	lopuk	ostra
+POETRY	A	QUIESCENT	2	quiescent	静止	2	ADJ	13840	13840	FLOWERY	esar	úle	osmah	uspuz
+POETRY	A	RETICENT	2	reticent	无言	2	ADJ	13857	13857	FLOWERY	zìzcun	tosace	shethbah	aspu
+POETRY	A	SATURNINE	2	saturnine	阴郁	2	ADJ	13864	13864	FLOWERY	vathem	mokathi	themsol	ösle
+POETRY	A	TACITURN	2	taciturn	寡言	2	ADJ	13877	13877	FLOWERY	dubmen	reréthi	tethak	sodsosm
+POETRY	A	FORTUITOUS	2	fortuitous	偶然	2	ADJ	13975	13975	FLOWERY	gïsstir	layu	daka	bubed
+POETRY	A	STRATEGY	2	strategic	战略	4	ADJ	14110	14110	THOUGHT	arceth	tiveyè	ormol	ngosteb
+POETRY	A	TENEBROUS	2	tenebrous	黑暗	2	ADJ	14572	14572	FLOWERY	golast	thadaro	geso	bozur
+POETRY	A	BELOVED	2	beloved	心爱	2	ADJ	14590	14590	FLOWERY	arom	icamo	jomsa	oxu
+POETRY	A	PRISTINE	2	pristine	纯净	4	ADJ	15211	15211	FLOWERY	maram	liquena	bel	bônes
+POETRY	A	ADORE	2	adorable	可崇拜	2	ADJ	16747	16747	FLOWERY	salir	emofe	emim	loma
+POETRY	A	TRUTH	2	true	真实	7	ADJ	17029	17029	THOUGHT	atol	rena	cusal	ustrul
+POETRY	A	EMBRACE	2	embraced	拥抱	2	ADJ	17706	17706	FLOWERY	kurol	thilu	cusith	rombu
+POETRY	A	MEANDER	2	meandering	曲折	2	ADJ	17793	17793	FLOWERY	ablish	thefaro	tapstren	tun
+POETRY	A	BEWILDER	2	bewildering	迷惑	2	ADJ	17808	17808	FLOWERY	zutshosh	iÿe	quamun	ostrug
+POETRY	A	INTRICATE	2	intricate	复杂	2	ADJ	17835	17835	FLOWERY	izkil	lida	naspa	sermok
+POETRY	A	POETRY	2	poetic	诗	2	ADJ	18510	18510	FLOWERY|THOUGHT	dimshas	pila	saquar	tastro
+POETRY	A	AMETHYST	2	amethyst	紫晶	1	ADJ	19007	19007	FLOWERY	alron	fece	zebna	exost
+POETRY	A	AQUAMARINE	2	aquamarine	海蓝	1	ADJ	19021	19021	FLOWERY	útost	ÿalùmi	tihsa	ekûng
+POETRY	A	AZURE	2	azure	蔚蓝	1	ADJ	19038	19038	FLOWERY	kithäl	naquifa	edlal	ongngu
+POETRY	A	BEIGE	2	beige	淡棕色	1	ADJ	19044	19044	FLOWERY	theb	queci	theñic	uxgol
+POETRY	A	SIENNA	2	sienna	赭褐	1	ADJ	19072	19072	FLOWERY	ecosh	licele	rossi	ugsmu
+POETRY	A	UMBER	2	umber	棕色	1	ADJ	19076	19076	FLOWERY	cegol	rabe	shedosh	aluz
+POETRY	A	CARDINAL_COLOR	2	cardinal	鲜红	1	ADJ	19082	19082	FLOWERY	luthoz	ìleyo	shigo	somspu
+POETRY	A	CARMINE	2	carmine	胭脂红	1	ADJ	19086	19086	FLOWERY	thastith	venevu	buzñith	suspot
+POETRY	A	CERULEAN	2	cerulean	蔚蓝	1	ADJ	19092	19092	FLOWERY	remang	ife	rosced	kôsnag
+POETRY	A	CHARTREUSE	2	chartreuse	黄绿色	1	ADJ	19107	19107	FLOWERY	ngusham	etìthi	erquin	ôd
+POETRY	A	FUCHSIA	2	fuchsia	品红	1	ADJ	19209	19209	FLOWERY	sunggor	eceri	gicthosm	slokde
+POETRY	A	GOLDENROD	2	goldenrod	金黄	1	ADJ	19215	19215	FLOWERY	thistun	diwi	xaddul	ostrum
+POETRY	A	HELIOTROPE	2	heliotrope	紫红	1	ADJ	19219	19219	FLOWERY	köshdes	aniso	cingshu	ôko
+POETRY	A	LAVENDER	2	lavender	淡紫色	1	ADJ	19223	19223	FLOWERY	ngefel	inile	deshsul	ume
+POETRY	A	MAUVE	2	mauve	淡紫色	1	ADJ	19271	19271	FLOWERY	mëbnith	thavetha	poreb	soxor
+POETRY	A	TAUPE	2	taupe	褐灰色	1	ADJ	19277	19277	FLOWERY	kán	çefetha	upril	stasna
+POETRY	A	RUSSET	2	russet	枯叶色	1	ADJ	19338	19338	FLOWERY	oten	cívira	ubhuth	unum
+POETRY	A	SAFFRON	2	saffron	藏红花黄	1	ADJ	19349	19349	FLOWERY	ushdish	ethithi	shezpa	ongox
+POETRY	A	VERMILION	2	vermilion	朱红	1	ADJ	19372	19372	FLOWERY	dëngstam	asèle	aszed	ostrob
+POETRY	A	LEARN	2	learned	有学问	2	ADJ	19644	19644	THOUGHT	turel	ridethe	cando	sobus
+POETRY	A	WISDOM	2	wise	明智	2	ADJ	19666	19666	THOUGHT	dosîm	thadayi	mospar	zare
+POETRY	A	KNOW	2	knowing	博学	2	ADJ	19675	19675	THOUGHT	musar	ícena	agal	strag
+POETRY	A	FESTIVAL	2	festive	庆祝	2	ADJ	19786	19786	FLOWERY	korsid	omíva	raqui	êzslust
+POETRY	H	BERRY	0	berry	浆果		THE_COMPOUND_NOUN_SING	412	409	FLOWERY	lisig	ada	tikbo	smug
+POETRY	H	BLOSSOM	0	blossom	花		THE_COMPOUND_NOUN_SING	540	537	FLOWERY	âtrid	lolama	shibbi	zöslu
+POETRY	H	BOOK	0	book	书		THE_COMPOUND_NOUN_SING	647	644	THOUGHT	thîkut	soya	thothil	zosto
+POETRY	H	BRAIN	0	brain	脑		THE_COMPOUND_NOUN_SING	686	683	THOUGHT	idek	ereni	tura	ulux
+POETRY	H	BRIDE	0	bride	新娘		THE_COMPOUND_NOUN_SING	769	766	FLOWERY	noval	awiri	thina	snonggom
+POETRY	H	BUTTERFLY	0	butterfly	蝴蝶		THE_COMPOUND_NOUN_SING	1009	1008	FLOWERY	comníth	ithithe	loli	nuxka
+POETRY	H	COUPLE	0	couple	一对		THE_COMPOUND_NOUN_SING	1578	1575	FLOWERY	dan	ana	kamloc	otûst
+POETRY	H	FLOWER	0	flower	花		THE_COMPOUND_NOUN_SING	2730	2727	FLOWERY	totmon	ima	testri	resm
+POETRY	H	FLUTE	0	flute	笛		THE_COMPOUND_NOUN_SING	2741	2738	FLOWERY	bem	nèmile	ras	ongum
+POETRY	H	FOCUS	0	focus	焦点		THE_COMPOUND_NOUN_SING	2775	2772	THOUGHT	atham	ené	ahdo	rosmnu
+POETRY	H	GLIMMER	0	glimmer	微光		THE_COMPOUND_NOUN_SING	3167	3164	FLOWERY	kåtdir	pili	ener	ong
+POETRY	H	GLOSS	0	gloss	光泽		THE_COMPOUND_NOUN_SING	3182	3179	FLOWERY	igest	nìno	em	uram
+POETRY	H	INCENSE	0	incense	香		THE_COMPOUND_NOUN_SING	4055	4052	FLOWERY	âzkob	thone	mab	ungo
+POETRY	H	LACE	0	lace	花边		THE_COMPOUND_NOUN_SING	4381	4378	FLOWERY	vakist	arane	pethit	ngok
+POETRY	H	LARK	0	lark	云雀		THE_COMPOUND_NOUN_SING	4424	4421	FLOWERY	ìddor	sidaya	innu	baspu
+POETRY	H	LENS	0	lens	透镜		THE_COMPOUND_NOUN_SING	4544	4541	THOUGHT	cerol	dena	lum	ez
+POETRY	H	LETTER	0	letter	字母		THE_COMPOUND_NOUN_SING	4582	4579	THOUGHT	lolor	ÿora	cil	engo
+POETRY	H	LUTE	0	lute	鲁特琴		THE_COMPOUND_NOUN_SING	4825	4822	FLOWERY	itur	fale	oñec	nusgoz
+POETRY	H	LYRIC	0	lyric	抒情诗		THE_COMPOUND_NOUN_SING	4836	4833	FLOWERY	avan	lapama	athrab	lomno
+POETRY	H	MEADOW	0	meadow	草地		THE_COMPOUND_NOUN_SING	4957	4954	FLOWERY	kenis	pari	ethba	stobux
+POETRY	H	MEDITATION	0	meditation	沉思		THE_COMPOUND_NOUN_SING	4990	4989	THOUGHT	an	neba	aba	gotkol
+POETRY	H	MIND	0	mind	思想		THE_COMPOUND_NOUN_SING	5069	5066	THOUGHT	ottan	sede	mubo	ugsmez
+POETRY	H	MOTHER	0	mother	母亲		THE_COMPOUND_NOUN_SING	5195	5192	FLOWERY	bobrur	eléde	rithma	ozod
+POETRY	H	MUSIC	0	music	音乐		THE_COMPOUND_NOUN_SING	5307	5304	FLOWERY	shasad	sanera	joñu	bagost
+POETRY	H	NUMBER	0	number	数		THE_COMPOUND_NOUN_SING	5512	5509	THOUGHT	nunok	noletha	idur	rusnut
+POETRY	H	ORB	0	orb	球体		THE_COMPOUND_NOUN_SING	5644	5641	THOUGHT	vabôk	niwora	mesm	uka
+POETRY	H	PAGE	0	page	页		THE_COMPOUND_NOUN_SING	5711	5708	THOUGHT	mörul	epe	anir	smox
+POETRY	H	PAPER	0	paper	纸		THE_COMPOUND_NOUN_SING	5791	5788	THOUGHT	monom	yane	ecod	eru
+POETRY	H	PREGNANT	0	pregnancy	怀孕		THE_COMPOUND_NOUN_SING	5977	5976	FLOWERY	merir	imeva	kupe	dumo
+POETRY	H	PROPHECY	0	prophecy	预言		THE_COMPOUND_NOUN_SING	6029	6028	THOUGHT	arkoth	etha	acath	sûttu
+POETRY	H	PROPHET	0	prophet	预言者		THE_COMPOUND_NOUN_SING	6039	6036	THOUGHT	lashëd	ethi	pibang	ala
+POETRY	H	QUEEN	0	queen	女王		THE_COMPOUND_NOUN_SING	6139	6136	FLOWERY	esrel	evala	asháb	odgas
+POETRY	H	SATIN	0	satin	缎子		THE_COMPOUND_NOUN_SING	6689	6686	FLOWERY	gasìs	lesana	smenre	ungxa
+POETRY	H	SHEEN	0	sheen	光辉		THE_COMPOUND_NOUN_SING	7006	7003	FLOWERY	otik	itha	ibu	oko
+POETRY	H	SILK	0	silk	丝		THE_COMPOUND_NOUN_SING	7155	7152	FLOWERY	nesteth	yarare	sushsath	egod
+POETRY	H	SILKY	0	silkiness	丝般		THE_COMPOUND_NOUN_SING	7167	7166	FLOWERY	thebil	amane	desli	ogna
+POETRY	H	SING	0	song	歌		THE_COMPOUND_NOUN_SING	7232	7229	FLOWERY	osal	ova	thruni	okum
+POETRY	H	SISTER	0	sister	姐妹		THE_COMPOUND_NOUN_SING	7245	7242	FLOWERY	anir	betha	lani	bëxo
+POETRY	H	SKIRT_CLOTHING	0	skirt	裙子		THE_COMPOUND_NOUN_SING	7254	7251	FLOWERY	nabreth	ecafe	beksur	ar
+POETRY	H	SMILE	0	smile	微笑		THE_COMPOUND_NOUN_SING	7414	7411	FLOWERY	kal	lali	cañi	uspuk
+POETRY	H	STYLE	0	style	风格		THE_COMPOUND_NOUN_SING	8057	8054	FLOWERY	tunur	kifino	gicast	ustgast
+POETRY	H	SWEET	0	sweetness	甜蜜		THE_COMPOUND_NOUN_SING	8196	8193	FLOWERY	tecàk	tira	ciko	xospo
+POETRY	H	TOME	0	tome	典籍		THE_COMPOUND_NOUN_SING	8496	8493	THOUGHT	melbil	emora	nithim	bossu
+POETRY	H	TULIP	0	tulip	郁金香		THE_COMPOUND_NOUN_SING	8729	8726	FLOWERY	shilràr	enina	lasiv	tusm
+POETRY	H	VELVET	0	velvet	天鹅绒		THE_COMPOUND_NOUN_SING	8921	8918	FLOWERY	mirstal	penopu	gostrim	rûxu
+POETRY	H	WATCHFUL	0	watchfulness	警觉		THE_COMPOUND_NOUN_SING	9107	9106	THOUGHT	isden	aletha	staddat	ngustrëk
+POETRY	H	WISP	0	wisp	缕		THE_COMPOUND_NOUN_SING	9330	9327	FLOWERY	lim	ririli	ulet	xor
+POETRY	H	WONDER_NOUN	0	wonder	奇迹		THE_COMPOUND_NOUN_SING	9352	9349	FLOWERY	anur	adela	ashi	bagsnub
+POETRY	H	ZEPHYR	0	zephyr	西风		THE_COMPOUND_NOUN_SING	9524	9521	FLOWERY	shesam	defiyi	ñithpa	umxox
+POETRY	H	DESSERT	0	dessert	餐后甜点		THE_COMPOUND_NOUN_SING	9603	9600	FLOWERY	tislam	laci	ismir	umsest
+POETRY	H	GENIUS	0	genius	天才		THE_COMPOUND_NOUN_SING	9745	9742	THOUGHT	kast	ariva	sula	spukom
+POETRY	H	PETAL	0	petal	花瓣		THE_COMPOUND_NOUN_SING	9894	9891	FLOWERY	rithul	líceyi	bese	suslem
+POETRY	H	DROPLET	0	droplet	小滴		THE_COMPOUND_NOUN_SING	9904	9901	FLOWERY	óboth	niri	timta	snexå
+POETRY	H	PANTOMIME	0	pantomime	手势		THE_COMPOUND_NOUN_SING	10145	10144	FLOWERY	tetthush	taviti	dinrit	olax
+POETRY	H	INSIGHT	0	insight	洞察		THE_COMPOUND_NOUN_SING	10391	10388	THOUGHT	lûk	nami	pabat	zodod
+POETRY	H	LIBRARY	0	library	图书馆		THE_COMPOUND_NOUN_SING	13744	13743	THOUGHT	koshosh	dethara	adith	ruspdo
+POETRY	H	BERRY	1	berries	浆果		THE_COMPOUND_NOUN_PLUR	415	409	FLOWERY	lisig	ada	tikbo	smug
+POETRY	H	FLUTE	1	flutes	笛		THE_COMPOUND_NOUN_PLUR	2744	2738	FLOWERY	bem	nèmile	ras	ongum
+POETRY	H	LACE	1	laces	花边		THE_COMPOUND_NOUN_PLUR	4385	4378	FLOWERY	vakist	arane	pethit	ngok
+POETRY	H	LARK	1	larks	云雀		THE_COMPOUND_NOUN_PLUR	4427	4421	FLOWERY	ìddor	sidaya	innu	baspu
+POETRY	H	LENS	1	lenses	透镜		THE_COMPOUND_NOUN_PLUR	4547	4541	THOUGHT	cerol	dena	lum	ez
+POETRY	H	LUTE	1	lutes	鲁特琴		THE_COMPOUND_NOUN_PLUR	4828	4822	FLOWERY	itur	fale	oñec	nusgoz
+POETRY	H	ORB	1	orbs	球体		THE_COMPOUND_NOUN_PLUR	5648	5641	THOUGHT	vabôk	niwora	mesm	uka
+POETRY	H	PAGE	1	pages	页		THE_COMPOUND_NOUN_PLUR	5714	5708	THOUGHT	mörul	epe	anir	smox
+POETRY	H	SHEEN	1	sheens	光辉		THE_COMPOUND_NOUN_PLUR	7009	7003	FLOWERY	otik	itha	ibu	oko
+POETRY	H	STYLE	1	styles	风格		THE_COMPOUND_NOUN_PLUR	8062	8054	FLOWERY	tunur	kifino	gicast	ustgast
+POETRY	H	TOME	1	tomes	典籍		THE_COMPOUND_NOUN_PLUR	8500	8493	THOUGHT	melbil	emora	nithim	bossu
+POETRY	H	TULIP	1	tulips	郁金香		THE_COMPOUND_NOUN_PLUR	8732	8726	FLOWERY	shilràr	enina	lasiv	tusm
+POETRY	H	LACE	2	lacy	丝带	2	THE_COMPOUND_ADJ	4391	4388	FLOWERY	vakist	arane	pethit	ngok
+POETRY	H	MIND	2	mindful	留心	2	THE_COMPOUND_ADJ	5076	5073	THOUGHT	ottan	sede	mubo	ugsmez
+POETRY	H	PREGNANT	2	pregnant	怀孕	4	THE_COMPOUND_ADJ	5985	5981	FLOWERY	merir	imeva	kupe	dumo
+POETRY	H	SILK	2	silken	丝	4	THE_COMPOUND_ADJ	7163	7160	FLOWERY	nesteth	yarare	sushsath	egod
+POETRY	H	SILKY	2	silky	丝	4	THE_COMPOUND_ADJ	7175	7171	FLOWERY	thebil	amane	desli	ogna
+POETRY	H	SWEET	2	sweet	甜	4	THE_COMPOUND_ADJ	8204	8200	FLOWERY	tecàk	tira	ciko	xospo
+POETRY	H	FANCY	2	fancy	华丽	2	THE_COMPOUND_ADJ	9700	9697	FLOWERY	lemlor	vipa	dastre	smörtuk
+POETRY	H	INSIGHT	2	insightful	洞察	2	THE_COMPOUND_ADJ	10400	10398	THOUGHT	lûk	nami	pabat	zodod
+POETRY	Q	FOCUS	0	focus	焦点		OF_NOUN_SING	2777	2772	THOUGHT	atham	ené	ahdo	rosmnu
+POETRY	Q	GLOSS	0	gloss	光泽		OF_NOUN_SING	3184	3179	FLOWERY	igest	nìno	em	uram
+POETRY	Q	INCENSE	0	incense	香		OF_NOUN_SING	4057	4052	FLOWERY	âzkob	thone	mab	ungo
+POETRY	Q	LACE	0	lace	花边		OF_NOUN_SING	4383	4378	FLOWERY	vakist	arane	pethit	ngok
+POETRY	Q	MEDITATION	0	meditation	沉思		OF_NOUN_SING	4992	4989	THOUGHT	an	neba	aba	gotkol
+POETRY	Q	MUSIC	0	music	音乐		OF_NOUN_SING	5309	5304	FLOWERY	shasad	sanera	joñu	bagost
+POETRY	Q	PAPER	0	paper	纸		OF_NOUN_SING	5793	5788	THOUGHT	monom	yane	ecod	eru
+POETRY	Q	PREGNANT	0	pregnancy	怀孕		OF_NOUN_SING	5979	5976	FLOWERY	merir	imeva	kupe	dumo
+POETRY	Q	PROPHECY	0	prophecy	预言		OF_NOUN_SING	6031	6028	THOUGHT	arkoth	etha	acath	sûttu
+POETRY	Q	SATIN	0	satin	缎子		OF_NOUN_SING	6691	6686	FLOWERY	gasìs	lesana	smenre	ungxa
+POETRY	Q	SILK	0	silk	丝		OF_NOUN_SING	7157	7152	FLOWERY	nesteth	yarare	sushsath	egod
+POETRY	Q	SILKY	0	silkiness	丝般		OF_NOUN_SING	7169	7166	FLOWERY	thebil	amane	desli	ogna
+POETRY	Q	SING	0	song	歌		OF_NOUN_SING	7234	7229	FLOWERY	osal	ova	thruni	okum
+POETRY	Q	STYLE	0	style	风格		OF_NOUN_SING	8059	8054	FLOWERY	tunur	kifino	gicast	ustgast
+POETRY	Q	SWEET	0	sweetness	甜蜜		OF_NOUN_SING	8198	8193	FLOWERY	tecàk	tira	ciko	xospo
+POETRY	Q	VELVET	0	velvet	天鹅绒		OF_NOUN_SING	8923	8918	FLOWERY	mirstal	penopu	gostrim	rûxu
+POETRY	Q	WATCHFUL	0	watchfulness	警觉		OF_NOUN_SING	9109	9106	THOUGHT	isden	aletha	staddat	ngustrëk
+POETRY	Q	WONDER_NOUN	0	wonder	奇迹		OF_NOUN_SING	9354	9349	FLOWERY	anur	adela	ashi	bagsnub
+POETRY	Q	FANCY	0	fanciness	幻想		OF_NOUN_SING	9696	9695	FLOWERY	lemlor	vipa	dastre	smörtuk
+POETRY	Q	GENIUS	0	genius	天才		OF_NOUN_SING	9747	9742	THOUGHT	kast	ariva	sula	spukom
+POETRY	Q	INSIGHT	0	insight	洞察		OF_NOUN_SING	10393	10388	THOUGHT	lûk	nami	pabat	zodod
+POETRY	Q	GLITTER	0	glitter	闪光		OF_NOUN_SING	11128	11124	FLOWERY	eser	fecici	pena	dadu
+POETRY	Q	LUXURY	0	luxury	奢侈		OF_NOUN_SING	11514	11512	FLOWERY	ertal	salore	lelgo	slusa
+POETRY	Q	EUPHORIA	0	euphoria	兴奋		OF_NOUN_SING	11523	11521	FLOWERY	râmol	arí	justras	stost
+POETRY	Q	VENERATE	0	veneration	尊敬		OF_NOUN_SING	12000	11998	FLOWERY	lanzil	obe	onuth	oka
+POETRY	Q	MIRTH	0	mirth	欢笑		OF_NOUN_SING	13283	13279	FLOWERY	lêgan	aleÿa	mebas	kunam
+POETRY	Q	QUIESCENT	0	quiescence	静止		OF_NOUN_SING	13839	13837	FLOWERY	esar	úle	osmah	uspuz
+POETRY	Q	RETICENT	0	reticence	无言		OF_NOUN_SING	13856	13854	FLOWERY	zìzcun	tosace	shethbah	aspu
+POETRY	Q	SATURNINE	0	saturninity	忧郁		OF_NOUN_SING	13863	13861	FLOWERY	vathem	mokathi	themsol	ösle
+POETRY	Q	STRATEGY	0	strategy	战略		OF_NOUN_SING	14108	14106	THOUGHT	arceth	tiveyè	ormol	ngosteb
+POETRY	Q	ADORE	0	adoration	崇拜		OF_NOUN_SING	16746	16744	FLOWERY	salir	emofe	emim	loma
+POETRY	Q	TRUTH	0	truth	真理		OF_NOUN_SING	17026	17022	THOUGHT	atol	rena	cusal	ustrul
+POETRY	Q	BEWILDER	0	bewilderment	困惑		OF_NOUN_SING	17807	17805	FLOWERY	zutshosh	iÿe	quamun	ostrug
+POETRY	Q	INTRICATE	0	intricacy	纷乱		OF_NOUN_SING	17832	17830	FLOWERY	izkil	lida	naspa	sermok
+POETRY	Q	POETRY	0	poetry	诗		OF_NOUN_SING	18509	18507	FLOWERY|THOUGHT	dimshas	pila	saquar	tastro
+POETRY	Q	AMETHYST	0	amethyst	紫水晶		OF_NOUN_SING	19005	19003	FLOWERY	alron	fece	zebna	exost
+POETRY	Q	AQUAMARINE	0	aquamarine	海蓝宝石		OF_NOUN_SING	19019	19017	FLOWERY	útost	ÿalùmi	tihsa	ekûng
+POETRY	Q	SAFFRON	0	saffron	藏红花黄		OF_NOUN_SING	19348	19344	FLOWERY	ushdish	ethithi	shezpa	ongox
+POETRY	Q	LEARN	0	learning	学问		OF_NOUN_SING	19643	19640	THOUGHT	turel	ridethe	cando	sobus
+POETRY	Q	WISDOM	0	wisdom	智慧		OF_NOUN_SING	19665	19661	THOUGHT	dosîm	thadayi	mospar	zare
+POETRY	Q	KNOWLEDGE	0	knowledge	知识		OF_NOUN_SING	19687	19683	THOUGHT	misttar	ipeÿa	fedem	amos
+POETRY	Q	REASON	0	reason	理由		OF_NOUN_SING	19772	19768	THOUGHT	ograd	rayo	kabár	xonzom
+POETRY	Q	ABBEY	1	abbeys	修道院		OF_NOUN_PLUR	11	6	THOUGHT	kulet	cebela	nithros	xenmu
+POETRY	Q	BERRY	1	berries	浆果		OF_NOUN_PLUR	417	409	FLOWERY	lisig	ada	tikbo	smug
+POETRY	Q	BLOSSOM	1	blossoms	花		OF_NOUN_PLUR	543	537	FLOWERY	âtrid	lolama	shibbi	zöslu
+POETRY	Q	BOOK	1	books	书		OF_NOUN_PLUR	651	644	THOUGHT	thîkut	soya	thothil	zosto
+POETRY	Q	BRAIN	1	brains	脑		OF_NOUN_PLUR	690	683	THOUGHT	idek	ereni	tura	ulux
+POETRY	Q	BRIDE	1	brides	新娘		OF_NOUN_PLUR	772	766	FLOWERY	noval	awiri	thina	snonggom
+POETRY	Q	BUTTERFLY	1	butterflies	蝴蝶		OF_NOUN_PLUR	1011	1008	FLOWERY	comníth	ithithe	loli	nuxka
+POETRY	Q	COUPLE	1	couples	一对		OF_NOUN_PLUR	1581	1575	FLOWERY	dan	ana	kamloc	otûst
+POETRY	Q	FLOWER	1	flowers	花		OF_NOUN_PLUR	2733	2727	FLOWERY	totmon	ima	testri	resm
+POETRY	Q	FLUTE	1	flutes	笛		OF_NOUN_PLUR	2746	2738	FLOWERY	bem	nèmile	ras	ongum
+POETRY	Q	GLIMMER	1	glimmers	微光		OF_NOUN_PLUR	3170	3164	FLOWERY	kåtdir	pili	ener	ong
+POETRY	Q	LACE	1	laces	花边		OF_NOUN_PLUR	4387	4378	FLOWERY	vakist	arane	pethit	ngok
+POETRY	Q	LARK	1	larks	云雀		OF_NOUN_PLUR	4429	4421	FLOWERY	ìddor	sidaya	innu	baspu
+POETRY	Q	LENS	1	lenses	透镜		OF_NOUN_PLUR	4549	4541	THOUGHT	cerol	dena	lum	ez
+POETRY	Q	LETTER	1	letters	字母		OF_NOUN_PLUR	4585	4579	THOUGHT	lolor	ÿora	cil	engo
+POETRY	Q	LUTE	1	lutes	鲁特琴		OF_NOUN_PLUR	4830	4822	FLOWERY	itur	fale	oñec	nusgoz
+POETRY	Q	LYRIC	1	lyrics	抒情诗		OF_NOUN_PLUR	4840	4833	FLOWERY	avan	lapama	athrab	lomno
+POETRY	Q	MEADOW	1	meadows	草地		OF_NOUN_PLUR	4960	4954	FLOWERY	kenis	pari	ethba	stobux
+POETRY	Q	MIND	1	minds	思想		OF_NOUN_PLUR	5072	5066	THOUGHT	ottan	sede	mubo	ugsmez
+POETRY	Q	MOTHER	1	mothers	母亲		OF_NOUN_PLUR	5198	5192	FLOWERY	bobrur	eléde	rithma	ozod
+POETRY	Q	NUMBER	1	numbers	数		OF_NOUN_PLUR	5516	5509	THOUGHT	nunok	noletha	idur	rusnut
+POETRY	Q	ORB	1	orbs	球体		OF_NOUN_PLUR	5650	5641	THOUGHT	vabôk	niwora	mesm	uka
+POETRY	Q	PAGE	1	pages	页		OF_NOUN_PLUR	5716	5708	THOUGHT	mörul	epe	anir	smox
+POETRY	Q	PAPER	1	papers	纸		OF_NOUN_PLUR	5796	5788	THOUGHT	monom	yane	ecod	eru
+POETRY	Q	PREGNANT	1	pregnancies	怀孕		OF_NOUN_PLUR	5980	5976	FLOWERY	merir	imeva	kupe	dumo
+POETRY	Q	PROPHECY	1	prophecies	预言		OF_NOUN_PLUR	6033	6028	THOUGHT	arkoth	etha	acath	sûttu
+POETRY	Q	PROPHET	1	prophets	预言者		OF_NOUN_PLUR	6042	6036	THOUGHT	lashëd	ethi	pibang	ala
+POETRY	Q	QUEEN	1	queens	女王		OF_NOUN_PLUR	6142	6136	FLOWERY	esrel	evala	asháb	odgas
+POETRY	Q	SHEEN	1	sheens	光辉		OF_NOUN_PLUR	7011	7003	FLOWERY	otik	itha	ibu	oko
+POETRY	Q	SING	1	songs	歌		OF_NOUN_PLUR	7237	7229	FLOWERY	osal	ova	thruni	okum
+POETRY	Q	SISTER	1	sisters	姐妹		OF_NOUN_PLUR	7248	7242	FLOWERY	anir	betha	lani	bëxo
+POETRY	Q	SKIRT_CLOTHING	1	skirts	裙子		OF_NOUN_PLUR	7258	7251	FLOWERY	nabreth	ecafe	beksur	ar
+POETRY	Q	SMILE	1	smiles	微笑		OF_NOUN_PLUR	7418	7411	FLOWERY	kal	lali	cañi	uspuk
+POETRY	Q	TOME	1	tomes	典籍		OF_NOUN_PLUR	8502	8493	THOUGHT	melbil	emora	nithim	bossu
+POETRY	Q	TULIP	1	tulips	郁金香		OF_NOUN_PLUR	8734	8726	FLOWERY	shilràr	enina	lasiv	tusm
+POETRY	Q	WISP	1	wisps	缕		OF_NOUN_PLUR	9334	9327	FLOWERY	lim	ririli	ulet	xor
+POETRY	Q	ZEPHYR	1	zephyrs	西风		OF_NOUN_PLUR	9527	9521	FLOWERY	shesam	defiyi	ñithpa	umxox
+POETRY	Q	DESSERT	1	desserts	餐后甜点		OF_NOUN_PLUR	9607	9600	FLOWERY	tislam	laci	ismir	umsest
+POETRY	Q	GENIUS	1	geniuses	天才		OF_NOUN_PLUR	9748	9742	THOUGHT	kast	ariva	sula	spukom
+POETRY	Q	PETAL	1	petals	花瓣		OF_NOUN_PLUR	9898	9891	FLOWERY	rithul	líceyi	bese	suslem
+POETRY	Q	DROPLET	1	droplets	小滴		OF_NOUN_PLUR	9908	9901	FLOWERY	óboth	niri	timta	snexå
+POETRY	Q	PANTOMIME	1	pantomimes	手势		OF_NOUN_PLUR	10147	10144	FLOWERY	tetthush	taviti	dinrit	olax
+POETRY	Q	INSIGHT	1	insights	洞察		OF_NOUN_PLUR	10397	10388	THOUGHT	lûk	nami	pabat	zodod
+POETRY	Q	PLAY PERFORM	1	plays	戏剧		OF_NOUN_PLUR	10917	10911	FLOWERY	stisträs	quathari	stathra	osles
+POETRY	Q	FRAGRANCE	1	fragrances	芬芳		OF_NOUN_PLUR	11007	11002	FLOWERY	shosêl	camela	adil	mûra
+POETRY	Q	SPARKLE	1	sparkles	闪耀		OF_NOUN_PLUR	11150	11144	FLOWERY	kebul	epeve	tiquo	smaz
+POETRY	Q	SAVANT	1	savants	学者		OF_NOUN_PLUR	11191	11185	THOUGHT	vumom	mequema	enthep	strusnu
+POETRY	Q	LUXURY	1	luxuries	奢侈		OF_NOUN_PLUR	11516	11512	FLOWERY	ertal	salore	lelgo	slusa
+POETRY	Q	TRESS	1	tresses	发绺		OF_NOUN_PLUR	12327	12321	FLOWERY	stëlmith	ìmimi	tiqua	tudo
+POETRY	Q	SCHOLAR	1	scholars	学者		OF_NOUN_PLUR	12882	12876	THOUGHT	mishthem	naquina	rushán	mol
+POETRY	Q	VISIONARY	1	visionaries	先知		OF_NOUN_PLUR	13337	13335	THOUGHT	vanel	ilaya	sekel	tokla
+POETRY	Q	ORACLE	1	oracles	神谕		OF_NOUN_PLUR	13344	13340	THOUGHT	som	anetha	ledir	snûn
+POETRY	Q	LIBRARY	1	libraries	图书馆		OF_NOUN_PLUR	13746	13743	THOUGHT	koshosh	dethara	adith	ruspdo
+POETRY	Q	PLAN	1	plans	计划		OF_NOUN_PLUR	14096	14091	THOUGHT	ison	nemathe	zapas	buru
+POETRY	Q	STRATEGY	1	strategies	战略		OF_NOUN_PLUR	14109	14106	THOUGHT	arceth	tiveyè	ormol	ngosteb
+POETRY	Q	SUITOR	1	suitors	追求者		OF_NOUN_PLUR	14611	14606	FLOWERY	conngim	riramo	iñi	omzust
+POETRY	Q	LESSON	1	lessons	课		OF_NOUN_PLUR	16621	16615	THOUGHT	kashez	eÿeyo	teme	stung
+POETRY	Q	TEACH	1	teachers	教师		OF_NOUN_PLUR	16629	16624	THOUGHT	amal	maci	rossu	ungnô
+POETRY	Q	TRUTH	1	truths	真理		OF_NOUN_PLUR	17028	17022	THOUGHT	atol	rena	cusal	ustrul
+POETRY	Q	EMBRACE	1	embraces	拥抱		OF_NOUN_PLUR	17705	17700	FLOWERY	kurol	thilu	cusith	rombu
+POETRY	Q	INTRICATE	1	intricacies	纷乱		OF_NOUN_PLUR	17834	17830	FLOWERY	izkil	lida	naspa	sermok
+POETRY	Q	POEM	1	poems	诗		OF_NOUN_PLUR	18504	18499	FLOWERY|THOUGHT	komut	rathè	oli	sam
+POETRY	Q	POET	1	poets	诗人		OF_NOUN_PLUR	18519	18514	FLOWERY|THOUGHT	olnen	athifi	pimra	tozûx
+POETRY	Q	SCRIBE	1	scribes	文书		OF_NOUN_PLUR	18527	18522	THOUGHT	tathur	kema	dosla	gusno
+POETRY	Q	MONK	1	monks	修道士		OF_NOUN_PLUR	18537	18532	THOUGHT	evud	ete	emung	oddosp
+POETRY	Q	AMETHYST	1	amethysts	紫水晶		OF_NOUN_PLUR	19006	19003	FLOWERY	alron	fece	zebna	exost
+POETRY	Q	AQUAMARINE	1	aquamarines	海蓝宝石		OF_NOUN_PLUR	19020	19017	FLOWERY	útost	ÿalùmi	tihsa	ekûng
+POETRY	Q	LILAC	1	lilacs	淡紫		OF_NOUN_PLUR	19250	19245	FLOWERY	náshas	meÿi	shal	dastbu
+POETRY	Q	PERIWINKLE	1	periwinkles	长春花蓝		OF_NOUN_PLUR	19313	19311	FLOWERY	thethrus	fira	xiza	ngusna
+POETRY	Q	FESTIVAL	1	festivals	节		OF_NOUN_PLUR	19785	19783	FLOWERY	korsid	omíva	raqui	êzslust
+POETRY	Q	BLOSSOM	8	blossoming	开花		VERB	544	544	FLOWERY	âtrid	lolama	shibbi	zöslu
+POETRY	Q	FOCUS	8	focusing	聚焦		VERB	2779	2779	THOUGHT	atham	ené	ahdo	rosmnu
+POETRY	Q	GLIMMER	8	glimmering	闪烁		VERB	3171	3171	FLOWERY	kåtdir	pili	ener	ong
+POETRY	Q	GLISTEN	8	glistening	闪亮		VERB	3175	3175	FLOWERY	éthes	ali	ices	odstron
+POETRY	Q	GLOSS	8	glossing	润饰		VERB	3187	3187	FLOWERY	igest	nìno	em	uram
+POETRY	Q	LISTEN	8	listening	听		VERB	4643	4643	THOUGHT	âmid	edinu	alkoc	otsmo
+POETRY	Q	MEDITATION	8	meditating	冥想		VERB	4994	4994	THOUGHT	an	neba	aba	gotkol
+POETRY	Q	PAGE	8	paging	标明		VERB	5717	5717	THOUGHT	mörul	epe	anir	smox
+POETRY	Q	SING	8	singing	唱		VERB	7238	7238	FLOWERY	osal	ova	thruni	okum
+POETRY	Q	SMILE	8	smiling	微笑		VERB	7419	7419	FLOWERY	kal	lali	cañi	uspuk
+POETRY	Q	STYLE	8	styling	称呼		VERB	8064	8064	FLOWERY	tunur	kifino	gicast	ustgast
+POETRY	Q	TWEET	8	tweeting	啁啾		VERB	8772	8772	FLOWERY	nilim	pipe	esti	oxung
+POETRY	Q	WONDER_VERB	8	wondering	惊奇		VERB	9362	9362	THOUGHT	kulal	ibena	cathi	xomu
+POETRY	Q	CAVORT	8	cavorting	腾跃		VERB	9570	9570	FLOWERY	nastid	liqui	bihe	smal
+POETRY	Q	LATHER	8	lathering	起泡		VERB	9810	9810	FLOWERY	anban	quíleli	zangur	osno
+POETRY	Q	PANTOMIME	8	pantomiming	打手势		VERB	10148	10148	FLOWERY	tetthush	taviti	dinrit	olax
+POETRY	Q	PLAY PERFORM	8	playing	表演		VERB	10918	10918	FLOWERY	stisträs	quathari	stathra	osles
+POETRY	Q	GLITTER	8	glittering	闪耀		VERB	11131	11131	FLOWERY	eser	fecici	pena	dadu
+POETRY	Q	SPARKLE	8	sparkling	闪耀		VERB	11151	11151	FLOWERY	kebul	epeve	tiquo	smaz
+POETRY	Q	PONDER	8	pondering	沉思		VERB	11358	11358	THOUGHT	zoz	meco	atem	uztob
+POETRY	Q	SCINTILLATE	8	scintillating	闪耀		VERB	11530	11530	FLOWERY	girust	thineli	nicast	spasnom
+POETRY	Q	VENERATE	8	venerating	尊敬		VERB	12003	12003	FLOWERY	lanzil	obe	onuth	oka
+POETRY	Q	ENSORCEL	8	ensorceling	施法		VERB	12691	12691	FLOWERY	mizês	icibe	cenan	uslog
+POETRY	Q	PLAN	8	planning	计划		VERB	14097	14097	THOUGHT	ison	nemathe	zapas	buru
+POETRY	Q	CHERISH	8	cherishing	珍爱		VERB	15077	15077	FLOWERY	emad	çòme	isha	komu
+POETRY	Q	TEACH	8	teaching	教		VERB	16630	16630	THOUGHT	amal	maci	rossu	ungnô
+POETRY	Q	ADORE	8	adoring	崇拜		VERB	16749	16749	FLOWERY	salir	emofe	emim	loma
+POETRY	Q	EMBRACE	8	embracing	拥抱		VERB	17710	17710	FLOWERY	kurol	thilu	cusith	rombu
+POETRY	Q	MEANDER	8	meandering	蜿蜒		VERB	17795	17795	FLOWERY	ablish	thefaro	tapstren	tun
+POETRY	Q	BEWILDER	8	bewildering	迷惑		VERB	17810	17810	FLOWERY	zutshosh	iÿe	quamun	ostrug
+POETRY	Q	SCRIBE	8	scribing	抄写		VERB	18528	18528	THOUGHT	tathur	kema	dosla	gusno
+POETRY	Q	LEARN	8	learning	学习		VERB	19648	19648	THOUGHT	turel	ridethe	cando	sobus
+POETRY	Q	KNOW	8	knowing	知道		VERB	19679	19679	THOUGHT	musar	ícena	agal	strag
+POETRY	Q	REASON	8	reasoning	推理		VERB	19773	19773	THOUGHT	ograd	rayo	kabár	xonzom
+MUSIC	N	BERRY	0	berry	浆果		THE_NOUN_SING	413	409	FLOWERY	lisig	ada	tikbo	smug
+MUSIC	N	BLOSSOM	0	blossom	花		THE_NOUN_SING	541	537	FLOWERY	âtrid	lolama	shibbi	zöslu
+MUSIC	N	BRIDE	0	bride	新娘		THE_NOUN_SING	770	766	FLOWERY	noval	awiri	thina	snonggom
+MUSIC	N	BUTTERFLY	0	butterfly	蝴蝶		THE_NOUN_SING	1010	1008	FLOWERY	comníth	ithithe	loli	nuxka
+MUSIC	N	CHANT	0	chant	圣歌		THE_NOUN_SING	1217	1213	MUSIC	onshen	ayilo	umci	slonu
+MUSIC	N	COUPLE	0	couple	一对		THE_NOUN_SING	1579	1575	FLOWERY	dan	ana	kamloc	otûst
+MUSIC	N	DRUM	0	drum	鼓		THE_NOUN_SING	2200	2196	MUSIC	talin	maquaba	corud	kun
+MUSIC	N	FLOWER	0	flower	花		THE_NOUN_SING	2731	2727	FLOWERY	totmon	ima	testri	resm
+MUSIC	N	FLUTE	0	flute	笛		THE_NOUN_SING	2742	2738	FLOWERY|MUSIC	bem	nèmile	ras	ongum
+MUSIC	N	GLIMMER	0	glimmer	微光		THE_NOUN_SING	3168	3164	FLOWERY	kåtdir	pili	ener	ong
+MUSIC	N	GLOSS	0	gloss	光泽		THE_NOUN_SING	3183	3179	FLOWERY	igest	nìno	em	uram
+MUSIC	N	INCENSE	0	incense	香		THE_NOUN_SING	4056	4052	FLOWERY	âzkob	thone	mab	ungo
+MUSIC	N	LACE	0	lace	花边		THE_NOUN_SING	4382	4378	FLOWERY	vakist	arane	pethit	ngok
+MUSIC	N	LARK	0	lark	云雀		THE_NOUN_SING	4425	4421	FLOWERY	ìddor	sidaya	innu	baspu
+MUSIC	N	LUTE	0	lute	鲁特琴		THE_NOUN_SING	4826	4822	FLOWERY|MUSIC	itur	fale	oñec	nusgoz
+MUSIC	N	LYRIC	0	lyric	抒情诗		THE_NOUN_SING	4837	4833	FLOWERY|MUSIC	avan	lapama	athrab	lomno
+MUSIC	N	MEADOW	0	meadow	草地		THE_NOUN_SING	4958	4954	FLOWERY	kenis	pari	ethba	stobux
+MUSIC	N	MOTHER	0	mother	母亲		THE_NOUN_SING	5196	5192	FLOWERY	bobrur	eléde	rithma	ozod
+MUSIC	N	MUSIC	0	music	音乐		THE_NOUN_SING	5308	5304	FLOWERY|MUSIC	shasad	sanera	joñu	bagost
+MUSIC	N	PREGNANT	0	pregnancy	怀孕		THE_NOUN_SING	5978	5976	FLOWERY	merir	imeva	kupe	dumo
+MUSIC	N	QUEEN	0	queen	女王		THE_NOUN_SING	6140	6136	FLOWERY	esrel	evala	asháb	odgas
+MUSIC	N	SATIN	0	satin	缎子		THE_NOUN_SING	6690	6686	FLOWERY	gasìs	lesana	smenre	ungxa
+MUSIC	N	SHEEN	0	sheen	光辉		THE_NOUN_SING	7007	7003	FLOWERY	otik	itha	ibu	oko
+MUSIC	N	SILK	0	silk	丝		THE_NOUN_SING	7156	7152	FLOWERY	nesteth	yarare	sushsath	egod
+MUSIC	N	SILKY	0	silkiness	丝般		THE_NOUN_SING	7168	7166	FLOWERY	thebil	amane	desli	ogna
+MUSIC	N	SING	0	song	歌		THE_NOUN_SING	7233	7229	FLOWERY|MUSIC	osal	ova	thruni	okum
+MUSIC	N	SISTER	0	sister	姐妹		THE_NOUN_SING	7246	7242	FLOWERY	anir	betha	lani	bëxo
+MUSIC	N	SKIRT_CLOTHING	0	skirt	裙子		THE_NOUN_SING	7255	7251	FLOWERY	nabreth	ecafe	beksur	ar
+MUSIC	N	SMILE	0	smile	微笑		THE_NOUN_SING	7415	7411	FLOWERY	kal	lali	cañi	uspuk
+MUSIC	N	STYLE	0	style	风格		THE_NOUN_SING	8058	8054	FLOWERY	tunur	kifino	gicast	ustgast
+MUSIC	N	SWEET	0	sweetness	甜蜜		THE_NOUN_SING	8197	8193	FLOWERY	tecàk	tira	ciko	xospo
+MUSIC	N	TULIP	0	tulip	郁金香		THE_NOUN_SING	8730	8726	FLOWERY	shilràr	enina	lasiv	tusm
+MUSIC	N	VELVET	0	velvet	天鹅绒		THE_NOUN_SING	8922	8918	FLOWERY	mirstal	penopu	gostrim	rûxu
+MUSIC	N	WISP	0	wisp	缕		THE_NOUN_SING	9331	9327	FLOWERY	lim	ririli	ulet	xor
+MUSIC	N	WONDER_NOUN	0	wonder	奇迹		THE_NOUN_SING	9353	9349	FLOWERY	anur	adela	ashi	bagsnub
+MUSIC	N	ZEPHYR	0	zephyr	西风		THE_NOUN_SING	9525	9521	FLOWERY	shesam	defiyi	ñithpa	umxox
+MUSIC	N	DESSERT	0	dessert	餐后甜点		THE_NOUN_SING	9604	9600	FLOWERY	tislam	laci	ismir	umsest
+MUSIC	N	PETAL	0	petal	花瓣		THE_NOUN_SING	9895	9891	FLOWERY	rithul	líceyi	bese	suslem
+MUSIC	N	DROPLET	0	droplet	小滴		THE_NOUN_SING	9905	9901	FLOWERY	óboth	niri	timta	snexå
+MUSIC	N	PANTOMIME	0	pantomime	手势		THE_NOUN_SING	10146	10144	FLOWERY	tetthush	taviti	dinrit	olax
+MUSIC	N	PLAY PERFORM	0	play	戏剧		THE_NOUN_SING	10914	10911	FLOWERY	stisträs	quathari	stathra	osles
+MUSIC	N	FRAGRANCE	0	fragrance	芬芳		THE_NOUN_SING	11005	11002	FLOWERY	shosêl	camela	adil	mûra
+MUSIC	N	GLITTER	0	glitter	闪光		THE_NOUN_SING	11127	11124	FLOWERY	eser	fecici	pena	dadu
+MUSIC	N	SPARKLE	0	sparkle	闪耀		THE_NOUN_SING	11147	11144	FLOWERY	kebul	epeve	tiquo	smaz
+MUSIC	N	BELL	0	bell	铃		THE_NOUN_SING	11322	11319	MUSIC	rith	ere	komo	mube
+MUSIC	N	LUXURY	0	luxury	奢侈		THE_NOUN_SING	11513	11512	FLOWERY	ertal	salore	lelgo	slusa
+MUSIC	N	EUPHORIA	0	euphoria	兴奋		THE_NOUN_SING	11522	11521	FLOWERY	râmol	arí	justras	stost
+MUSIC	N	VENERATE	0	veneration	尊敬		THE_NOUN_SING	11999	11998	FLOWERY	lanzil	obe	onuth	oka
+MUSIC	N	TRESS	0	tress	发绺		THE_NOUN_SING	12324	12321	FLOWERY	stëlmith	ìmimi	tiqua	tudo
+MUSIC	N	MIRTH	0	mirth	欢笑		THE_NOUN_SING	13282	13279	FLOWERY	lêgan	aleÿa	mebas	kunam
+MUSIC	N	TRUMPET	0	trumpet	喇叭		THE_NOUN_SING	13708	13704	MUSIC	såkzul	palara	quazo	obô
+MUSIC	N	SUITOR	0	suitor	追求者		THE_NOUN_SING	14609	14606	FLOWERY	conngim	riramo	iñi	omzust
+MUSIC	N	TONE	0	tone	色调		THE_NOUN_SING	16441	16438	MUSIC	bal	wamiwi	imbo	zukåx
+MUSIC	N	ADORE	0	adoration	崇拜		THE_NOUN_SING	16745	16744	FLOWERY	salir	emofe	emim	loma
+MUSIC	N	EMBRACE	0	embrace	拥抱		THE_NOUN_SING	17703	17700	FLOWERY	kurol	thilu	cusith	rombu
+MUSIC	N	BEWILDER	0	bewilderment	困惑		THE_NOUN_SING	17806	17805	FLOWERY	zutshosh	iÿe	quamun	ostrug
+MUSIC	N	INTRICATE	0	intricacy	纷乱		THE_NOUN_SING	17831	17830	FLOWERY	izkil	lida	naspa	sermok
+MUSIC	N	POEM	0	poem	诗		THE_NOUN_SING	18502	18499	FLOWERY	komut	rathè	oli	sam
+MUSIC	N	POETRY	0	poetry	诗		THE_NOUN_SING	18508	18507	FLOWERY	dimshas	pila	saquar	tastro
+MUSIC	N	POET	0	poet	诗人		THE_NOUN_SING	18517	18514	FLOWERY	olnen	athifi	pimra	tozûx
+MUSIC	N	PHRASE	0	phrase	惯用语		THE_NOUN_SING	18584	18581	MUSIC	sokan	etani	gido	obxog
+MUSIC	N	RHYME	0	rhyme	韵		THE_NOUN_SING	18595	18592	MUSIC	nanir	ezo	wisho	osnung
+MUSIC	N	RHYTHM	0	rhythm	节奏		THE_NOUN_SING	18611	18608	MUSIC	irid	théce	bortu	dost
+MUSIC	N	VERSE	0	verse	诗		THE_NOUN_SING	18623	18620	MUSIC	tögum	nicana	godan	ospog
+MUSIC	N	AMETHYST	0	amethyst	紫水晶		THE_NOUN_SING	19004	19003	FLOWERY	alron	fece	zebna	exost
+MUSIC	N	AQUAMARINE	0	aquamarine	海蓝宝石		THE_NOUN_SING	19018	19017	FLOWERY	útost	ÿalùmi	tihsa	ekûng
+MUSIC	N	LILAC	0	lilac	淡紫		THE_NOUN_SING	19248	19245	FLOWERY	náshas	meÿi	shal	dastbu
+MUSIC	N	PERIWINKLE	0	periwinkle	长春花蓝		THE_NOUN_SING	19312	19311	FLOWERY	thethrus	fira	xiza	ngusna
+MUSIC	N	SAFFRON	0	saffron	藏红花黄		THE_NOUN_SING	19347	19344	FLOWERY	ushdish	ethithi	shezpa	ongox
+MUSIC	N	FESTIVAL	0	festival	节		THE_NOUN_SING	19784	19783	FLOWERY	korsid	omíva	raqui	êzslust
+MUSIC	N	BERRY	1	berries	浆果		THE_NOUN_PLUR	416	409	FLOWERY	lisig	ada	tikbo	smug
+MUSIC	N	CHANT	1	chants	圣歌		THE_NOUN_PLUR	1220	1213	MUSIC	onshen	ayilo	umci	slonu
+MUSIC	N	DRUM	1	drums	鼓		THE_NOUN_PLUR	2202	2196	MUSIC	talin	maquaba	corud	kun
+MUSIC	N	FLUTE	1	flutes	笛		THE_NOUN_PLUR	2745	2738	FLOWERY|MUSIC	bem	nèmile	ras	ongum
+MUSIC	N	GLOSS	1	glosses	光泽		THE_NOUN_PLUR	3186	3179	FLOWERY	igest	nìno	em	uram
+MUSIC	N	INCENSE	1	incenses	香		THE_NOUN_PLUR	4059	4052	FLOWERY	âzkob	thone	mab	ungo
+MUSIC	N	LACE	1	laces	花边		THE_NOUN_PLUR	4386	4378	FLOWERY	vakist	arane	pethit	ngok
+MUSIC	N	LARK	1	larks	云雀		THE_NOUN_PLUR	4428	4421	FLOWERY	ìddor	sidaya	innu	baspu
+MUSIC	N	LUTE	1	lutes	鲁特琴		THE_NOUN_PLUR	4829	4822	FLOWERY|MUSIC	itur	fale	oñec	nusgoz
+MUSIC	N	LYRIC	1	lyrics	抒情诗		THE_NOUN_PLUR	4839	4833	FLOWERY|MUSIC	avan	lapama	athrab	lomno
+MUSIC	N	MUSIC	1	musics	音乐		THE_NOUN_PLUR	5311	5304	FLOWERY|MUSIC	shasad	sanera	joñu	bagost
+MUSIC	N	SATIN	1	satins	缎子		THE_NOUN_PLUR	6693	6686	FLOWERY	gasìs	lesana	smenre	ungxa
+MUSIC	N	SHEEN	1	sheens	光辉		THE_NOUN_PLUR	7010	7003	FLOWERY	otik	itha	ibu	oko
+MUSIC	N	SILK	1	silks	丝		THE_NOUN_PLUR	7159	7152	FLOWERY	nesteth	yarare	sushsath	egod
+MUSIC	N	SILKY	1	silkinesses	丝般		THE_NOUN_PLUR	7170	7166	FLOWERY	thebil	amane	desli	ogna
+MUSIC	N	SING	1	songs	歌		THE_NOUN_PLUR	7236	7229	FLOWERY|MUSIC	osal	ova	thruni	okum
+MUSIC	N	SKIRT_CLOTHING	1	skirts	裙子		THE_NOUN_PLUR	7257	7251	FLOWERY	nabreth	ecafe	beksur	ar
+MUSIC	N	SMILE	1	smiles	微笑		THE_NOUN_PLUR	7417	7411	FLOWERY	kal	lali	cañi	uspuk
+MUSIC	N	STYLE	1	styles	风格		THE_NOUN_PLUR	8063	8054	FLOWERY	tunur	kifino	gicast	ustgast
+MUSIC	N	SWEET	1	sweetnesses	甜蜜		THE_NOUN_PLUR	8199	8193	FLOWERY	tecàk	tira	ciko	xospo
+MUSIC	N	TULIP	1	tulips	郁金香		THE_NOUN_PLUR	8733	8726	FLOWERY	shilràr	enina	lasiv	tusm
+MUSIC	N	WISP	1	wisps	缕		THE_NOUN_PLUR	9333	9327	FLOWERY	lim	ririli	ulet	xor
+MUSIC	N	WONDER_NOUN	1	wonders	奇迹		THE_NOUN_PLUR	9356	9349	FLOWERY	anur	adela	ashi	bagsnub
+MUSIC	N	DESSERT	1	desserts	餐后甜点		THE_NOUN_PLUR	9606	9600	FLOWERY	tislam	laci	ismir	umsest
+MUSIC	N	PETAL	1	petals	花瓣		THE_NOUN_PLUR	9897	9891	FLOWERY	rithul	líceyi	bese	suslem
+MUSIC	N	DROPLET	1	droplets	小滴		THE_NOUN_PLUR	9907	9901	FLOWERY	óboth	niri	timta	snexå
+MUSIC	N	PLAY PERFORM	1	plays	戏剧		THE_NOUN_PLUR	10916	10911	FLOWERY	stisträs	quathari	stathra	osles
+MUSIC	N	FRAGRANCE	1	fragrances	芬芳		THE_NOUN_PLUR	11006	11002	FLOWERY	shosêl	camela	adil	mûra
+MUSIC	N	SPARKLE	1	sparkles	闪耀		THE_NOUN_PLUR	11149	11144	FLOWERY	kebul	epeve	tiquo	smaz
+MUSIC	N	BELL	1	bells	铃		THE_NOUN_PLUR	11325	11319	MUSIC	rith	ere	komo	mube
+MUSIC	N	LUXURY	1	luxuries	奢侈		THE_NOUN_PLUR	11515	11512	FLOWERY	ertal	salore	lelgo	slusa
+MUSIC	N	TRESS	1	tresses	发绺		THE_NOUN_PLUR	12326	12321	FLOWERY	stëlmith	ìmimi	tiqua	tudo
+MUSIC	N	TRUMPET	1	trumpets	喇叭		THE_NOUN_PLUR	13710	13704	MUSIC	såkzul	palara	quazo	obô
+MUSIC	N	TONE	1	tones	色调		THE_NOUN_PLUR	16444	16438	MUSIC	bal	wamiwi	imbo	zukåx
+MUSIC	N	EMBRACE	1	embraces	拥抱		THE_NOUN_PLUR	17704	17700	FLOWERY	kurol	thilu	cusith	rombu
+MUSIC	N	INTRICATE	1	intricacies	纷乱		THE_NOUN_PLUR	17833	17830	FLOWERY	izkil	lida	naspa	sermok
+MUSIC	N	PHRASE	1	phrases	惯用语		THE_NOUN_PLUR	18586	18581	MUSIC	sokan	etani	gido	obxog
+MUSIC	N	RHYME	1	rhymes	韵		THE_NOUN_PLUR	18598	18592	MUSIC	nanir	ezo	wisho	osnung
+MUSIC	N	VERSE	1	verses	诗		THE_NOUN_PLUR	18626	18620	MUSIC	tögum	nicana	godan	ospog
+MUSIC	A	FLOWER	2	flowery	多花	2	ADJ	2734	2734	FLOWERY	totmon	ima	testri	resm
+MUSIC	A	LACE	2	lacy	丝带	2	ADJ	4388	4388	FLOWERY	vakist	arane	pethit	ngok
+MUSIC	A	LYRIC	2	lyrical	抒情	4	ADJ	4841	4841	FLOWERY|MUSIC	avan	lapama	athrab	lomno
+MUSIC	A	MELLOW	2	mellow	醇和	4	ADJ	4997	4997	FLOWERY	unob	nowo	pañad	zusmuz
+MUSIC	A	MUSIC	2	musical	音乐	4	ADJ	5312	5312	FLOWERY|MUSIC	shasad	sanera	joñu	bagost
+MUSIC	A	PREGNANT	2	pregnant	怀孕	4	ADJ	5981	5981	FLOWERY	merir	imeva	kupe	dumo
+MUSIC	A	PRIM	2	prim	整洁	4	ADJ	6006	6006	FLOWERY	enal	coquani	strelas	ossnus
+MUSIC	A	SATIN	2	satiny	缎子似	4	ADJ	6694	6694	FLOWERY	gasìs	lesana	smenre	ungxa
+MUSIC	A	SILK	2	silken	丝	4	ADJ	7160	7160	FLOWERY	nesteth	yarare	sushsath	egod
+MUSIC	A	SILKY	2	silky	丝	4	ADJ	7171	7171	FLOWERY	thebil	amane	desli	ogna
+MUSIC	A	SWEET	2	sweet	甜	4	ADJ	8200	8200	FLOWERY	tecàk	tira	ciko	xospo
+MUSIC	A	VELVET	2	velvety	柔绒	4	ADJ	8925	8925	FLOWERY	mirstal	penopu	gostrim	rûxu
+MUSIC	A	WISP	2	wispy	小束状	4	ADJ	9335	9335	FLOWERY	lim	ririli	ulet	xor
+MUSIC	A	WONDER_NOUN	2	wondrous	奇妙	4	ADJ	9357	9357	FLOWERY	anur	adela	ashi	bagsnub
+MUSIC	A	FANCY	2	fancy	华丽	2	ADJ	9697	9697	FLOWERY	lemlor	vipa	dastre	smörtuk
+MUSIC	A	FRAGRANCE	2	fragrant	芬香	2	ADJ	11008	11008	FLOWERY	shosêl	camela	adil	mûra
+MUSIC	A	GLITTER	2	glittery	闪光	2	ADJ	11129	11129	FLOWERY	eser	fecici	pena	dadu
+MUSIC	A	CYCLOPEAN	2	cyclopean	巨石	2	ADJ	11411	11411	FLOWERY	nguteg	sethere	boldol	ötstux
+MUSIC	A	LUXURY	2	luxurious	豪华	2	ADJ	11517	11517	FLOWERY	ertal	salore	lelgo	slusa
+MUSIC	A	EUPHORIA	2	euphoric	欣快症	2	ADJ	11524	11524	FLOWERY	râmol	arí	justras	stost
+MUSIC	A	SCINTILLATE	2	scintillating	闪耀	2	ADJ	11528	11528	FLOWERY	girust	thineli	nicast	spasnom
+MUSIC	A	SENSUAL	2	sensual	肉欲	2	ADJ	11741	11741	FLOWERY	gathil	alana	ula	ozä
+MUSIC	A	SABLE COLOR	2	sable	深黑	1	ADJ	11814	11814	FLOWERY	fenok	tuthi	jubu	obosp
+MUSIC	A	VENERATE	2	venerable	庄严	2	ADJ	12001	12001	FLOWERY	lanzil	obe	onuth	oka
+MUSIC	A	TRESS	2	tressed	束发	2	ADJ	12328	12328	FLOWERY	stëlmith	ìmimi	tiqua	tudo
+MUSIC	A	FABULOUS	2	fabulous	神奇	4	ADJ	13049	13049	FLOWERY	sankest	elethi	taro	ukke
+MUSIC	A	MIRTH	2	mirthful	愉快	2	ADJ	13284	13284	FLOWERY	lêgan	aleÿa	mebas	kunam
+MUSIC	A	FORTUITOUS	2	fortuitous	偶然	2	ADJ	13975	13975	FLOWERY	gïsstir	layu	daka	bubed
+MUSIC	A	TENEBROUS	2	tenebrous	黑暗	2	ADJ	14572	14572	FLOWERY	golast	thadaro	geso	bozur
+MUSIC	A	BELOVED	2	beloved	心爱	2	ADJ	14590	14590	FLOWERY	arom	icamo	jomsa	oxu
+MUSIC	A	PRISTINE	2	pristine	纯净	4	ADJ	15211	15211	FLOWERY	maram	liquena	bel	bônes
+MUSIC	A	ADORE	2	adorable	可崇拜	2	ADJ	16747	16747	FLOWERY	salir	emofe	emim	loma
+MUSIC	A	EMBRACE	2	embraced	拥抱	2	ADJ	17706	17706	FLOWERY	kurol	thilu	cusith	rombu
+MUSIC	A	MEANDER	2	meandering	曲折	2	ADJ	17793	17793	FLOWERY	ablish	thefaro	tapstren	tun
+MUSIC	A	BEWILDER	2	bewildering	迷惑	2	ADJ	17808	17808	FLOWERY	zutshosh	iÿe	quamun	ostrug
+MUSIC	A	INTRICATE	2	intricate	复杂	2	ADJ	17835	17835	FLOWERY	izkil	lida	naspa	sermok
+MUSIC	A	POETRY	2	poetic	诗	2	ADJ	18510	18510	FLOWERY	dimshas	pila	saquar	tastro
+MUSIC	A	RHYME	2	rhyming	押韵	2	ADJ	18600	18600	MUSIC	nanir	ezo	wisho	osnung
+MUSIC	A	RHYTHM	2	rhythmic	有韵律	2	ADJ	18614	18614	MUSIC	irid	théce	bortu	dost
+MUSIC	A	AMETHYST	2	amethyst	紫晶	1	ADJ	19007	19007	FLOWERY	alron	fece	zebna	exost
+MUSIC	A	AQUAMARINE	2	aquamarine	海蓝	1	ADJ	19021	19021	FLOWERY	útost	ÿalùmi	tihsa	ekûng
+MUSIC	A	AZURE	2	azure	蔚蓝	1	ADJ	19038	19038	FLOWERY	kithäl	naquifa	edlal	ongngu
+MUSIC	A	BEIGE	2	beige	淡棕色	1	ADJ	19044	19044	FLOWERY	theb	queci	theñic	uxgol
+MUSIC	A	SIENNA	2	sienna	赭褐	1	ADJ	19072	19072	FLOWERY	ecosh	licele	rossi	ugsmu
+MUSIC	A	UMBER	2	umber	棕色	1	ADJ	19076	19076	FLOWERY	cegol	rabe	shedosh	aluz
+MUSIC	A	CARDINAL_COLOR	2	cardinal	鲜红	1	ADJ	19082	19082	FLOWERY	luthoz	ìleyo	shigo	somspu
+MUSIC	A	CARMINE	2	carmine	胭脂红	1	ADJ	19086	19086	FLOWERY	thastith	venevu	buzñith	suspot
+MUSIC	A	CERULEAN	2	cerulean	蔚蓝	1	ADJ	19092	19092	FLOWERY	remang	ife	rosced	kôsnag
+MUSIC	A	CHARTREUSE	2	chartreuse	黄绿色	1	ADJ	19107	19107	FLOWERY	ngusham	etìthi	erquin	ôd
+MUSIC	A	FUCHSIA	2	fuchsia	品红	1	ADJ	19209	19209	FLOWERY	sunggor	eceri	gicthosm	slokde
+MUSIC	A	GOLDENROD	2	goldenrod	金黄	1	ADJ	19215	19215	FLOWERY	thistun	diwi	xaddul	ostrum
+MUSIC	A	HELIOTROPE	2	heliotrope	紫红	1	ADJ	19219	19219	FLOWERY	köshdes	aniso	cingshu	ôko
+MUSIC	A	LAVENDER	2	lavender	淡紫色	1	ADJ	19223	19223	FLOWERY	ngefel	inile	deshsul	ume
+MUSIC	A	MAUVE	2	mauve	淡紫色	1	ADJ	19271	19271	FLOWERY	mëbnith	thavetha	poreb	soxor
+MUSIC	A	TAUPE	2	taupe	褐灰色	1	ADJ	19277	19277	FLOWERY	kán	çefetha	upril	stasna
+MUSIC	A	RUSSET	2	russet	枯叶色	1	ADJ	19338	19338	FLOWERY	oten	cívira	ubhuth	unum
+MUSIC	A	SAFFRON	2	saffron	藏红花黄	1	ADJ	19349	19349	FLOWERY	ushdish	ethithi	shezpa	ongox
+MUSIC	A	VERMILION	2	vermilion	朱红	1	ADJ	19372	19372	FLOWERY	dëngstam	asèle	aszed	ostrob
+MUSIC	A	FESTIVAL	2	festive	庆祝	2	ADJ	19786	19786	FLOWERY	korsid	omíva	raqui	êzslust
+MUSIC	H	BERRY	0	berry	浆果		THE_COMPOUND_NOUN_SING	412	409	FLOWERY	lisig	ada	tikbo	smug
+MUSIC	H	BLOSSOM	0	blossom	花		THE_COMPOUND_NOUN_SING	540	537	FLOWERY	âtrid	lolama	shibbi	zöslu
+MUSIC	H	BRIDE	0	bride	新娘		THE_COMPOUND_NOUN_SING	769	766	FLOWERY	noval	awiri	thina	snonggom
+MUSIC	H	BUTTERFLY	0	butterfly	蝴蝶		THE_COMPOUND_NOUN_SING	1009	1008	FLOWERY	comníth	ithithe	loli	nuxka
+MUSIC	H	CHANT	0	chant	圣歌		THE_COMPOUND_NOUN_SING	1216	1213	MUSIC	onshen	ayilo	umci	slonu
+MUSIC	H	COUPLE	0	couple	一对		THE_COMPOUND_NOUN_SING	1578	1575	FLOWERY	dan	ana	kamloc	otûst
+MUSIC	H	DRUM	0	drum	鼓		THE_COMPOUND_NOUN_SING	2199	2196	MUSIC	talin	maquaba	corud	kun
+MUSIC	H	FLOWER	0	flower	花		THE_COMPOUND_NOUN_SING	2730	2727	FLOWERY	totmon	ima	testri	resm
+MUSIC	H	FLUTE	0	flute	笛		THE_COMPOUND_NOUN_SING	2741	2738	FLOWERY|MUSIC	bem	nèmile	ras	ongum
+MUSIC	H	GLIMMER	0	glimmer	微光		THE_COMPOUND_NOUN_SING	3167	3164	FLOWERY	kåtdir	pili	ener	ong
+MUSIC	H	GLOSS	0	gloss	光泽		THE_COMPOUND_NOUN_SING	3182	3179	FLOWERY	igest	nìno	em	uram
+MUSIC	H	INCENSE	0	incense	香		THE_COMPOUND_NOUN_SING	4055	4052	FLOWERY	âzkob	thone	mab	ungo
+MUSIC	H	LACE	0	lace	花边		THE_COMPOUND_NOUN_SING	4381	4378	FLOWERY	vakist	arane	pethit	ngok
+MUSIC	H	LARK	0	lark	云雀		THE_COMPOUND_NOUN_SING	4424	4421	FLOWERY	ìddor	sidaya	innu	baspu
+MUSIC	H	LUTE	0	lute	鲁特琴		THE_COMPOUND_NOUN_SING	4825	4822	FLOWERY|MUSIC	itur	fale	oñec	nusgoz
+MUSIC	H	LYRIC	0	lyric	抒情诗		THE_COMPOUND_NOUN_SING	4836	4833	FLOWERY|MUSIC	avan	lapama	athrab	lomno
+MUSIC	H	MEADOW	0	meadow	草地		THE_COMPOUND_NOUN_SING	4957	4954	FLOWERY	kenis	pari	ethba	stobux
+MUSIC	H	MOTHER	0	mother	母亲		THE_COMPOUND_NOUN_SING	5195	5192	FLOWERY	bobrur	eléde	rithma	ozod
+MUSIC	H	MUSIC	0	music	音乐		THE_COMPOUND_NOUN_SING	5307	5304	FLOWERY|MUSIC	shasad	sanera	joñu	bagost
+MUSIC	H	PREGNANT	0	pregnancy	怀孕		THE_COMPOUND_NOUN_SING	5977	5976	FLOWERY	merir	imeva	kupe	dumo
+MUSIC	H	QUEEN	0	queen	女王		THE_COMPOUND_NOUN_SING	6139	6136	FLOWERY	esrel	evala	asháb	odgas
+MUSIC	H	SATIN	0	satin	缎子		THE_COMPOUND_NOUN_SING	6689	6686	FLOWERY	gasìs	lesana	smenre	ungxa
+MUSIC	H	SHEEN	0	sheen	光辉		THE_COMPOUND_NOUN_SING	7006	7003	FLOWERY	otik	itha	ibu	oko
+MUSIC	H	SILK	0	silk	丝		THE_COMPOUND_NOUN_SING	7155	7152	FLOWERY	nesteth	yarare	sushsath	egod
+MUSIC	H	SILKY	0	silkiness	丝般		THE_COMPOUND_NOUN_SING	7167	7166	FLOWERY	thebil	amane	desli	ogna
+MUSIC	H	SING	0	song	歌		THE_COMPOUND_NOUN_SING	7232	7229	FLOWERY|MUSIC	osal	ova	thruni	okum
+MUSIC	H	SISTER	0	sister	姐妹		THE_COMPOUND_NOUN_SING	7245	7242	FLOWERY	anir	betha	lani	bëxo
+MUSIC	H	SKIRT_CLOTHING	0	skirt	裙子		THE_COMPOUND_NOUN_SING	7254	7251	FLOWERY	nabreth	ecafe	beksur	ar
+MUSIC	H	SMILE	0	smile	微笑		THE_COMPOUND_NOUN_SING	7414	7411	FLOWERY	kal	lali	cañi	uspuk
+MUSIC	H	STYLE	0	style	风格		THE_COMPOUND_NOUN_SING	8057	8054	FLOWERY	tunur	kifino	gicast	ustgast
+MUSIC	H	SWEET	0	sweetness	甜蜜		THE_COMPOUND_NOUN_SING	8196	8193	FLOWERY	tecàk	tira	ciko	xospo
+MUSIC	H	TULIP	0	tulip	郁金香		THE_COMPOUND_NOUN_SING	8729	8726	FLOWERY	shilràr	enina	lasiv	tusm
+MUSIC	H	VELVET	0	velvet	天鹅绒		THE_COMPOUND_NOUN_SING	8921	8918	FLOWERY	mirstal	penopu	gostrim	rûxu
+MUSIC	H	WISP	0	wisp	缕		THE_COMPOUND_NOUN_SING	9330	9327	FLOWERY	lim	ririli	ulet	xor
+MUSIC	H	WONDER_NOUN	0	wonder	奇迹		THE_COMPOUND_NOUN_SING	9352	9349	FLOWERY	anur	adela	ashi	bagsnub
+MUSIC	H	ZEPHYR	0	zephyr	西风		THE_COMPOUND_NOUN_SING	9524	9521	FLOWERY	shesam	defiyi	ñithpa	umxox
+MUSIC	H	DESSERT	0	dessert	餐后甜点		THE_COMPOUND_NOUN_SING	9603	9600	FLOWERY	tislam	laci	ismir	umsest
+MUSIC	H	PETAL	0	petal	花瓣		THE_COMPOUND_NOUN_SING	9894	9891	FLOWERY	rithul	líceyi	bese	suslem
+MUSIC	H	DROPLET	0	droplet	小滴		THE_COMPOUND_NOUN_SING	9904	9901	FLOWERY	óboth	niri	timta	snexå
+MUSIC	H	PANTOMIME	0	pantomime	手势		THE_COMPOUND_NOUN_SING	10145	10144	FLOWERY	tetthush	taviti	dinrit	olax
+MUSIC	H	TRUMPET	0	trumpet	喇叭		THE_COMPOUND_NOUN_SING	13707	13704	MUSIC	såkzul	palara	quazo	obô
+MUSIC	H	BERRY	1	berries	浆果		THE_COMPOUND_NOUN_PLUR	415	409	FLOWERY	lisig	ada	tikbo	smug
+MUSIC	H	CHANT	1	chants	圣歌		THE_COMPOUND_NOUN_PLUR	1219	1213	MUSIC	onshen	ayilo	umci	slonu
+MUSIC	H	FLUTE	1	flutes	笛		THE_COMPOUND_NOUN_PLUR	2744	2738	FLOWERY|MUSIC	bem	nèmile	ras	ongum
+MUSIC	H	LACE	1	laces	花边		THE_COMPOUND_NOUN_PLUR	4385	4378	FLOWERY	vakist	arane	pethit	ngok
+MUSIC	H	LARK	1	larks	云雀		THE_COMPOUND_NOUN_PLUR	4427	4421	FLOWERY	ìddor	sidaya	innu	baspu
+MUSIC	H	LUTE	1	lutes	鲁特琴		THE_COMPOUND_NOUN_PLUR	4828	4822	FLOWERY|MUSIC	itur	fale	oñec	nusgoz
+MUSIC	H	SHEEN	1	sheens	光辉		THE_COMPOUND_NOUN_PLUR	7009	7003	FLOWERY	otik	itha	ibu	oko
+MUSIC	H	STYLE	1	styles	风格		THE_COMPOUND_NOUN_PLUR	8062	8054	FLOWERY	tunur	kifino	gicast	ustgast
+MUSIC	H	TULIP	1	tulips	郁金香		THE_COMPOUND_NOUN_PLUR	8732	8726	FLOWERY	shilràr	enina	lasiv	tusm
+MUSIC	H	LACE	2	lacy	丝带	2	THE_COMPOUND_ADJ	4391	4388	FLOWERY	vakist	arane	pethit	ngok
+MUSIC	H	PREGNANT	2	pregnant	怀孕	4	THE_COMPOUND_ADJ	5985	5981	FLOWERY	merir	imeva	kupe	dumo
+MUSIC	H	SILK	2	silken	丝	4	THE_COMPOUND_ADJ	7163	7160	FLOWERY	nesteth	yarare	sushsath	egod
+MUSIC	H	SILKY	2	silky	丝	4	THE_COMPOUND_ADJ	7175	7171	FLOWERY	thebil	amane	desli	ogna
+MUSIC	H	SWEET	2	sweet	甜	4	THE_COMPOUND_ADJ	8204	8200	FLOWERY	tecàk	tira	ciko	xospo
+MUSIC	H	FANCY	2	fancy	华丽	2	THE_COMPOUND_ADJ	9700	9697	FLOWERY	lemlor	vipa	dastre	smörtuk
+MUSIC	Q	GLOSS	0	gloss	光泽		OF_NOUN_SING	3184	3179	FLOWERY	igest	nìno	em	uram
+MUSIC	Q	INCENSE	0	incense	香		OF_NOUN_SING	4057	4052	FLOWERY	âzkob	thone	mab	ungo
+MUSIC	Q	LACE	0	lace	花边		OF_NOUN_SING	4383	4378	FLOWERY	vakist	arane	pethit	ngok
+MUSIC	Q	MUSIC	0	music	音乐		OF_NOUN_SING	5309	5304	FLOWERY|MUSIC	shasad	sanera	joñu	bagost
+MUSIC	Q	PREGNANT	0	pregnancy	怀孕		OF_NOUN_SING	5979	5976	FLOWERY	merir	imeva	kupe	dumo
+MUSIC	Q	SATIN	0	satin	缎子		OF_NOUN_SING	6691	6686	FLOWERY	gasìs	lesana	smenre	ungxa
+MUSIC	Q	SILK	0	silk	丝		OF_NOUN_SING	7157	7152	FLOWERY	nesteth	yarare	sushsath	egod
+MUSIC	Q	SILKY	0	silkiness	丝般		OF_NOUN_SING	7169	7166	FLOWERY	thebil	amane	desli	ogna
+MUSIC	Q	SING	0	song	歌		OF_NOUN_SING	7234	7229	FLOWERY|MUSIC	osal	ova	thruni	okum
+MUSIC	Q	STYLE	0	style	风格		OF_NOUN_SING	8059	8054	FLOWERY	tunur	kifino	gicast	ustgast
+MUSIC	Q	SWEET	0	sweetness	甜蜜		OF_NOUN_SING	8198	8193	FLOWERY	tecàk	tira	ciko	xospo
+MUSIC	Q	VELVET	0	velvet	天鹅绒		OF_NOUN_SING	8923	8918	FLOWERY	mirstal	penopu	gostrim	rûxu
+MUSIC	Q	WONDER_NOUN	0	wonder	奇迹		OF_NOUN_SING	9354	9349	FLOWERY	anur	adela	ashi	bagsnub
+MUSIC	Q	FANCY	0	fanciness	幻想		OF_NOUN_SING	9696	9695	FLOWERY	lemlor	vipa	dastre	smörtuk
+MUSIC	Q	GLITTER	0	glitter	闪光		OF_NOUN_SING	11128	11124	FLOWERY	eser	fecici	pena	dadu
+MUSIC	Q	LUXURY	0	luxury	奢侈		OF_NOUN_SING	11514	11512	FLOWERY	ertal	salore	lelgo	slusa
+MUSIC	Q	EUPHORIA	0	euphoria	兴奋		OF_NOUN_SING	11523	11521	FLOWERY	râmol	arí	justras	stost
+MUSIC	Q	VENERATE	0	veneration	尊敬		OF_NOUN_SING	12000	11998	FLOWERY	lanzil	obe	onuth	oka
+MUSIC	Q	MIRTH	0	mirth	欢笑		OF_NOUN_SING	13283	13279	FLOWERY	lêgan	aleÿa	mebas	kunam
+MUSIC	Q	TONE	0	tone	色调		OF_NOUN_SING	16442	16438	MUSIC	bal	wamiwi	imbo	zukåx
+MUSIC	Q	ADORE	0	adoration	崇拜		OF_NOUN_SING	16746	16744	FLOWERY	salir	emofe	emim	loma
+MUSIC	Q	BEWILDER	0	bewilderment	困惑		OF_NOUN_SING	17807	17805	FLOWERY	zutshosh	iÿe	quamun	ostrug
+MUSIC	Q	INTRICATE	0	intricacy	纷乱		OF_NOUN_SING	17832	17830	FLOWERY	izkil	lida	naspa	sermok
+MUSIC	Q	POETRY	0	poetry	诗		OF_NOUN_SING	18509	18507	FLOWERY	dimshas	pila	saquar	tastro
+MUSIC	Q	RHYME	0	rhyme	韵		OF_NOUN_SING	18596	18592	MUSIC	nanir	ezo	wisho	osnung
+MUSIC	Q	RHYTHM	0	rhythm	节奏		OF_NOUN_SING	18612	18608	MUSIC	irid	théce	bortu	dost
+MUSIC	Q	VERSE	0	verse	诗		OF_NOUN_SING	18624	18620	MUSIC	tögum	nicana	godan	ospog
+MUSIC	Q	AMETHYST	0	amethyst	紫水晶		OF_NOUN_SING	19005	19003	FLOWERY	alron	fece	zebna	exost
+MUSIC	Q	AQUAMARINE	0	aquamarine	海蓝宝石		OF_NOUN_SING	19019	19017	FLOWERY	útost	ÿalùmi	tihsa	ekûng
+MUSIC	Q	SAFFRON	0	saffron	藏红花黄		OF_NOUN_SING	19348	19344	FLOWERY	ushdish	ethithi	shezpa	ongox
+MUSIC	Q	BERRY	1	berries	浆果		OF_NOUN_PLUR	417	409	FLOWERY	lisig	ada	tikbo	smug
+MUSIC	Q	BLOSSOM	1	blossoms	花		OF_NOUN_PLUR	543	537	FLOWERY	âtrid	lolama	shibbi	zöslu
+MUSIC	Q	BRIDE	1	brides	新娘		OF_NOUN_PLUR	772	766	FLOWERY	noval	awiri	thina	snonggom
+MUSIC	Q	BUTTERFLY	1	butterflies	蝴蝶		OF_NOUN_PLUR	1011	1008	FLOWERY	comníth	ithithe	loli	nuxka
+MUSIC	Q	CHANT	1	chants	圣歌		OF_NOUN_PLUR	1221	1213	MUSIC	onshen	ayilo	umci	slonu
+MUSIC	Q	COUPLE	1	couples	一对		OF_NOUN_PLUR	1581	1575	FLOWERY	dan	ana	kamloc	otûst
+MUSIC	Q	DRUM	1	drums	鼓		OF_NOUN_PLUR	2203	2196	MUSIC	talin	maquaba	corud	kun
+MUSIC	Q	FLOWER	1	flowers	花		OF_NOUN_PLUR	2733	2727	FLOWERY	totmon	ima	testri	resm
+MUSIC	Q	FLUTE	1	flutes	笛		OF_NOUN_PLUR	2746	2738	FLOWERY|MUSIC	bem	nèmile	ras	ongum
+MUSIC	Q	GLIMMER	1	glimmers	微光		OF_NOUN_PLUR	3170	3164	FLOWERY	kåtdir	pili	ener	ong
+MUSIC	Q	LACE	1	laces	花边		OF_NOUN_PLUR	4387	4378	FLOWERY	vakist	arane	pethit	ngok
+MUSIC	Q	LARK	1	larks	云雀		OF_NOUN_PLUR	4429	4421	FLOWERY	ìddor	sidaya	innu	baspu
+MUSIC	Q	LUTE	1	lutes	鲁特琴		OF_NOUN_PLUR	4830	4822	FLOWERY|MUSIC	itur	fale	oñec	nusgoz
+MUSIC	Q	LYRIC	1	lyrics	抒情诗		OF_NOUN_PLUR	4840	4833	FLOWERY|MUSIC	avan	lapama	athrab	lomno
+MUSIC	Q	MEADOW	1	meadows	草地		OF_NOUN_PLUR	4960	4954	FLOWERY	kenis	pari	ethba	stobux
+MUSIC	Q	MOTHER	1	mothers	母亲		OF_NOUN_PLUR	5198	5192	FLOWERY	bobrur	eléde	rithma	ozod
+MUSIC	Q	PREGNANT	1	pregnancies	怀孕		OF_NOUN_PLUR	5980	5976	FLOWERY	merir	imeva	kupe	dumo
+MUSIC	Q	QUEEN	1	queens	女王		OF_NOUN_PLUR	6142	6136	FLOWERY	esrel	evala	asháb	odgas
+MUSIC	Q	SHEEN	1	sheens	光辉		OF_NOUN_PLUR	7011	7003	FLOWERY	otik	itha	ibu	oko
+MUSIC	Q	SING	1	songs	歌		OF_NOUN_PLUR	7237	7229	FLOWERY|MUSIC	osal	ova	thruni	okum
+MUSIC	Q	SISTER	1	sisters	姐妹		OF_NOUN_PLUR	7248	7242	FLOWERY	anir	betha	lani	bëxo
+MUSIC	Q	SKIRT_CLOTHING	1	skirts	裙子		OF_NOUN_PLUR	7258	7251	FLOWERY	nabreth	ecafe	beksur	ar
+MUSIC	Q	SMILE	1	smiles	微笑		OF_NOUN_PLUR	7418	7411	FLOWERY	kal	lali	cañi	uspuk
+MUSIC	Q	TULIP	1	tulips	郁金香		OF_NOUN_PLUR	8734	8726	FLOWERY	shilràr	enina	lasiv	tusm
+MUSIC	Q	WISP	1	wisps	缕		OF_NOUN_PLUR	9334	9327	FLOWERY	lim	ririli	ulet	xor
+MUSIC	Q	ZEPHYR	1	zephyrs	西风		OF_NOUN_PLUR	9527	9521	FLOWERY	shesam	defiyi	ñithpa	umxox
+MUSIC	Q	DESSERT	1	desserts	餐后甜点		OF_NOUN_PLUR	9607	9600	FLOWERY	tislam	laci	ismir	umsest
+MUSIC	Q	PETAL	1	petals	花瓣		OF_NOUN_PLUR	9898	9891	FLOWERY	rithul	líceyi	bese	suslem
+MUSIC	Q	DROPLET	1	droplets	小滴		OF_NOUN_PLUR	9908	9901	FLOWERY	óboth	niri	timta	snexå
+MUSIC	Q	PANTOMIME	1	pantomimes	手势		OF_NOUN_PLUR	10147	10144	FLOWERY	tetthush	taviti	dinrit	olax
+MUSIC	Q	PLAY PERFORM	1	plays	戏剧		OF_NOUN_PLUR	10917	10911	FLOWERY	stisträs	quathari	stathra	osles
+MUSIC	Q	FRAGRANCE	1	fragrances	芬芳		OF_NOUN_PLUR	11007	11002	FLOWERY	shosêl	camela	adil	mûra
+MUSIC	Q	SPARKLE	1	sparkles	闪耀		OF_NOUN_PLUR	11150	11144	FLOWERY	kebul	epeve	tiquo	smaz
+MUSIC	Q	BELL	1	bells	铃		OF_NOUN_PLUR	11326	11319	MUSIC	rith	ere	komo	mube
+MUSIC	Q	LUXURY	1	luxuries	奢侈		OF_NOUN_PLUR	11516	11512	FLOWERY	ertal	salore	lelgo	slusa
+MUSIC	Q	TRESS	1	tresses	发绺		OF_NOUN_PLUR	12327	12321	FLOWERY	stëlmith	ìmimi	tiqua	tudo
+MUSIC	Q	TRUMPET	1	trumpets	喇叭		OF_NOUN_PLUR	13711	13704	MUSIC	såkzul	palara	quazo	obô
+MUSIC	Q	SUITOR	1	suitors	追求者		OF_NOUN_PLUR	14611	14606	FLOWERY	conngim	riramo	iñi	omzust
+MUSIC	Q	TONE	1	tones	色调		OF_NOUN_PLUR	16445	16438	MUSIC	bal	wamiwi	imbo	zukåx
+MUSIC	Q	EMBRACE	1	embraces	拥抱		OF_NOUN_PLUR	17705	17700	FLOWERY	kurol	thilu	cusith	rombu
+MUSIC	Q	INTRICATE	1	intricacies	纷乱		OF_NOUN_PLUR	17834	17830	FLOWERY	izkil	lida	naspa	sermok
+MUSIC	Q	POEM	1	poems	诗		OF_NOUN_PLUR	18504	18499	FLOWERY	komut	rathè	oli	sam
+MUSIC	Q	POET	1	poets	诗人		OF_NOUN_PLUR	18519	18514	FLOWERY	olnen	athifi	pimra	tozûx
+MUSIC	Q	PHRASE	1	phrases	惯用语		OF_NOUN_PLUR	18587	18581	MUSIC	sokan	etani	gido	obxog
+MUSIC	Q	RHYME	1	rhymes	韵		OF_NOUN_PLUR	18599	18592	MUSIC	nanir	ezo	wisho	osnung
+MUSIC	Q	RHYTHM	1	rhythms	节奏		OF_NOUN_PLUR	18613	18608	MUSIC	irid	théce	bortu	dost
+MUSIC	Q	VERSE	1	verses	诗		OF_NOUN_PLUR	18627	18620	MUSIC	tögum	nicana	godan	ospog
+MUSIC	Q	AMETHYST	1	amethysts	紫水晶		OF_NOUN_PLUR	19006	19003	FLOWERY	alron	fece	zebna	exost
+MUSIC	Q	AQUAMARINE	1	aquamarines	海蓝宝石		OF_NOUN_PLUR	19020	19017	FLOWERY	útost	ÿalùmi	tihsa	ekûng
+MUSIC	Q	LILAC	1	lilacs	淡紫		OF_NOUN_PLUR	19250	19245	FLOWERY	náshas	meÿi	shal	dastbu
+MUSIC	Q	PERIWINKLE	1	periwinkles	长春花蓝		OF_NOUN_PLUR	19313	19311	FLOWERY	thethrus	fira	xiza	ngusna
+MUSIC	Q	FESTIVAL	1	festivals	节		OF_NOUN_PLUR	19785	19783	FLOWERY	korsid	omíva	raqui	êzslust
+MUSIC	Q	BLOSSOM	8	blossoming	开花		VERB	544	544	FLOWERY	âtrid	lolama	shibbi	zöslu
+MUSIC	Q	CHANT	8	chanting	吟唱		VERB	1222	1222	MUSIC	onshen	ayilo	umci	slonu
+MUSIC	Q	GLIMMER	8	glimmering	闪烁		VERB	3171	3171	FLOWERY	kåtdir	pili	ener	ong
+MUSIC	Q	GLISTEN	8	glistening	闪亮		VERB	3175	3175	FLOWERY	éthes	ali	ices	odstron
+MUSIC	Q	GLOSS	8	glossing	润饰		VERB	3187	3187	FLOWERY	igest	nìno	em	uram
+MUSIC	Q	RING_SOUND	8	ringing	鸣响		VERB	6414	6414	MUSIC	seng	revé	siña	ungong
+MUSIC	Q	SING	8	singing	唱		VERB	7238	7238	FLOWERY|MUSIC	osal	ova	thruni	okum
+MUSIC	Q	SMILE	8	smiling	微笑		VERB	7419	7419	FLOWERY	kal	lali	cañi	uspuk
+MUSIC	Q	STYLE	8	styling	称呼		VERB	8064	8064	FLOWERY	tunur	kifino	gicast	ustgast
+MUSIC	Q	TWEET	8	tweeting	啁啾		VERB	8772	8772	FLOWERY	nilim	pipe	esti	oxung
+MUSIC	Q	CAVORT	8	cavorting	腾跃		VERB	9570	9570	FLOWERY	nastid	liqui	bihe	smal
+MUSIC	Q	LATHER	8	lathering	起泡		VERB	9810	9810	FLOWERY	anban	quíleli	zangur	osno
+MUSIC	Q	PANTOMIME	8	pantomiming	打手势		VERB	10148	10148	FLOWERY	tetthush	taviti	dinrit	olax
+MUSIC	Q	PLAY PERFORM	8	playing	表演		VERB	10918	10918	FLOWERY	stisträs	quathari	stathra	osles
+MUSIC	Q	GLITTER	8	glittering	闪耀		VERB	11131	11131	FLOWERY	eser	fecici	pena	dadu
+MUSIC	Q	SPARKLE	8	sparkling	闪耀		VERB	11151	11151	FLOWERY	kebul	epeve	tiquo	smaz
+MUSIC	Q	SCINTILLATE	8	scintillating	闪耀		VERB	11530	11530	FLOWERY	girust	thineli	nicast	spasnom
+MUSIC	Q	VENERATE	8	venerating	尊敬		VERB	12003	12003	FLOWERY	lanzil	obe	onuth	oka
+MUSIC	Q	ENSORCEL	8	ensorceling	施法		VERB	12691	12691	FLOWERY	mizês	icibe	cenan	uslog
+MUSIC	Q	CHERISH	8	cherishing	珍爱		VERB	15077	15077	FLOWERY	emad	çòme	isha	komu
+MUSIC	Q	TONE	8	toning	着色		VERB	16446	16446	MUSIC	bal	wamiwi	imbo	zukåx
+MUSIC	Q	ADORE	8	adoring	崇拜		VERB	16749	16749	FLOWERY	salir	emofe	emim	loma
+MUSIC	Q	EMBRACE	8	embracing	拥抱		VERB	17710	17710	FLOWERY	kurol	thilu	cusith	rombu
+MUSIC	Q	MEANDER	8	meandering	蜿蜒		VERB	17795	17795	FLOWERY	ablish	thefaro	tapstren	tun
+MUSIC	Q	BEWILDER	8	bewildering	迷惑		VERB	17810	17810	FLOWERY	zutshosh	iÿe	quamun	ostrug
+MUSIC	Q	PHRASE	8	phrasing	措辞		VERB	18588	18588	MUSIC	sokan	etani	gido	obxog
+MUSIC	Q	RHYME	8	rhyming	押韵		VERB	18604	18604	MUSIC	nanir	ezo	wisho	osnung
+MUSIC	Q	DRUM VERB	8	drumming	击鼓		VERB	18630	18630	MUSIC	asdûg	ilila	arad	smusmtä
+DANCE	N	BERRY	0	berry	浆果		THE_NOUN_SING	413	409	FLOWERY	lisig	ada	tikbo	smug
+DANCE	N	BLOSSOM	0	blossom	花		THE_NOUN_SING	541	537	FLOWERY	âtrid	lolama	shibbi	zöslu
+DANCE	N	BRIDE	0	bride	新娘		THE_NOUN_SING	770	766	FLOWERY	noval	awiri	thina	snonggom
+DANCE	N	BUTTERFLY	0	butterfly	蝴蝶		THE_NOUN_SING	1010	1008	FLOWERY	comníth	ithithe	loli	nuxka
+DANCE	N	COUPLE	0	couple	一对		THE_NOUN_SING	1579	1575	FLOWERY	dan	ana	kamloc	otûst
+DANCE	N	DANCE	0	dance	跳舞		THE_NOUN_SING	1816	1812	DANCE	matul	rimame	casser	mutog
+DANCE	N	FLOWER	0	flower	花		THE_NOUN_SING	2731	2727	FLOWERY	totmon	ima	testri	resm
+DANCE	N	FLUTE	0	flute	笛		THE_NOUN_SING	2742	2738	FLOWERY	bem	nèmile	ras	ongum
+DANCE	N	GLIMMER	0	glimmer	微光		THE_NOUN_SING	3168	3164	FLOWERY	kåtdir	pili	ener	ong
+DANCE	N	GLOSS	0	gloss	光泽		THE_NOUN_SING	3183	3179	FLOWERY	igest	nìno	em	uram
+DANCE	N	INCENSE	0	incense	香		THE_NOUN_SING	4056	4052	FLOWERY	âzkob	thone	mab	ungo
+DANCE	N	LACE	0	lace	花边		THE_NOUN_SING	4382	4378	FLOWERY	vakist	arane	pethit	ngok
+DANCE	N	LARK	0	lark	云雀		THE_NOUN_SING	4425	4421	FLOWERY	ìddor	sidaya	innu	baspu
+DANCE	N	LUTE	0	lute	鲁特琴		THE_NOUN_SING	4826	4822	FLOWERY	itur	fale	oñec	nusgoz
+DANCE	N	LYRIC	0	lyric	抒情诗		THE_NOUN_SING	4837	4833	FLOWERY	avan	lapama	athrab	lomno
+DANCE	N	MEADOW	0	meadow	草地		THE_NOUN_SING	4958	4954	FLOWERY	kenis	pari	ethba	stobux
+DANCE	N	MOTHER	0	mother	母亲		THE_NOUN_SING	5196	5192	FLOWERY	bobrur	eléde	rithma	ozod
+DANCE	N	MUSIC	0	music	音乐		THE_NOUN_SING	5308	5304	FLOWERY	shasad	sanera	joñu	bagost
+DANCE	N	PREGNANT	0	pregnancy	怀孕		THE_NOUN_SING	5978	5976	FLOWERY	merir	imeva	kupe	dumo
+DANCE	N	QUEEN	0	queen	女王		THE_NOUN_SING	6140	6136	FLOWERY	esrel	evala	asháb	odgas
+DANCE	N	SATIN	0	satin	缎子		THE_NOUN_SING	6690	6686	FLOWERY	gasìs	lesana	smenre	ungxa
+DANCE	N	SHEEN	0	sheen	光辉		THE_NOUN_SING	7007	7003	FLOWERY	otik	itha	ibu	oko
+DANCE	N	SILK	0	silk	丝		THE_NOUN_SING	7156	7152	FLOWERY	nesteth	yarare	sushsath	egod
+DANCE	N	SILKY	0	silkiness	丝般		THE_NOUN_SING	7168	7166	FLOWERY	thebil	amane	desli	ogna
+DANCE	N	SING	0	song	歌		THE_NOUN_SING	7233	7229	FLOWERY	osal	ova	thruni	okum
+DANCE	N	SISTER	0	sister	姐妹		THE_NOUN_SING	7246	7242	FLOWERY	anir	betha	lani	bëxo
+DANCE	N	SKIRT_CLOTHING	0	skirt	裙子		THE_NOUN_SING	7255	7251	FLOWERY	nabreth	ecafe	beksur	ar
+DANCE	N	SMILE	0	smile	微笑		THE_NOUN_SING	7415	7411	FLOWERY	kal	lali	cañi	uspuk
+DANCE	N	STYLE	0	style	风格		THE_NOUN_SING	8058	8054	FLOWERY	tunur	kifino	gicast	ustgast
+DANCE	N	SWEET	0	sweetness	甜蜜		THE_NOUN_SING	8197	8193	FLOWERY	tecàk	tira	ciko	xospo
+DANCE	N	TULIP	0	tulip	郁金香		THE_NOUN_SING	8730	8726	FLOWERY	shilràr	enina	lasiv	tusm
+DANCE	N	VELVET	0	velvet	天鹅绒		THE_NOUN_SING	8922	8918	FLOWERY	mirstal	penopu	gostrim	rûxu
+DANCE	N	WISP	0	wisp	缕		THE_NOUN_SING	9331	9327	FLOWERY	lim	ririli	ulet	xor
+DANCE	N	WONDER_NOUN	0	wonder	奇迹		THE_NOUN_SING	9353	9349	FLOWERY	anur	adela	ashi	bagsnub
+DANCE	N	ZEPHYR	0	zephyr	西风		THE_NOUN_SING	9525	9521	FLOWERY	shesam	defiyi	ñithpa	umxox
+DANCE	N	DESSERT	0	dessert	餐后甜点		THE_NOUN_SING	9604	9600	FLOWERY	tislam	laci	ismir	umsest
+DANCE	N	PETAL	0	petal	花瓣		THE_NOUN_SING	9895	9891	FLOWERY	rithul	líceyi	bese	suslem
+DANCE	N	DROPLET	0	droplet	小滴		THE_NOUN_SING	9905	9901	FLOWERY	óboth	niri	timta	snexå
+DANCE	N	PANTOMIME	0	pantomime	手势		THE_NOUN_SING	10146	10144	FLOWERY	tetthush	taviti	dinrit	olax
+DANCE	N	PLAY PERFORM	0	play	戏剧		THE_NOUN_SING	10914	10911	FLOWERY	stisträs	quathari	stathra	osles
+DANCE	N	FRAGRANCE	0	fragrance	芬芳		THE_NOUN_SING	11005	11002	FLOWERY	shosêl	camela	adil	mûra
+DANCE	N	GLITTER	0	glitter	闪光		THE_NOUN_SING	11127	11124	FLOWERY	eser	fecici	pena	dadu
+DANCE	N	SPARKLE	0	sparkle	闪耀		THE_NOUN_SING	11147	11144	FLOWERY	kebul	epeve	tiquo	smaz
+DANCE	N	LUXURY	0	luxury	奢侈		THE_NOUN_SING	11513	11512	FLOWERY	ertal	salore	lelgo	slusa
+DANCE	N	EUPHORIA	0	euphoria	兴奋		THE_NOUN_SING	11522	11521	FLOWERY	râmol	arí	justras	stost
+DANCE	N	VENERATE	0	veneration	尊敬		THE_NOUN_SING	11999	11998	FLOWERY	lanzil	obe	onuth	oka
+DANCE	N	TRESS	0	tress	发绺		THE_NOUN_SING	12324	12321	FLOWERY	stëlmith	ìmimi	tiqua	tudo
+DANCE	N	MIRTH	0	mirth	欢笑		THE_NOUN_SING	13282	13279	FLOWERY	lêgan	aleÿa	mebas	kunam
+DANCE	N	QUIESCENT	0	quiescence	静止		THE_NOUN_SING	13838	13837	FLOWERY	esar	úle	osmah	uspuz
+DANCE	N	RETICENT	0	reticence	无言		THE_NOUN_SING	13855	13854	FLOWERY	zìzcun	tosace	shethbah	aspu
+DANCE	N	SATURNINE	0	saturninity	忧郁		THE_NOUN_SING	13862	13861	FLOWERY	vathem	mokathi	themsol	ösle
+DANCE	N	SUITOR	0	suitor	追求者		THE_NOUN_SING	14609	14606	FLOWERY	conngim	riramo	iñi	omzust
+DANCE	N	ADORE	0	adoration	崇拜		THE_NOUN_SING	16745	16744	FLOWERY	salir	emofe	emim	loma
+DANCE	N	EMBRACE	0	embrace	拥抱		THE_NOUN_SING	17703	17700	FLOWERY	kurol	thilu	cusith	rombu
+DANCE	N	BEWILDER	0	bewilderment	困惑		THE_NOUN_SING	17806	17805	FLOWERY	zutshosh	iÿe	quamun	ostrug
+DANCE	N	INTRICATE	0	intricacy	纷乱		THE_NOUN_SING	17831	17830	FLOWERY	izkil	lida	naspa	sermok
+DANCE	N	POEM	0	poem	诗		THE_NOUN_SING	18502	18499	FLOWERY	komut	rathè	oli	sam
+DANCE	N	POETRY	0	poetry	诗		THE_NOUN_SING	18508	18507	FLOWERY	dimshas	pila	saquar	tastro
+DANCE	N	POET	0	poet	诗人		THE_NOUN_SING	18517	18514	FLOWERY	olnen	athifi	pimra	tozûx
+DANCE	N	RHYTHM	0	rhythm	节奏		THE_NOUN_SING	18611	18608	DANCE	irid	théce	bortu	dost
+DANCE	N	AMETHYST	0	amethyst	紫水晶		THE_NOUN_SING	19004	19003	FLOWERY	alron	fece	zebna	exost
+DANCE	N	AQUAMARINE	0	aquamarine	海蓝宝石		THE_NOUN_SING	19018	19017	FLOWERY	útost	ÿalùmi	tihsa	ekûng
+DANCE	N	LILAC	0	lilac	淡紫		THE_NOUN_SING	19248	19245	FLOWERY	náshas	meÿi	shal	dastbu
+DANCE	N	PERIWINKLE	0	periwinkle	长春花蓝		THE_NOUN_SING	19312	19311	FLOWERY	thethrus	fira	xiza	ngusna
+DANCE	N	SAFFRON	0	saffron	藏红花黄		THE_NOUN_SING	19347	19344	FLOWERY	ushdish	ethithi	shezpa	ongox
+DANCE	N	FESTIVAL	0	festival	节		THE_NOUN_SING	19784	19783	FLOWERY|DANCE	korsid	omíva	raqui	êzslust
+DANCE	N	BERRY	1	berries	浆果		THE_NOUN_PLUR	416	409	FLOWERY	lisig	ada	tikbo	smug
+DANCE	N	FLUTE	1	flutes	笛		THE_NOUN_PLUR	2745	2738	FLOWERY	bem	nèmile	ras	ongum
+DANCE	N	GLOSS	1	glosses	光泽		THE_NOUN_PLUR	3186	3179	FLOWERY	igest	nìno	em	uram
+DANCE	N	INCENSE	1	incenses	香		THE_NOUN_PLUR	4059	4052	FLOWERY	âzkob	thone	mab	ungo
+DANCE	N	LACE	1	laces	花边		THE_NOUN_PLUR	4386	4378	FLOWERY	vakist	arane	pethit	ngok
+DANCE	N	LARK	1	larks	云雀		THE_NOUN_PLUR	4428	4421	FLOWERY	ìddor	sidaya	innu	baspu
+DANCE	N	LUTE	1	lutes	鲁特琴		THE_NOUN_PLUR	4829	4822	FLOWERY	itur	fale	oñec	nusgoz
+DANCE	N	LYRIC	1	lyrics	抒情诗		THE_NOUN_PLUR	4839	4833	FLOWERY	avan	lapama	athrab	lomno
+DANCE	N	MUSIC	1	musics	音乐		THE_NOUN_PLUR	5311	5304	FLOWERY	shasad	sanera	joñu	bagost
+DANCE	N	SATIN	1	satins	缎子		THE_NOUN_PLUR	6693	6686	FLOWERY	gasìs	lesana	smenre	ungxa
+DANCE	N	SHEEN	1	sheens	光辉		THE_NOUN_PLUR	7010	7003	FLOWERY	otik	itha	ibu	oko
+DANCE	N	SILK	1	silks	丝		THE_NOUN_PLUR	7159	7152	FLOWERY	nesteth	yarare	sushsath	egod
+DANCE	N	SILKY	1	silkinesses	丝般		THE_NOUN_PLUR	7170	7166	FLOWERY	thebil	amane	desli	ogna
+DANCE	N	SING	1	songs	歌		THE_NOUN_PLUR	7236	7229	FLOWERY	osal	ova	thruni	okum
+DANCE	N	SKIRT_CLOTHING	1	skirts	裙子		THE_NOUN_PLUR	7257	7251	FLOWERY	nabreth	ecafe	beksur	ar
+DANCE	N	SMILE	1	smiles	微笑		THE_NOUN_PLUR	7417	7411	FLOWERY	kal	lali	cañi	uspuk
+DANCE	N	STYLE	1	styles	风格		THE_NOUN_PLUR	8063	8054	FLOWERY	tunur	kifino	gicast	ustgast
+DANCE	N	SWEET	1	sweetnesses	甜蜜		THE_NOUN_PLUR	8199	8193	FLOWERY	tecàk	tira	ciko	xospo
+DANCE	N	TULIP	1	tulips	郁金香		THE_NOUN_PLUR	8733	8726	FLOWERY	shilràr	enina	lasiv	tusm
+DANCE	N	WISP	1	wisps	缕		THE_NOUN_PLUR	9333	9327	FLOWERY	lim	ririli	ulet	xor
+DANCE	N	WONDER_NOUN	1	wonders	奇迹		THE_NOUN_PLUR	9356	9349	FLOWERY	anur	adela	ashi	bagsnub
+DANCE	N	DESSERT	1	desserts	餐后甜点		THE_NOUN_PLUR	9606	9600	FLOWERY	tislam	laci	ismir	umsest
+DANCE	N	PETAL	1	petals	花瓣		THE_NOUN_PLUR	9897	9891	FLOWERY	rithul	líceyi	bese	suslem
+DANCE	N	DROPLET	1	droplets	小滴		THE_NOUN_PLUR	9907	9901	FLOWERY	óboth	niri	timta	snexå
+DANCE	N	PLAY PERFORM	1	plays	戏剧		THE_NOUN_PLUR	10916	10911	FLOWERY	stisträs	quathari	stathra	osles
+DANCE	N	FRAGRANCE	1	fragrances	芬芳		THE_NOUN_PLUR	11006	11002	FLOWERY	shosêl	camela	adil	mûra
+DANCE	N	SPARKLE	1	sparkles	闪耀		THE_NOUN_PLUR	11149	11144	FLOWERY	kebul	epeve	tiquo	smaz
+DANCE	N	LUXURY	1	luxuries	奢侈		THE_NOUN_PLUR	11515	11512	FLOWERY	ertal	salore	lelgo	slusa
+DANCE	N	TRESS	1	tresses	发绺		THE_NOUN_PLUR	12326	12321	FLOWERY	stëlmith	ìmimi	tiqua	tudo
+DANCE	N	EMBRACE	1	embraces	拥抱		THE_NOUN_PLUR	17704	17700	FLOWERY	kurol	thilu	cusith	rombu
+DANCE	N	INTRICATE	1	intricacies	纷乱		THE_NOUN_PLUR	17833	17830	FLOWERY	izkil	lida	naspa	sermok
+DANCE	A	FLOWER	2	flowery	多花	2	ADJ	2734	2734	FLOWERY	totmon	ima	testri	resm
+DANCE	A	LACE	2	lacy	丝带	2	ADJ	4388	4388	FLOWERY	vakist	arane	pethit	ngok
+DANCE	A	LYRIC	2	lyrical	抒情	4	ADJ	4841	4841	FLOWERY	avan	lapama	athrab	lomno
+DANCE	A	MELLOW	2	mellow	醇和	4	ADJ	4997	4997	FLOWERY	unob	nowo	pañad	zusmuz
+DANCE	A	MUSIC	2	musical	音乐	4	ADJ	5312	5312	FLOWERY	shasad	sanera	joñu	bagost
+DANCE	A	PREGNANT	2	pregnant	怀孕	4	ADJ	5981	5981	FLOWERY	merir	imeva	kupe	dumo
+DANCE	A	PRIM	2	prim	整洁	4	ADJ	6006	6006	FLOWERY	enal	coquani	strelas	ossnus
+DANCE	A	SATIN	2	satiny	缎子似	4	ADJ	6694	6694	FLOWERY	gasìs	lesana	smenre	ungxa
+DANCE	A	SILK	2	silken	丝	4	ADJ	7160	7160	FLOWERY	nesteth	yarare	sushsath	egod
+DANCE	A	SILKY	2	silky	丝	4	ADJ	7171	7171	FLOWERY	thebil	amane	desli	ogna
+DANCE	A	SWEET	2	sweet	甜	4	ADJ	8200	8200	FLOWERY	tecàk	tira	ciko	xospo
+DANCE	A	VELVET	2	velvety	柔绒	4	ADJ	8925	8925	FLOWERY	mirstal	penopu	gostrim	rûxu
+DANCE	A	WISP	2	wispy	小束状	4	ADJ	9335	9335	FLOWERY	lim	ririli	ulet	xor
+DANCE	A	WONDER_NOUN	2	wondrous	奇妙	4	ADJ	9357	9357	FLOWERY	anur	adela	ashi	bagsnub
+DANCE	A	FANCY	2	fancy	华丽	2	ADJ	9697	9697	FLOWERY	lemlor	vipa	dastre	smörtuk
+DANCE	A	FRAGRANCE	2	fragrant	芬香	2	ADJ	11008	11008	FLOWERY	shosêl	camela	adil	mûra
+DANCE	A	GLITTER	2	glittery	闪光	2	ADJ	11129	11129	FLOWERY	eser	fecici	pena	dadu
+DANCE	A	CYCLOPEAN	2	cyclopean	巨石	2	ADJ	11411	11411	FLOWERY	nguteg	sethere	boldol	ötstux
+DANCE	A	LUXURY	2	luxurious	豪华	2	ADJ	11517	11517	FLOWERY	ertal	salore	lelgo	slusa
+DANCE	A	EUPHORIA	2	euphoric	欣快症	2	ADJ	11524	11524	FLOWERY	râmol	arí	justras	stost
+DANCE	A	SCINTILLATE	2	scintillating	闪耀	2	ADJ	11528	11528	FLOWERY	girust	thineli	nicast	spasnom
+DANCE	A	SENSUAL	2	sensual	肉欲	2	ADJ	11741	11741	FLOWERY	gathil	alana	ula	ozä
+DANCE	A	SABLE COLOR	2	sable	深黑	1	ADJ	11814	11814	FLOWERY	fenok	tuthi	jubu	obosp
+DANCE	A	VENERATE	2	venerable	庄严	2	ADJ	12001	12001	FLOWERY	lanzil	obe	onuth	oka
+DANCE	A	TRESS	2	tressed	束发	2	ADJ	12328	12328	FLOWERY	stëlmith	ìmimi	tiqua	tudo
+DANCE	A	FABULOUS	2	fabulous	神奇	4	ADJ	13049	13049	FLOWERY	sankest	elethi	taro	ukke
+DANCE	A	MIRTH	2	mirthful	愉快	2	ADJ	13284	13284	FLOWERY	lêgan	aleÿa	mebas	kunam
+DANCE	A	LACONIC	2	laconic	简洁	2	ADJ	13807	13807	FLOWERY	elol	elathi	lopuk	ostra
+DANCE	A	QUIESCENT	2	quiescent	静止	2	ADJ	13840	13840	FLOWERY	esar	úle	osmah	uspuz
+DANCE	A	RETICENT	2	reticent	无言	2	ADJ	13857	13857	FLOWERY	zìzcun	tosace	shethbah	aspu
+DANCE	A	SATURNINE	2	saturnine	阴郁	2	ADJ	13864	13864	FLOWERY	vathem	mokathi	themsol	ösle
+DANCE	A	TACITURN	2	taciturn	寡言	2	ADJ	13877	13877	FLOWERY	dubmen	reréthi	tethak	sodsosm
+DANCE	A	FORTUITOUS	2	fortuitous	偶然	2	ADJ	13975	13975	FLOWERY	gïsstir	layu	daka	bubed
+DANCE	A	TENEBROUS	2	tenebrous	黑暗	2	ADJ	14572	14572	FLOWERY	golast	thadaro	geso	bozur
+DANCE	A	BELOVED	2	beloved	心爱	2	ADJ	14590	14590	FLOWERY	arom	icamo	jomsa	oxu
+DANCE	A	PRISTINE	2	pristine	纯净	4	ADJ	15211	15211	FLOWERY	maram	liquena	bel	bônes
+DANCE	A	ADORE	2	adorable	可崇拜	2	ADJ	16747	16747	FLOWERY	salir	emofe	emim	loma
+DANCE	A	EMBRACE	2	embraced	拥抱	2	ADJ	17706	17706	FLOWERY	kurol	thilu	cusith	rombu
+DANCE	A	MEANDER	2	meandering	曲折	2	ADJ	17793	17793	FLOWERY	ablish	thefaro	tapstren	tun
+DANCE	A	BEWILDER	2	bewildering	迷惑	2	ADJ	17808	17808	FLOWERY	zutshosh	iÿe	quamun	ostrug
+DANCE	A	INTRICATE	2	intricate	复杂	2	ADJ	17835	17835	FLOWERY	izkil	lida	naspa	sermok
+DANCE	A	POETRY	2	poetic	诗	2	ADJ	18510	18510	FLOWERY	dimshas	pila	saquar	tastro
+DANCE	A	RHYTHM	2	rhythmic	有韵律	2	ADJ	18614	18614	DANCE	irid	théce	bortu	dost
+DANCE	A	AMETHYST	2	amethyst	紫晶	1	ADJ	19007	19007	FLOWERY	alron	fece	zebna	exost
+DANCE	A	AQUAMARINE	2	aquamarine	海蓝	1	ADJ	19021	19021	FLOWERY	útost	ÿalùmi	tihsa	ekûng
+DANCE	A	AZURE	2	azure	蔚蓝	1	ADJ	19038	19038	FLOWERY	kithäl	naquifa	edlal	ongngu
+DANCE	A	BEIGE	2	beige	淡棕色	1	ADJ	19044	19044	FLOWERY	theb	queci	theñic	uxgol
+DANCE	A	SIENNA	2	sienna	赭褐	1	ADJ	19072	19072	FLOWERY	ecosh	licele	rossi	ugsmu
+DANCE	A	UMBER	2	umber	棕色	1	ADJ	19076	19076	FLOWERY	cegol	rabe	shedosh	aluz
+DANCE	A	CARDINAL_COLOR	2	cardinal	鲜红	1	ADJ	19082	19082	FLOWERY	luthoz	ìleyo	shigo	somspu
+DANCE	A	CARMINE	2	carmine	胭脂红	1	ADJ	19086	19086	FLOWERY	thastith	venevu	buzñith	suspot
+DANCE	A	CERULEAN	2	cerulean	蔚蓝	1	ADJ	19092	19092	FLOWERY	remang	ife	rosced	kôsnag
+DANCE	A	CHARTREUSE	2	chartreuse	黄绿色	1	ADJ	19107	19107	FLOWERY	ngusham	etìthi	erquin	ôd
+DANCE	A	FUCHSIA	2	fuchsia	品红	1	ADJ	19209	19209	FLOWERY	sunggor	eceri	gicthosm	slokde
+DANCE	A	GOLDENROD	2	goldenrod	金黄	1	ADJ	19215	19215	FLOWERY	thistun	diwi	xaddul	ostrum
+DANCE	A	HELIOTROPE	2	heliotrope	紫红	1	ADJ	19219	19219	FLOWERY	köshdes	aniso	cingshu	ôko
+DANCE	A	LAVENDER	2	lavender	淡紫色	1	ADJ	19223	19223	FLOWERY	ngefel	inile	deshsul	ume
+DANCE	A	MAUVE	2	mauve	淡紫色	1	ADJ	19271	19271	FLOWERY	mëbnith	thavetha	poreb	soxor
+DANCE	A	TAUPE	2	taupe	褐灰色	1	ADJ	19277	19277	FLOWERY	kán	çefetha	upril	stasna
+DANCE	A	RUSSET	2	russet	枯叶色	1	ADJ	19338	19338	FLOWERY	oten	cívira	ubhuth	unum
+DANCE	A	SAFFRON	2	saffron	藏红花黄	1	ADJ	19349	19349	FLOWERY	ushdish	ethithi	shezpa	ongox
+DANCE	A	VERMILION	2	vermilion	朱红	1	ADJ	19372	19372	FLOWERY	dëngstam	asèle	aszed	ostrob
+DANCE	A	FESTIVAL	2	festive	庆祝	2	ADJ	19786	19786	FLOWERY|DANCE	korsid	omíva	raqui	êzslust
+DANCE	H	BERRY	0	berry	浆果		THE_COMPOUND_NOUN_SING	412	409	FLOWERY	lisig	ada	tikbo	smug
+DANCE	H	BLOSSOM	0	blossom	花		THE_COMPOUND_NOUN_SING	540	537	FLOWERY	âtrid	lolama	shibbi	zöslu
+DANCE	H	BRIDE	0	bride	新娘		THE_COMPOUND_NOUN_SING	769	766	FLOWERY	noval	awiri	thina	snonggom
+DANCE	H	BUTTERFLY	0	butterfly	蝴蝶		THE_COMPOUND_NOUN_SING	1009	1008	FLOWERY	comníth	ithithe	loli	nuxka
+DANCE	H	COUPLE	0	couple	一对		THE_COMPOUND_NOUN_SING	1578	1575	FLOWERY	dan	ana	kamloc	otûst
+DANCE	H	DANCE	0	dance	跳舞		THE_COMPOUND_NOUN_SING	1815	1812	DANCE	matul	rimame	casser	mutog
+DANCE	H	FLOWER	0	flower	花		THE_COMPOUND_NOUN_SING	2730	2727	FLOWERY	totmon	ima	testri	resm
+DANCE	H	FLUTE	0	flute	笛		THE_COMPOUND_NOUN_SING	2741	2738	FLOWERY	bem	nèmile	ras	ongum
+DANCE	H	GLIMMER	0	glimmer	微光		THE_COMPOUND_NOUN_SING	3167	3164	FLOWERY	kåtdir	pili	ener	ong
+DANCE	H	GLOSS	0	gloss	光泽		THE_COMPOUND_NOUN_SING	3182	3179	FLOWERY	igest	nìno	em	uram
+DANCE	H	INCENSE	0	incense	香		THE_COMPOUND_NOUN_SING	4055	4052	FLOWERY	âzkob	thone	mab	ungo
+DANCE	H	LACE	0	lace	花边		THE_COMPOUND_NOUN_SING	4381	4378	FLOWERY	vakist	arane	pethit	ngok
+DANCE	H	LARK	0	lark	云雀		THE_COMPOUND_NOUN_SING	4424	4421	FLOWERY	ìddor	sidaya	innu	baspu
+DANCE	H	LUTE	0	lute	鲁特琴		THE_COMPOUND_NOUN_SING	4825	4822	FLOWERY	itur	fale	oñec	nusgoz
+DANCE	H	LYRIC	0	lyric	抒情诗		THE_COMPOUND_NOUN_SING	4836	4833	FLOWERY	avan	lapama	athrab	lomno
+DANCE	H	MEADOW	0	meadow	草地		THE_COMPOUND_NOUN_SING	4957	4954	FLOWERY	kenis	pari	ethba	stobux
+DANCE	H	MOTHER	0	mother	母亲		THE_COMPOUND_NOUN_SING	5195	5192	FLOWERY	bobrur	eléde	rithma	ozod
+DANCE	H	MUSIC	0	music	音乐		THE_COMPOUND_NOUN_SING	5307	5304	FLOWERY	shasad	sanera	joñu	bagost
+DANCE	H	PREGNANT	0	pregnancy	怀孕		THE_COMPOUND_NOUN_SING	5977	5976	FLOWERY	merir	imeva	kupe	dumo
+DANCE	H	QUEEN	0	queen	女王		THE_COMPOUND_NOUN_SING	6139	6136	FLOWERY	esrel	evala	asháb	odgas
+DANCE	H	SATIN	0	satin	缎子		THE_COMPOUND_NOUN_SING	6689	6686	FLOWERY	gasìs	lesana	smenre	ungxa
+DANCE	H	SHEEN	0	sheen	光辉		THE_COMPOUND_NOUN_SING	7006	7003	FLOWERY	otik	itha	ibu	oko
+DANCE	H	SILK	0	silk	丝		THE_COMPOUND_NOUN_SING	7155	7152	FLOWERY	nesteth	yarare	sushsath	egod
+DANCE	H	SILKY	0	silkiness	丝般		THE_COMPOUND_NOUN_SING	7167	7166	FLOWERY	thebil	amane	desli	ogna
+DANCE	H	SING	0	song	歌		THE_COMPOUND_NOUN_SING	7232	7229	FLOWERY	osal	ova	thruni	okum
+DANCE	H	SISTER	0	sister	姐妹		THE_COMPOUND_NOUN_SING	7245	7242	FLOWERY	anir	betha	lani	bëxo
+DANCE	H	SKIRT_CLOTHING	0	skirt	裙子		THE_COMPOUND_NOUN_SING	7254	7251	FLOWERY	nabreth	ecafe	beksur	ar
+DANCE	H	SMILE	0	smile	微笑		THE_COMPOUND_NOUN_SING	7414	7411	FLOWERY	kal	lali	cañi	uspuk
+DANCE	H	STYLE	0	style	风格		THE_COMPOUND_NOUN_SING	8057	8054	FLOWERY	tunur	kifino	gicast	ustgast
+DANCE	H	SWEET	0	sweetness	甜蜜		THE_COMPOUND_NOUN_SING	8196	8193	FLOWERY	tecàk	tira	ciko	xospo
+DANCE	H	TULIP	0	tulip	郁金香		THE_COMPOUND_NOUN_SING	8729	8726	FLOWERY	shilràr	enina	lasiv	tusm
+DANCE	H	VELVET	0	velvet	天鹅绒		THE_COMPOUND_NOUN_SING	8921	8918	FLOWERY	mirstal	penopu	gostrim	rûxu
+DANCE	H	WISP	0	wisp	缕		THE_COMPOUND_NOUN_SING	9330	9327	FLOWERY	lim	ririli	ulet	xor
+DANCE	H	WONDER_NOUN	0	wonder	奇迹		THE_COMPOUND_NOUN_SING	9352	9349	FLOWERY	anur	adela	ashi	bagsnub
+DANCE	H	ZEPHYR	0	zephyr	西风		THE_COMPOUND_NOUN_SING	9524	9521	FLOWERY	shesam	defiyi	ñithpa	umxox
+DANCE	H	DESSERT	0	dessert	餐后甜点		THE_COMPOUND_NOUN_SING	9603	9600	FLOWERY	tislam	laci	ismir	umsest
+DANCE	H	PETAL	0	petal	花瓣		THE_COMPOUND_NOUN_SING	9894	9891	FLOWERY	rithul	líceyi	bese	suslem
+DANCE	H	DROPLET	0	droplet	小滴		THE_COMPOUND_NOUN_SING	9904	9901	FLOWERY	óboth	niri	timta	snexå
+DANCE	H	PANTOMIME	0	pantomime	手势		THE_COMPOUND_NOUN_SING	10145	10144	FLOWERY	tetthush	taviti	dinrit	olax
+DANCE	H	BERRY	1	berries	浆果		THE_COMPOUND_NOUN_PLUR	415	409	FLOWERY	lisig	ada	tikbo	smug
+DANCE	H	DANCE	1	dances	跳舞		THE_COMPOUND_NOUN_PLUR	1819	1812	DANCE	matul	rimame	casser	mutog
+DANCE	H	FLUTE	1	flutes	笛		THE_COMPOUND_NOUN_PLUR	2744	2738	FLOWERY	bem	nèmile	ras	ongum
+DANCE	H	LACE	1	laces	花边		THE_COMPOUND_NOUN_PLUR	4385	4378	FLOWERY	vakist	arane	pethit	ngok
+DANCE	H	LARK	1	larks	云雀		THE_COMPOUND_NOUN_PLUR	4427	4421	FLOWERY	ìddor	sidaya	innu	baspu
+DANCE	H	LUTE	1	lutes	鲁特琴		THE_COMPOUND_NOUN_PLUR	4828	4822	FLOWERY	itur	fale	oñec	nusgoz
+DANCE	H	SHEEN	1	sheens	光辉		THE_COMPOUND_NOUN_PLUR	7009	7003	FLOWERY	otik	itha	ibu	oko
+DANCE	H	STYLE	1	styles	风格		THE_COMPOUND_NOUN_PLUR	8062	8054	FLOWERY	tunur	kifino	gicast	ustgast
+DANCE	H	TULIP	1	tulips	郁金香		THE_COMPOUND_NOUN_PLUR	8732	8726	FLOWERY	shilràr	enina	lasiv	tusm
+DANCE	H	LACE	2	lacy	丝带	2	THE_COMPOUND_ADJ	4391	4388	FLOWERY	vakist	arane	pethit	ngok
+DANCE	H	PREGNANT	2	pregnant	怀孕	4	THE_COMPOUND_ADJ	5985	5981	FLOWERY	merir	imeva	kupe	dumo
+DANCE	H	SILK	2	silken	丝	4	THE_COMPOUND_ADJ	7163	7160	FLOWERY	nesteth	yarare	sushsath	egod
+DANCE	H	SILKY	2	silky	丝	4	THE_COMPOUND_ADJ	7175	7171	FLOWERY	thebil	amane	desli	ogna
+DANCE	H	SWEET	2	sweet	甜	4	THE_COMPOUND_ADJ	8204	8200	FLOWERY	tecàk	tira	ciko	xospo
+DANCE	H	FANCY	2	fancy	华丽	2	THE_COMPOUND_ADJ	9700	9697	FLOWERY	lemlor	vipa	dastre	smörtuk
+DANCE	Q	DANCE	0	dance	跳舞		OF_NOUN_SING	1817	1812	DANCE	matul	rimame	casser	mutog
+DANCE	Q	GLOSS	0	gloss	光泽		OF_NOUN_SING	3184	3179	FLOWERY	igest	nìno	em	uram
+DANCE	Q	INCENSE	0	incense	香		OF_NOUN_SING	4057	4052	FLOWERY	âzkob	thone	mab	ungo
+DANCE	Q	LACE	0	lace	花边		OF_NOUN_SING	4383	4378	FLOWERY	vakist	arane	pethit	ngok
+DANCE	Q	MUSIC	0	music	音乐		OF_NOUN_SING	5309	5304	FLOWERY	shasad	sanera	joñu	bagost
+DANCE	Q	PREGNANT	0	pregnancy	怀孕		OF_NOUN_SING	5979	5976	FLOWERY	merir	imeva	kupe	dumo
+DANCE	Q	SATIN	0	satin	缎子		OF_NOUN_SING	6691	6686	FLOWERY	gasìs	lesana	smenre	ungxa
+DANCE	Q	SILK	0	silk	丝		OF_NOUN_SING	7157	7152	FLOWERY	nesteth	yarare	sushsath	egod
+DANCE	Q	SILKY	0	silkiness	丝般		OF_NOUN_SING	7169	7166	FLOWERY	thebil	amane	desli	ogna
+DANCE	Q	SING	0	song	歌		OF_NOUN_SING	7234	7229	FLOWERY	osal	ova	thruni	okum
+DANCE	Q	STYLE	0	style	风格		OF_NOUN_SING	8059	8054	FLOWERY	tunur	kifino	gicast	ustgast
+DANCE	Q	SWEET	0	sweetness	甜蜜		OF_NOUN_SING	8198	8193	FLOWERY	tecàk	tira	ciko	xospo
+DANCE	Q	VELVET	0	velvet	天鹅绒		OF_NOUN_SING	8923	8918	FLOWERY	mirstal	penopu	gostrim	rûxu
+DANCE	Q	WONDER_NOUN	0	wonder	奇迹		OF_NOUN_SING	9354	9349	FLOWERY	anur	adela	ashi	bagsnub
+DANCE	Q	FANCY	0	fanciness	幻想		OF_NOUN_SING	9696	9695	FLOWERY	lemlor	vipa	dastre	smörtuk
+DANCE	Q	GLITTER	0	glitter	闪光		OF_NOUN_SING	11128	11124	FLOWERY	eser	fecici	pena	dadu
+DANCE	Q	LUXURY	0	luxury	奢侈		OF_NOUN_SING	11514	11512	FLOWERY	ertal	salore	lelgo	slusa
+DANCE	Q	EUPHORIA	0	euphoria	兴奋		OF_NOUN_SING	11523	11521	FLOWERY	râmol	arí	justras	stost
+DANCE	Q	VENERATE	0	veneration	尊敬		OF_NOUN_SING	12000	11998	FLOWERY	lanzil	obe	onuth	oka
+DANCE	Q	MIRTH	0	mirth	欢笑		OF_NOUN_SING	13283	13279	FLOWERY	lêgan	aleÿa	mebas	kunam
+DANCE	Q	QUIESCENT	0	quiescence	静止		OF_NOUN_SING	13839	13837	FLOWERY	esar	úle	osmah	uspuz
+DANCE	Q	RETICENT	0	reticence	无言		OF_NOUN_SING	13856	13854	FLOWERY	zìzcun	tosace	shethbah	aspu
+DANCE	Q	SATURNINE	0	saturninity	忧郁		OF_NOUN_SING	13863	13861	FLOWERY	vathem	mokathi	themsol	ösle
+DANCE	Q	ADORE	0	adoration	崇拜		OF_NOUN_SING	16746	16744	FLOWERY	salir	emofe	emim	loma
+DANCE	Q	BEWILDER	0	bewilderment	困惑		OF_NOUN_SING	17807	17805	FLOWERY	zutshosh	iÿe	quamun	ostrug
+DANCE	Q	INTRICATE	0	intricacy	纷乱		OF_NOUN_SING	17832	17830	FLOWERY	izkil	lida	naspa	sermok
+DANCE	Q	POETRY	0	poetry	诗		OF_NOUN_SING	18509	18507	FLOWERY	dimshas	pila	saquar	tastro
+DANCE	Q	RHYTHM	0	rhythm	节奏		OF_NOUN_SING	18612	18608	DANCE	irid	théce	bortu	dost
+DANCE	Q	AMETHYST	0	amethyst	紫水晶		OF_NOUN_SING	19005	19003	FLOWERY	alron	fece	zebna	exost
+DANCE	Q	AQUAMARINE	0	aquamarine	海蓝宝石		OF_NOUN_SING	19019	19017	FLOWERY	útost	ÿalùmi	tihsa	ekûng
+DANCE	Q	SAFFRON	0	saffron	藏红花黄		OF_NOUN_SING	19348	19344	FLOWERY	ushdish	ethithi	shezpa	ongox
+DANCE	Q	BERRY	1	berries	浆果		OF_NOUN_PLUR	417	409	FLOWERY	lisig	ada	tikbo	smug
+DANCE	Q	BLOSSOM	1	blossoms	花		OF_NOUN_PLUR	543	537	FLOWERY	âtrid	lolama	shibbi	zöslu
+DANCE	Q	BRIDE	1	brides	新娘		OF_NOUN_PLUR	772	766	FLOWERY	noval	awiri	thina	snonggom
+DANCE	Q	BUTTERFLY	1	butterflies	蝴蝶		OF_NOUN_PLUR	1011	1008	FLOWERY	comníth	ithithe	loli	nuxka
+DANCE	Q	COUPLE	1	couples	一对		OF_NOUN_PLUR	1581	1575	FLOWERY	dan	ana	kamloc	otûst
+DANCE	Q	DANCE	1	dances	跳舞		OF_NOUN_PLUR	1820	1812	DANCE	matul	rimame	casser	mutog
+DANCE	Q	FLOWER	1	flowers	花		OF_NOUN_PLUR	2733	2727	FLOWERY	totmon	ima	testri	resm
+DANCE	Q	FLUTE	1	flutes	笛		OF_NOUN_PLUR	2746	2738	FLOWERY	bem	nèmile	ras	ongum
+DANCE	Q	GLIMMER	1	glimmers	微光		OF_NOUN_PLUR	3170	3164	FLOWERY	kåtdir	pili	ener	ong
+DANCE	Q	LACE	1	laces	花边		OF_NOUN_PLUR	4387	4378	FLOWERY	vakist	arane	pethit	ngok
+DANCE	Q	LARK	1	larks	云雀		OF_NOUN_PLUR	4429	4421	FLOWERY	ìddor	sidaya	innu	baspu
+DANCE	Q	LUTE	1	lutes	鲁特琴		OF_NOUN_PLUR	4830	4822	FLOWERY	itur	fale	oñec	nusgoz
+DANCE	Q	LYRIC	1	lyrics	抒情诗		OF_NOUN_PLUR	4840	4833	FLOWERY	avan	lapama	athrab	lomno
+DANCE	Q	MEADOW	1	meadows	草地		OF_NOUN_PLUR	4960	4954	FLOWERY	kenis	pari	ethba	stobux
+DANCE	Q	MOTHER	1	mothers	母亲		OF_NOUN_PLUR	5198	5192	FLOWERY	bobrur	eléde	rithma	ozod
+DANCE	Q	PREGNANT	1	pregnancies	怀孕		OF_NOUN_PLUR	5980	5976	FLOWERY	merir	imeva	kupe	dumo
+DANCE	Q	QUEEN	1	queens	女王		OF_NOUN_PLUR	6142	6136	FLOWERY	esrel	evala	asháb	odgas
+DANCE	Q	SHEEN	1	sheens	光辉		OF_NOUN_PLUR	7011	7003	FLOWERY	otik	itha	ibu	oko
+DANCE	Q	SING	1	songs	歌		OF_NOUN_PLUR	7237	7229	FLOWERY	osal	ova	thruni	okum
+DANCE	Q	SISTER	1	sisters	姐妹		OF_NOUN_PLUR	7248	7242	FLOWERY	anir	betha	lani	bëxo
+DANCE	Q	SKIRT_CLOTHING	1	skirts	裙子		OF_NOUN_PLUR	7258	7251	FLOWERY	nabreth	ecafe	beksur	ar
+DANCE	Q	SMILE	1	smiles	微笑		OF_NOUN_PLUR	7418	7411	FLOWERY	kal	lali	cañi	uspuk
+DANCE	Q	TULIP	1	tulips	郁金香		OF_NOUN_PLUR	8734	8726	FLOWERY	shilràr	enina	lasiv	tusm
+DANCE	Q	WISP	1	wisps	缕		OF_NOUN_PLUR	9334	9327	FLOWERY	lim	ririli	ulet	xor
+DANCE	Q	ZEPHYR	1	zephyrs	西风		OF_NOUN_PLUR	9527	9521	FLOWERY	shesam	defiyi	ñithpa	umxox
+DANCE	Q	DESSERT	1	desserts	餐后甜点		OF_NOUN_PLUR	9607	9600	FLOWERY	tislam	laci	ismir	umsest
+DANCE	Q	PETAL	1	petals	花瓣		OF_NOUN_PLUR	9898	9891	FLOWERY	rithul	líceyi	bese	suslem
+DANCE	Q	DROPLET	1	droplets	小滴		OF_NOUN_PLUR	9908	9901	FLOWERY	óboth	niri	timta	snexå
+DANCE	Q	PANTOMIME	1	pantomimes	手势		OF_NOUN_PLUR	10147	10144	FLOWERY	tetthush	taviti	dinrit	olax
+DANCE	Q	PLAY PERFORM	1	plays	戏剧		OF_NOUN_PLUR	10917	10911	FLOWERY	stisträs	quathari	stathra	osles
+DANCE	Q	FRAGRANCE	1	fragrances	芬芳		OF_NOUN_PLUR	11007	11002	FLOWERY	shosêl	camela	adil	mûra
+DANCE	Q	SPARKLE	1	sparkles	闪耀		OF_NOUN_PLUR	11150	11144	FLOWERY	kebul	epeve	tiquo	smaz
+DANCE	Q	LUXURY	1	luxuries	奢侈		OF_NOUN_PLUR	11516	11512	FLOWERY	ertal	salore	lelgo	slusa
+DANCE	Q	TRESS	1	tresses	发绺		OF_NOUN_PLUR	12327	12321	FLOWERY	stëlmith	ìmimi	tiqua	tudo
+DANCE	Q	SUITOR	1	suitors	追求者		OF_NOUN_PLUR	14611	14606	FLOWERY	conngim	riramo	iñi	omzust
+DANCE	Q	EMBRACE	1	embraces	拥抱		OF_NOUN_PLUR	17705	17700	FLOWERY	kurol	thilu	cusith	rombu
+DANCE	Q	INTRICATE	1	intricacies	纷乱		OF_NOUN_PLUR	17834	17830	FLOWERY	izkil	lida	naspa	sermok
+DANCE	Q	POEM	1	poems	诗		OF_NOUN_PLUR	18504	18499	FLOWERY	komut	rathè	oli	sam
+DANCE	Q	POET	1	poets	诗人		OF_NOUN_PLUR	18519	18514	FLOWERY	olnen	athifi	pimra	tozûx
+DANCE	Q	RHYTHM	1	rhythms	节奏		OF_NOUN_PLUR	18613	18608	DANCE	irid	théce	bortu	dost
+DANCE	Q	AMETHYST	1	amethysts	紫水晶		OF_NOUN_PLUR	19006	19003	FLOWERY	alron	fece	zebna	exost
+DANCE	Q	AQUAMARINE	1	aquamarines	海蓝宝石		OF_NOUN_PLUR	19020	19017	FLOWERY	útost	ÿalùmi	tihsa	ekûng
+DANCE	Q	LILAC	1	lilacs	淡紫		OF_NOUN_PLUR	19250	19245	FLOWERY	náshas	meÿi	shal	dastbu
+DANCE	Q	PERIWINKLE	1	periwinkles	长春花蓝		OF_NOUN_PLUR	19313	19311	FLOWERY	thethrus	fira	xiza	ngusna
+DANCE	Q	FESTIVAL	1	festivals	节		OF_NOUN_PLUR	19785	19783	FLOWERY|DANCE	korsid	omíva	raqui	êzslust
+DANCE	Q	BLOSSOM	8	blossoming	开花		VERB	544	544	FLOWERY	âtrid	lolama	shibbi	zöslu
+DANCE	Q	DANCE	8	dancing	跳舞		VERB	1821	1821	DANCE	matul	rimame	casser	mutog
+DANCE	Q	GLIMMER	8	glimmering	闪烁		VERB	3171	3171	FLOWERY	kåtdir	pili	ener	ong
+DANCE	Q	GLISTEN	8	glistening	闪亮		VERB	3175	3175	FLOWERY	éthes	ali	ices	odstron
+DANCE	Q	GLOSS	8	glossing	润饰		VERB	3187	3187	FLOWERY	igest	nìno	em	uram
+DANCE	Q	SING	8	singing	唱		VERB	7238	7238	FLOWERY	osal	ova	thruni	okum
+DANCE	Q	SMILE	8	smiling	微笑		VERB	7419	7419	FLOWERY	kal	lali	cañi	uspuk
+DANCE	Q	STYLE	8	styling	称呼		VERB	8064	8064	FLOWERY	tunur	kifino	gicast	ustgast
+DANCE	Q	TWEET	8	tweeting	啁啾		VERB	8772	8772	FLOWERY	nilim	pipe	esti	oxung
+DANCE	Q	CAVORT	8	cavorting	腾跃		VERB	9570	9570	FLOWERY|DANCE	nastid	liqui	bihe	smal
+DANCE	Q	LATHER	8	lathering	起泡		VERB	9810	9810	FLOWERY	anban	quíleli	zangur	osno
+DANCE	Q	TROT	8	trotting	快步走		VERB	10030	10030	DANCE	esis	adapi	lofi	anusp
+DANCE	Q	PANTOMIME	8	pantomiming	打手势		VERB	10148	10148	FLOWERY	tetthush	taviti	dinrit	olax
+DANCE	Q	PLAY PERFORM	8	playing	表演		VERB	10918	10918	FLOWERY	stisträs	quathari	stathra	osles
+DANCE	Q	GLITTER	8	glittering	闪耀		VERB	11131	11131	FLOWERY	eser	fecici	pena	dadu
+DANCE	Q	SPARKLE	8	sparkling	闪耀		VERB	11151	11151	FLOWERY	kebul	epeve	tiquo	smaz
+DANCE	Q	SCINTILLATE	8	scintillating	闪耀		VERB	11530	11530	FLOWERY	girust	thineli	nicast	spasnom
+DANCE	Q	VENERATE	8	venerating	尊敬		VERB	12003	12003	FLOWERY	lanzil	obe	onuth	oka
+DANCE	Q	ENSORCEL	8	ensorceling	施法		VERB	12691	12691	FLOWERY	mizês	icibe	cenan	uslog
+DANCE	Q	CHERISH	8	cherishing	珍爱		VERB	15077	15077	FLOWERY	emad	çòme	isha	komu
+DANCE	Q	ADORE	8	adoring	崇拜		VERB	16749	16749	FLOWERY	salir	emofe	emim	loma
+DANCE	Q	EMBRACE	8	embracing	拥抱		VERB	17710	17710	FLOWERY	kurol	thilu	cusith	rombu
+DANCE	Q	MEANDER	8	meandering	蜿蜒		VERB	17795	17795	FLOWERY	ablish	thefaro	tapstren	tun
+DANCE	Q	BEWILDER	8	bewildering	迷惑		VERB	17810	17810	FLOWERY	zutshosh	iÿe	quamun	ostrug

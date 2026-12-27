@@ -13,6 +13,19 @@ static void flush_pending_input_delivery_timing() noexcept;
 
 struct RenderTimings {
     static constexpr size_t count = static_cast<size_t>(RenderTimingStage::Count);
+    static constexpr std::array<const char *, count> names{
+        "present", "glyph", "graphic", "prepare", "match", "context",
+        "rows", "item_fields", "layout", "collect", "draw", "snapshot",
+        "ownership", "panels", "documents", "ui_messages", "scenes", "items_context",
+        "places", "workshops", "sites", "roster", "captions", "help",
+        "tooltips", "choices", "item_documents", "knowledge", "legends", "saves",
+        "ammunition", "item_captions", "ui_dynamic", "ui_literal",
+        "row_captures", "row_literals", "row_templates", "row_equipment",
+        "row_fragments", "row_select", "post_match",
+        "draw_readback", "draw_clear_pixels", "draw_texture", "draw_copy",
+        "draw_decorations",
+        "draw_work_order", "draw_border_repairs", "draw_matches", "rasterize",
+    };
     struct Sample {
         std::array<double, count> ms{};
         std::array<uint64_t, count> calls{};
@@ -64,19 +77,6 @@ struct RenderTimings {
         current = {};
         if (now - last_report < std::chrono::seconds(2)) return;
 
-        static constexpr std::array<const char *, count> names{
-            "present", "glyph", "graphic", "prepare", "match", "context",
-            "rows", "item_fields", "layout", "collect", "draw", "snapshot",
-            "ownership", "panels", "documents", "ui_messages", "scenes", "items_context",
-            "places", "workshops", "sites", "roster", "captions", "help",
-            "tooltips", "choices", "item_documents", "knowledge", "legends", "saves",
-            "ammunition", "item_captions", "ui_dynamic", "ui_literal",
-            "row_captures", "row_literals", "row_templates", "row_equipment",
-            "row_fragments", "row_select", "post_match",
-            "draw_readback", "draw_clear_pixels", "draw_texture", "draw_copy",
-            "draw_decorations",
-            "draw_work_order", "draw_border_repairs", "draw_matches", "rasterize",
-        };
         std::ostringstream line;
         line << std::fixed << std::setprecision(2)
              << "Render timing: frames=" << frames << "; mean_overlay_ms="
@@ -109,24 +109,32 @@ struct RenderTimings {
 };
 
 class RenderTimingScope {
+    flame::Scope profile_;
     RenderTimings *timings_;
     RenderTimingStage stage_;
     RenderTimings::Clock::time_point start_{};
 public:
     RenderTimingScope(RenderTimings &timings, bool enabled, RenderTimingStage stage)
-        : timings_(enabled ? &timings : nullptr), stage_(stage) {
+        : profile_(RenderTimings::names[static_cast<size_t>(stage)]),
+          timings_(enabled ? &timings : nullptr), stage_(stage) {
         if (timings_) start_ = RenderTimings::Clock::now();
     }
-    ~RenderTimingScope() { stop(); }
+    ~RenderTimingScope() { finish_timing(); }
     void checkpoint(RenderTimingStage next) {
+        profile_.rename(RenderTimings::names[static_cast<size_t>(next)]);
         if (!timings_) return;
         auto *timings = timings_;
-        stop();
+        finish_timing();
         timings_ = timings;
         stage_ = next;
         start_ = RenderTimings::Clock::now();
     }
     void stop() {
+        profile_.stop();
+        finish_timing();
+    }
+private:
+    void finish_timing() {
         if (!timings_) return;
         const auto index = static_cast<size_t>(stage_);
         timings_->current.ms[index] += std::chrono::duration<double, std::milli>(

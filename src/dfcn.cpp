@@ -404,6 +404,7 @@ static void log_line(const char *level, const std::string &message) {
         << message << '\n';
 }
 
+#include "flamegraph.inc"
 #include "render_timing.inc"
 
 static void log_translation_state_timing(const TranslationStateTiming &sample) {
@@ -422,6 +423,7 @@ static void log_translation_state_timing(const TranslationStateTiming &sample) {
 
 static constexpr const char *kDisplayLanguageHint = "DFCN_DISPLAY_LANGUAGE";
 static constexpr const char *kNativeLanguageOriginalHint = "DFCN_NATIVE_LANGUAGE_ORIGINAL";
+static constexpr const char *kFlamegraphHint = "DFCN_FLAMEGRAPH";
 
 struct Config {
     static constexpr double default_font_scale = 1.1;
@@ -432,6 +434,9 @@ struct Config {
     bool clear_background = true;
     bool log_matches = false;
     bool trace_render_timing = false;
+    bool fortress_render_overlap = true;
+    bool flamegraph = false;
+    int flamegraph_slow_ms = 50;
     bool dump_first_screen = false;
     bool capture_first_match = false;
     bool compositional_rules = true;
@@ -4142,6 +4147,13 @@ static std::string compact_translated_search_text(std::string_view text) {
 #include "book_title_catalog.inc"
 #include "book_title_patterns.inc"
 
+enum class SettingsAction {
+    Close = -1, Translation, DisplayLanguage, NativeLanguage, DFHack, Reload,
+    Blueprint, GameInfo, Flamegraph,
+    // Optional extensions follow the fixed rows.
+    MouseCoordinates, MapPreview, Riding, Journal, Count
+};
+
 class Overlay {
 public:
     NativeAnnouncementLogTranslator make_native_announcement_log_translator() const;
@@ -4179,6 +4191,19 @@ public:
     bool native_ui_copy_passthrough() const noexcept {
         return native_ui_frame_ready_ && native_ui_copy_passthrough_;
     }
+    // A foreground which needs to sample the finished game pixels or to
+    // inspect intercepted glyph copies cannot be resolved ahead of display.
+    bool native_pipeline_ui_ready() const noexcept {
+        return config_.fortress_render_overlap && fortress_map_frame_ &&
+            native_ui_copy_passthrough() && !native_ui_layout_page_ &&
+            !native_ui_toolbar_tooltip_ && !embark_pause_menu_active_ &&
+            !embark_pause_snapshot_active_ && !embark_pre_pause_capture_pending_ &&
+            !main_menu_frame_ && !settings_video_frame_ &&
+            !std::any_of(prepared_matches_.begin(), prepared_matches_.end(), [](const Match &m) {
+                return m.graphical_auto_foreground || m.legends_flow ||
+                    (m.graphical_clear_width > 0 && m.graphical_clear_height > 0);
+            });
+    }
     void note_native_ui_passthrough_copy(SDL_Renderer *renderer,
             SDL_Texture *texture, const SDL_Rect *dest) {
         // Pre-masked input needs no per-cell copy evidence. The title's
@@ -4194,7 +4219,8 @@ public:
         return std::nullopt;
     }
     std::shared_ptr<const NativeDfhackTranslatedFrame> completed_dfhack_layer_frame(
-        std::shared_ptr<const NativeDfhackLayerStorage> latest) noexcept;
+        const std::shared_ptr<const NativeDfhackLayerStorage> &latest,
+        const std::shared_ptr<const NativeDfhackTranslatedFrame> &painted) noexcept;
     void render_native_help_layer(SDL_Renderer *renderer);
     void render_native_resolution_layer(SDL_Renderer *renderer);
     void render_native_tooltip_layer(SDL_Renderer *renderer);
@@ -4241,6 +4267,9 @@ public:
     bool translation_enabled() const {
         return translation_enabled_snapshot_.load(std::memory_order_acquire);
     }
+    bool fortress_render_overlap() const noexcept {
+        return config_.fortress_render_overlap;
+    }
     uint64_t native_identity_translation_catalog_generation() const noexcept {
         return identity_translation_catalog_generation_.load(std::memory_order_acquire);
     }
@@ -4259,7 +4288,7 @@ public:
     void render_settings_menu(SDL_Renderer *renderer);
     bool settings_menu_event(const SDL_Event &event);
     void render_map_preview(SDL_Renderer *renderer);
-    void run_settings_menu_action(int action);
+    void run_settings_menu_action(SettingsAction action);
     void toggle_translation_extensions();
     void remap_legends_mouse(int *x, int *y) const;
     void request_reload() { reload_requested_.store(true); }
@@ -6149,6 +6178,9 @@ private:
     void start_dfhack_translation_worker();
     void dfhack_translation_worker_loop();
     uint64_t dfhack_layer_translation_key() const;
+    std::shared_ptr<const NativeDfhackTranslatedFrame> resolve_dfhack_layer_frame(
+        const std::shared_ptr<const NativeDfhackLayerStorage> &source, bool prefetch,
+        const std::shared_ptr<const NativeDfhackTranslatedFrame> &painted = {});
     void queue_dfhack_layer_frame(std::shared_ptr<const NativeDfhackLayerStorage> source) noexcept;
     void remember_dfhack_layer_frame(std::shared_ptr<const NativeDfhackTranslatedFrame> frame);
     void block_dfhack_layer_frame(uint64_t key);
@@ -6164,7 +6196,6 @@ private:
     std::atomic_uint64_t dfhack_translation_consumed_identity_context_{0};
     std::atomic_uintptr_t dfhack_translation_consumed_catalog_{0};
     std::atomic<std::shared_ptr<const NativeDfhackTranslatedFrame>> dfhack_translation_completed_frame_;
-    std::atomic<std::shared_ptr<const NativeDfhackTranslatedFrame>> dfhack_translation_world_frame_;
     std::vector<std::shared_ptr<const NativeDfhackTranslatedFrame>> dfhack_translation_cache_;
     std::vector<uint64_t> dfhack_translation_blocked_keys_;
     bool append_ui_message_paragraph(std::vector<std::string> &screen_rows,
@@ -6910,6 +6941,9 @@ bool Overlay::load_config() {
             else if (key == "clear_background") next.clear_background = parse_bool(value, next.clear_background);
             else if (key == "log_matches") next.log_matches = parse_bool(value, next.log_matches);
             else if (key == "trace_render_timing") next.trace_render_timing = parse_bool(value, next.trace_render_timing);
+            else if (key == "fortress_render_overlap") next.fortress_render_overlap = parse_bool(value, next.fortress_render_overlap);
+            else if (key == "flamegraph") next.flamegraph = parse_bool(value, next.flamegraph);
+            else if (key == "flamegraph_slow_ms") next.flamegraph_slow_ms = parse_int(value, next.flamegraph_slow_ms);
             else if (key == "dump_first_screen") next.dump_first_screen = parse_bool(value, next.dump_first_screen);
             else if (key == "capture_first_match") next.capture_first_match = parse_bool(value, next.capture_first_match);
             else if (key == "compositional_rules") next.compositional_rules = parse_bool(value, next.compositional_rules);
@@ -6966,6 +7000,7 @@ bool Overlay::load_config() {
     next.horizontal_padding = std::clamp(next.horizontal_padding, 0, 16);
     next.max_cached_textures = std::clamp(next.max_cached_textures, 128, 16384);
     next.collect_interval_seconds = std::clamp(next.collect_interval_seconds, 1, 60);
+    next.flamegraph_slow_ms = std::clamp(next.flamegraph_slow_ms, 1, 5000);
     next.max_untranslated_entries = std::clamp(next.max_untranslated_entries, 100, 50000);
 
     if (const char *choice = SDL_GetHint(kDisplayLanguageHint);
@@ -6973,6 +7008,8 @@ bool Overlay::load_config() {
         next.language = choice;
     if (const char *choice = SDL_GetHint(kNativeLanguageOriginalHint))
         next.native_language_original = parse_bool(choice, next.native_language_original);
+    if (const char *choice = SDL_GetHint(kFlamegraphHint))
+        next.flamegraph = parse_bool(choice, next.flamegraph);
     const auto language = lower(next.language);
     if (language == "zh-hant" || language == "zh-tw" || language == "zh-hant-tw")
         next.language = "zh-Hant";
@@ -8466,6 +8503,7 @@ bool Overlay::initialize() {
     log_line("INFO", "DFCN overlay initialized; graphicst ABI size=" +
                          std::to_string(sizeof(graphicst)));
     start_dfhack_translation_worker();
+    flame::sampler.configure(config_.flamegraph, config_.flamegraph_slow_ms, true);
     return true;
 }
 
@@ -8655,7 +8693,6 @@ void Overlay::toggle_display_language() {
     {
         std::lock_guard<std::mutex> lock(dfhack_translation_mutex_);
         dfhack_translation_completed_frame_.store({}, std::memory_order_release);
-        dfhack_translation_world_frame_.store({}, std::memory_order_release);
         dfhack_translation_cache_.clear();
         dfhack_translation_blocked_keys_.clear();
     }
@@ -8777,6 +8814,7 @@ bool Overlay::apply_requested_reload() {
     reset_worldgen_event_cache();
     log_line("INFO", "Reloading configuration and translations");
     load_config();
+    flame::sampler.configure(config_.flamegraph, config_.flamegraph_slow_ms);
     load_untranslated_index();
     if (!load_rules()) return false;
     load_generated_instrument_names();
@@ -8822,7 +8860,6 @@ void Overlay::toggle_native_language() {
     {
         std::lock_guard<std::mutex> lock(dfhack_translation_mutex_);
         dfhack_translation_completed_frame_.store({}, std::memory_order_release);
-        dfhack_translation_world_frame_.store({}, std::memory_order_release);
         dfhack_translation_cache_.clear();
         dfhack_translation_blocked_keys_.clear();
     }
@@ -8864,25 +8901,35 @@ static bool install_native_riding_hook();
 static void uninstall_native_riding_hook();
 static bool native_riding_hooks_active();
 
-void Overlay::run_settings_menu_action(int action) {
+void Overlay::run_settings_menu_action(SettingsAction action) {
     switch (action) {
-    case 0: toggle_translation(); break;
-    case 1: toggle_display_language(); break;
-    case 2: toggle_native_language(); break;
-    case 3:
+    case SettingsAction::Translation: toggle_translation(); break;
+    case SettingsAction::DisplayLanguage: toggle_display_language(); break;
+    case SettingsAction::NativeLanguage: toggle_native_language(); break;
+    case SettingsAction::DFHack:
         if (!request_native_dfhack_toggle())
             log_line("ERROR", "Settings menu: DFHack switch is unavailable or could not accept the request");
         break;
-    case 4:
+    case SettingsAction::Reload:
         // The resident loader consumes this after the core's event callback
         // has returned; no callback may unload the image on its own stack.
         if (SDL_SetHintWithPriority("DFCN_SETTINGS_MENU_RELOAD_CORE", "1",
                 SDL_HINT_OVERRIDE) != SDL_TRUE)
             log_line("ERROR", "Settings menu: cannot request core reload");
         break;
-    case 7: native_mouse_coordinates_toggle(); break;
-    case 8: native_map_preview_toggle(); break;
-    case 9: native_riding_open(); break;
+    case SettingsAction::Flamegraph: {
+        const bool on = !flame::enabled.load();
+        flame::sampler.configure(on, config_.flamegraph_slow_ms);
+        if (flame::enabled.load() != on) break;
+        config_.flamegraph = on;
+        if (SDL_SetHintWithPriority(kFlamegraphHint, on ? "1" : "0", SDL_HINT_OVERRIDE) != SDL_TRUE)
+            log_line("WARN", "Settings menu: cannot retain flame graph choice across reloads");
+        break;
+    }
+    case SettingsAction::MouseCoordinates: native_mouse_coordinates_toggle(); break;
+    case SettingsAction::MapPreview: native_map_preview_toggle(); break;
+    case SettingsAction::Riding: native_riding_open(); break;
+    default: break;
     }
 }
 
@@ -19165,6 +19212,8 @@ uint64_t Overlay::dfhack_layer_translation_key() const {
             bytes(draw.data(), draw.size());
         }
     }
+    // The immutable source also owns its graphical draw commands.
+    bytes(storage.command_bytes.data(), storage.command_bytes.size());
     return key ? key : 1;
 }
 
@@ -19278,6 +19327,7 @@ std::vector<Match> Overlay::find_matches(int only_y,
 
 std::vector<Match> Overlay::find_native_matches(int only_y,
         const unsigned char *screen_override, bool primary_pages_probed) const {
+    flame::Scope profile("Overlay::find_native_matches");
     // The native top bar is a complete independent producer. Its private
     // grid can never select a page probe or the full-screen fallback.
     if (native_embark_civilization_foreground_view(gps_))
@@ -28910,6 +28960,7 @@ bool Overlay::prepare_immediate_row(bool top_layer, int y) {
             ready_epochs.size() == static_cast<size_t>(gps_->dimy) &&
             ready_epochs[static_cast<size_t>(y)] == draw_epoch_ &&
             character_overview_context_current()) return true;
+    flame::Scope profile("Overlay::prepare_immediate_row");
     if (immediate_dimx_ != gps_->dimx || immediate_dimy_ != gps_->dimy ||
         immediate_suppress_base_.size() != cells || immediate_suppress_top_.size() != cells) {
         immediate_dimx_ = gps_->dimx;
@@ -42021,21 +42072,27 @@ void Overlay::layout_multiline_matches() {
     }
 }
 
+static inline int native_render_copy(RenderCopyFn copy, SDL_Renderer *renderer,
+        SDL_Texture *texture, const SDL_Rect *source, const SDL_Rect *dest) {
+    flame::Scope native("SDL_RenderCopy");
+    return copy ? copy(renderer, texture, source, dest) : -1;
+}
+
 int Overlay::intercept_glyph_copy(SDL_Renderer *renderer, SDL_Texture *texture,
                                   const SDL_Rect *source, const SDL_Rect *dest,
                                   bool top_layer, RenderCopyFn real_copy) {
     TranslationStateScope translation_scope;
     RenderTimingScope glyph_timing(render_timings_, config_.trace_render_timing, RenderTimingStage::Glyph);
-    if (!real_copy || !dest) return real_copy ? real_copy(renderer, texture, source, dest) : -1;
+    if (!real_copy || !dest) return native_render_copy(real_copy, renderer, texture, source, dest);
     if (native_map_mixed_view(gps_) || native_worldgen_main_view(gps_)
 #ifdef _WIN32
             || native_display_worldgen_page()
 #endif
             )
-        return real_copy(renderer, texture, source, dest);
+        return native_render_copy(real_copy, renderer, texture, source, dest);
     if (!config_.enabled || !gps_ || gps_->tile_pixel_x <= 0 || gps_->tile_pixel_y <= 0 ||
         dest->w != gps_->tile_pixel_x || dest->h != gps_->tile_pixel_y) {
-        return real_copy(renderer, texture, source, dest);
+        return native_render_copy(real_copy, renderer, texture, source, dest);
     }
     const int origin_x = (gps_->screen_pixel_x - gps_->tile_pixel_x * gps_->dimx) / 2;
     const int origin_y = (gps_->screen_pixel_y - gps_->tile_pixel_y * gps_->dimy) / 2;
@@ -42043,21 +42100,21 @@ int Overlay::intercept_glyph_copy(SDL_Renderer *renderer, SDL_Texture *texture,
     const int relative_y = dest->y - origin_y;
     if (relative_x < 0 || relative_y < 0 ||
         relative_x % gps_->tile_pixel_x != 0 || relative_y % gps_->tile_pixel_y != 0) {
-        return real_copy(renderer, texture, source, dest);
+        return native_render_copy(real_copy, renderer, texture, source, dest);
     }
     const int x = relative_x / gps_->tile_pixel_x;
     const int y = relative_y / gps_->tile_pixel_y;
     if (x < 0 || x >= gps_->dimx || y < 0 || y >= gps_->dimy) {
-        return real_copy(renderer, texture, source, dest);
+        return native_render_copy(real_copy, renderer, texture, source, dest);
     }
     // The sidebar producer owns its private text. Background glyphs beneath
     // it must not trigger the main overlay's immediate-row matching path.
     if (native_squads_background_cell_hidden(gps_, x, y))
-        return real_copy(renderer, texture, source, dest);
+        return native_render_copy(real_copy, renderer, texture, source, dest);
     // The native footer updates independently of the page. Its copies do
     // not retire the retained composite/occlusion evidence for other cells.
     if (native_fps_counter_cell(*gps_, x, y, top_layer, draw_epoch_))
-        return real_copy(renderer, texture, source, dest);
+        return native_render_copy(real_copy, renderer, texture, source, dest);
     native_frame_drawn_ = true;
     const size_t observed_cells =
         static_cast<size_t>(gps_->dimx) * gps_->dimy;
@@ -42156,7 +42213,7 @@ int Overlay::intercept_glyph_copy(SDL_Renderer *renderer, SDL_Texture *texture,
         captured_embark_item_suppress_[tile] != 0;
     if (!captured_embark_item && !adventure_hover && !native_document &&
         (tile >= mask.size() || mask[tile] == 0 || cell[0] != mask[tile])) {
-        return real_copy(renderer, texture, source, dest);
+        return native_render_copy(real_copy, renderer, texture, source, dest);
     }
 
     // Black-background top glyphs are transparent even without a lower
@@ -42670,6 +42727,7 @@ GlyphTexture Overlay::rasterize(SDL_Renderer *renderer, const std::string &text,
         (32768u + static_cast<size_t>(surface_width) - 1) / surface_width);
     g_render_workers.parallel_for(static_cast<size_t>(surface_height), minimum_rows,
         [&](size_t begin, size_t end) {
+        flame::Scope batch("字形像素合成");
         for (size_t y = begin; y < end; ++y) {
             auto *row = reinterpret_cast<Uint32 *>(pixels + y * pitch);
             std::fill_n(row, surface_width, clear_pixel);
@@ -42922,6 +42980,7 @@ std::vector<int> Overlay::colored_match_foregrounds(const Match &match, int fore
 
 int Overlay::read_overlay_pixels(SDL_Renderer *renderer, const SDL_Rect &rect,
         void *pixels, int pitch, std::string_view kind, const Match *match) {
+    flame::Scope readback("SDL_RenderReadPixels");
     if (!config_.trace_render_timing)
         return SDL_RenderReadPixels(renderer, &rect, SDL_PIXELFORMAT_RGBA32, pixels, pitch);
     const auto start = RenderTimings::Clock::now();
@@ -44274,6 +44333,7 @@ SDL_Rect Overlay::native_paragraph_draw_region(const std::vector<Match> &rows) c
     return region;
 }
 std::shared_ptr<NativeTooltipPage> Overlay::prepare_frame_layout(SDL_Renderer *renderer) {
+    flame::Scope profile("Overlay::prepare_frame_layout");
     if (native_character_foreground_view(gps_)) {
         NativePanelReadScope panels(gps_);
         normalize_native_split_text();
@@ -44685,6 +44745,7 @@ void Overlay::mask_native_ui_matches(NativeUiLayerGrid &input) {
 }
 
 bool Overlay::prepare_native_ui_input(NativeUiLayerGrid &input, SDL_Renderer *renderer) {
+    flame::Scope profile("Overlay::prepare_native_ui_input");
     NativeCapturedTextReadScope captured_text_reads;
     NativeAdventureBackgroundReadScope adventure_background_reads;
     native_ui_frame_ready_ = false;
@@ -44730,6 +44791,7 @@ bool Overlay::prepare_native_ui_input(NativeUiLayerGrid &input, SDL_Renderer *re
         try { return native_main_ui_cache_context(); }
         catch (...) { return std::nullopt; }
     };
+    flame::RenderPhase cache_lookup(flame::Phase::UiCache);
     const auto cache_context = read_cache_context();
     const auto cached_frame = cache_context
         ? std::find_if(native_prepared_ui_frame_.begin(), native_prepared_ui_frame_.end(),
@@ -44738,6 +44800,7 @@ bool Overlay::prepare_native_ui_input(NativeUiLayerGrid &input, SDL_Renderer *re
             })
         : native_prepared_ui_frame_.end();
     if (cached_frame != native_prepared_ui_frame_.end()) {
+        flame::Scope restore("主界面缓存 · 恢复");
         std::iter_swap(native_prepared_ui_frame_.begin(), cached_frame);
         const auto &cached = *native_prepared_ui_frame_.front();
         // Restore the immutable prepared result, never last Present's edited
@@ -44756,12 +44819,15 @@ bool Overlay::prepare_native_ui_input(NativeUiLayerGrid &input, SDL_Renderer *re
         native_frame_drawn_ = true;
         return true;
     }
+    cache_lookup.stop();
+    flame::RenderPhase rematch(flame::Phase::UiMatch);
     if (!cache_context) native_prepared_ui_frame_ = {};
     // Retained frames exclude overview documents in their semantic key.
     // Discover quote ownership only when this frame needs fresh matching.
     refresh_character_overview_context(true);
     frame_prepared_ = false;
     prepare_frame();
+    rematch.stop();
     input.copy_native_input(*gps_);
     const size_t cells = static_cast<size_t>(gps_->dimx) * gps_->dimy;
     suppress_base_.assign(cells, 0);
@@ -44769,7 +44835,10 @@ bool Overlay::prepare_native_ui_input(NativeUiLayerGrid &input, SDL_Renderer *re
     // Keep every physical source span even when layout drops duplicate
     // halves or replaces fragments with a complete document.
     mask_native_ui_matches(input);
-    native_ui_layout_page_ = prepare_frame_layout(renderer);
+    {
+        flame::RenderPhase layout(flame::Phase::UiLayout);
+        native_ui_layout_page_ = prepare_frame_layout(renderer);
+    }
     // Layout can recover complete fields. They enter this same raster input,
     // before any English copy, rather than appearing only at Present.
     mask_native_ui_matches(input);
@@ -44820,6 +44889,7 @@ bool Overlay::prepare_native_ui_input(NativeUiLayerGrid &input, SDL_Renderer *re
             return match.legends_flow || match.native_help_background_frames;
         });
     if (retain_prepared) {
+        flame::Scope capture("主界面缓存 · 保存");
         try {
             const auto completed_context = read_cache_context();
             if (completed_context && *completed_context == *cache_context) {
@@ -44868,15 +44938,18 @@ void Overlay::render(SDL_Renderer *renderer) {
         native_ui_toolbar_tooltip_.reset();
         return;
     }
-    (void)install_native_dfhack_texture_hook();
-    (void)install_native_dfhack_render_layers();
-    (void)install_native_dfhack_capture_hook();
-    (void)install_native_dfhack_console_hook();
-    (void)install_native_dfhack_lua_output_hook();
-    (void)install_native_dfhack_sitemap_hook();
-    (void)install_native_dfhack_messagebox_hook();
-    (void)install_native_dfhack_prompt_hook();
-    (void)install_native_dfhack_stonesense_hook();
+    {
+        flame::RenderScope hooks(flame::Phase::HookMaintenance);
+        (void)install_native_dfhack_texture_hook();
+        (void)install_native_dfhack_render_layers();
+        (void)install_native_dfhack_capture_hook();
+        (void)install_native_dfhack_console_hook();
+        (void)install_native_dfhack_lua_output_hook();
+        (void)install_native_dfhack_sitemap_hook();
+        (void)install_native_dfhack_messagebox_hook();
+        (void)install_native_dfhack_prompt_hook();
+        (void)install_native_dfhack_stonesense_hook();
+    }
     struct EndKnowledgeFrame {
         std::optional<std::vector<Match>> &matches;
         bool &transition;
@@ -45431,8 +45504,10 @@ static void apply_pending_arena_translated_search();
 static void apply_pending_name_editor_search();
 static void prepare_native_work_order_search_catalog();
 static void native_dfhack_present_layer(SDL_Renderer *renderer,
+    const std::shared_ptr<const NativeDfhackLayerStorage> &latest,
     void (*draw_translation)(SDL_Renderer *, const NativeDfhackTranslatedFrame &, uint16_t));
-static void update_native_dfhack_ime(SDL_Renderer *renderer);
+static void update_native_dfhack_ime(SDL_Renderer *renderer,
+    const std::shared_ptr<const NativeDfhackLayerStorage> &frame);
 static void native_help_present_layers(SDL_Renderer *renderer,
     void (*draw_help)(SDL_Renderer *));
 static void native_info_present_layer(SDL_Renderer *renderer,
@@ -45479,42 +45554,12 @@ static graphicst *native_dfhack_display_inputs_select(graphicst *) noexcept;
 static graphicst *native_dfhack_render_read_graphics();
 static bool native_dfhack_display_inputs_active() noexcept;
 static void bind_native_worldgen_display_frame(const graphicst *graphics);
-extern "C" void dfcn_render_present(SDL_Renderer *renderer) {
-    if (g_native_process_exiting.load(std::memory_order_acquire)) {
-        if (g_real_present) g_real_present(renderer);
-        return;
-    }
-    // A producer can reset or publish private UI output between individual
-    // layer calls. Keep the page and every foreground layer in one snapshot
-    // until the completed composite has been submitted to SDL. Native
-    // Present does not access translation state and may wait for the GPU.
-    SlowBoundaryTiming boundary("present boundary");
-    if (native_dfhack_display_inputs_active() && !native_dfhack_render_read_graphics()) {
-        if (g_real_present) g_real_present(renderer);
-        return;
-    }
+#ifdef _WIN32
+#include "native_pipeline_view.inc"
+#endif
+static void native_compose_output(SDL_Renderer *renderer, SlowBoundaryTiming &boundary,
+        const std::shared_ptr<const NativeDfhackLayerStorage> &dfhack_source) {
     {
-        TranslationStateScope translation;
-        struct GraphicsReadScope {
-            graphicst *previous_view = g_native_graphics_read_view;
-            graphicst *previous_selector = nullptr;
-            graphicst *previous_overlay = nullptr;
-            GraphicsReadScope() {
-                auto *graphics = native_dfhack_render_read_graphics();
-                if (!graphics) graphics = native_graphics_owner();
-                g_native_graphics_read_view = graphics;
-                previous_selector = native_dfhack_display_inputs_select(graphics);
-                previous_overlay = g_overlay.bind_render_graphics(graphics);
-            }
-            ~GraphicsReadScope() {
-                g_overlay.bind_render_graphics(previous_overlay);
-                native_dfhack_display_inputs_select(previous_selector);
-                g_native_graphics_read_view = previous_view;
-            }
-        } graphics;
-        // A producer can publish another buffer between display and Present.
-        // Rebind under this composite's lock before deciding which page to draw.
-        bind_native_worldgen_display_frame(native_graphics());
         apply_pending_arena_translated_search();
         prepare_native_work_order_search_catalog();
         boundary.checkpoint("arena_search");
@@ -45555,6 +45600,7 @@ extern "C" void dfcn_render_present(SDL_Renderer *renderer) {
                 g_overlay.render_native_reports_layer(reports_renderer);
             });
             native_character_present_layer(renderer, [](SDL_Renderer *character_renderer) {
+                flame::RenderPhase character(flame::Phase::Character);
                 g_overlay.render_native_character_layer(character_renderer);
             });
             native_notification_present_layer(renderer, [](SDL_Renderer *notification_renderer) {
@@ -45586,11 +45632,17 @@ extern "C" void dfcn_render_present(SDL_Renderer *renderer) {
         }
         boundary.checkpoint("overlay_render");
         g_overlay.render_native_editor(renderer);
-        native_dfhack_present_layer(renderer, [](SDL_Renderer *layer_renderer,
-                const NativeDfhackTranslatedFrame &frame, uint16_t popup_id) {
-            g_overlay.render_dfhack_layer(layer_renderer, frame, popup_id);
-        });
-        update_native_dfhack_ime(renderer);
+        {
+            flame::RenderScope layer(flame::Phase::Layer);
+            native_dfhack_present_layer(renderer, dfhack_source, [](SDL_Renderer *layer_renderer,
+                    const NativeDfhackTranslatedFrame &frame, uint16_t popup_id) {
+                g_overlay.render_dfhack_layer(layer_renderer, frame, popup_id);
+            });
+        }
+        {
+            flame::RenderScope ime(flame::Phase::Ime);
+            update_native_dfhack_ime(renderer, dfhack_source);
+        }
         boundary.checkpoint("dfhack_layer");
         apply_pending_name_editor_search();
         boundary.checkpoint("name_search");
@@ -45604,7 +45656,69 @@ extern "C" void dfcn_render_present(SDL_Renderer *renderer) {
         native_fortress_popup_present_layer(renderer);
 #endif
     }
-    if (g_real_present) g_real_present(renderer);
+}
+
+extern "C" void dfcn_render_present(SDL_Renderer *renderer) {
+    if (g_native_process_exiting.load(std::memory_order_acquire)) {
+        if (g_real_present) g_real_present(renderer);
+        return;
+    }
+    // A producer can reset or publish private UI output between individual
+    // layer calls. Keep the page and every foreground layer in one snapshot
+    // until the completed composite has been submitted to SDL. Native
+    // Present does not access translation state and may wait for the GPU.
+    flame::RenderPhase present(flame::Phase::Present);
+    const auto submit = [renderer] {
+        if (!g_real_present) return;
+        {
+            flame::RenderScope native(flame::Phase::Submit);
+            g_real_present(renderer);
+        }
+        flame::sampler.presented();
+    };
+    SlowBoundaryTiming boundary("present boundary");
+#ifdef _WIN32
+    if (auto *frame = g_pipeline_paint) {
+        // All synchronous page work was done before the next render request.
+        // No overlay, editor or plugin callback can run twice on this branch.
+        if (frame->composite(renderer) && g_real_present) {
+            submit();
+            frame->submitted = true;
+        }
+        return;
+    }
+#endif
+    if (native_dfhack_display_inputs_active() && !native_dfhack_render_read_graphics()) {
+        submit();
+        return;
+    }
+    {
+        flame::RenderPhase acquire(flame::Phase::PresentLock);
+        TranslationStateScope translation("共用 · 画面合成 Present");
+        acquire.stop();
+        struct GraphicsReadScope {
+            graphicst *previous_view = g_native_graphics_read_view;
+            graphicst *previous_selector = nullptr;
+            graphicst *previous_overlay = nullptr;
+            GraphicsReadScope() {
+                auto *graphics = native_dfhack_render_read_graphics();
+                if (!graphics) graphics = native_graphics_owner();
+                g_native_graphics_read_view = graphics;
+                previous_selector = native_dfhack_display_inputs_select(graphics);
+                previous_overlay = g_overlay.bind_render_graphics(graphics);
+            }
+            ~GraphicsReadScope() {
+                g_overlay.bind_render_graphics(previous_overlay);
+                native_dfhack_display_inputs_select(previous_selector);
+                g_native_graphics_read_view = previous_view;
+            }
+        } graphics;
+        // A producer can publish another buffer between display and Present.
+        // Rebind under this composite's lock before deciding which page to draw.
+        bind_native_worldgen_display_frame(native_graphics());
+        native_compose_output(renderer, boundary, native_dfhack_published_frame());
+    }
+    submit();
     boundary.checkpoint("native_present");
 }
 
@@ -45612,15 +45726,15 @@ extern "C" int dfcn_render_copy(SDL_Renderer *renderer, SDL_Texture *texture,
                                  const SDL_Rect *source, const SDL_Rect *dest) {
     if (g_native_process_exiting.load(std::memory_order_acquire) ||
             g_drawing_overlay || g_native_resolution_write_graphics) {
-        return g_real_copy ? g_real_copy(renderer, texture, source, dest) : -1;
+        return native_render_copy(g_real_copy, renderer, texture, source, dest);
     }
     if (g_native_ui_input_masked && g_overlay.native_ui_copy_passthrough()) {
         g_overlay.note_native_ui_passthrough_copy(renderer, texture, dest);
-        return g_real_copy ? g_real_copy(renderer, texture, source, dest) : -1;
+        return native_render_copy(g_real_copy, renderer, texture, source, dest);
     }
     TranslationStateScope translation;
     if (native_map_mixed_view(native_graphics()) || native_worldgen_main_view(native_graphics()))
-        return g_real_copy ? g_real_copy(renderer, texture, source, dest) : -1;
+        return native_render_copy(g_real_copy, renderer, texture, source, dest);
     // The opaque management component is submitted on its own target.
     // Covered background copies have no visible pixels and must not
     // feed the main sweep's glyph/occlusion/suppression registries.
@@ -45635,7 +45749,7 @@ extern "C" int dfcn_render_copy(SDL_Renderer *renderer, SDL_Texture *texture,
     SlowBoundaryTiming boundary("graphic render copy");
     g_overlay.note_graphic_copy(renderer, texture, source, dest);
     boundary.checkpoint("capture");
-    const int result = g_real_copy ? g_real_copy(renderer, texture, source, dest) : -1;
+    const int result = native_render_copy(g_real_copy, renderer, texture, source, dest);
     boundary.checkpoint("native_copy");
     return result;
 }
@@ -45657,6 +45771,11 @@ static void native_settings_menu_release();
 #include "adventure_home_translation.inc"
 #include "native_save_names.inc"
 #include "native_graphics_toggle.inc"
+#ifdef _WIN32
+#include "native_pipeline_frame.inc"
+#include "native_pipeline.inc"
+#include "native_pipeline_schedule.inc"
+#endif
 
 } // namespace dfcn
 
@@ -45720,7 +45839,9 @@ DFCN_EXPORT void dfhooks_sdl_loop() {}
 
 DFCN_EXPORT bool dfhooks_sdl_event(void *raw_event) {
     if (!raw_event || !dfcn::g_plugin_active.load()) return false;
+    dfcn::flame::RenderScope input(dfcn::flame::Phase::Event);
 #ifdef _WIN32
+    dfcn::native_pipeline_event(*static_cast<const SDL_Event *>(raw_event));
     if (dfcn::dfhack::switch_client::event(raw_event)) return true;
 #endif
     const SDL_Event *event = static_cast<const SDL_Event *>(raw_event);

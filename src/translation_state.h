@@ -1,5 +1,7 @@
 #pragma once
 
+#include "flamegraph.h"
+
 #include <atomic>
 #include <chrono>
 #include <cstddef>
@@ -178,13 +180,20 @@ template<typename T> T &domain_cache(const void *stable_tag) {
 
 class TranslationStateScope {
     using Clock = std::chrono::steady_clock;
+    flame::Scope profile_;
     bool tracing_ = false;
     Clock::time_point acquired_{};
     TranslationStateTiming timing_;
     TranslationStateDomain *domain_ = nullptr;
 public:
     explicit TranslationStateScope(
-            const std::source_location caller = std::source_location::current()) {
+            const std::source_location caller = std::source_location::current())
+        : TranslationStateScope(caller.function_name(), caller) {}
+    // Shared game entry points need a neutral sampling label. Keep their
+    // source location intact for lock diagnostics.
+    explicit TranslationStateScope(const char *static_label,
+            const std::source_location caller = std::source_location::current())
+        : profile_(static_label) {
         domain_ = &current_translation_state_domain();
         if (translation_state_detail::depth && translation_state_detail::locked_domain != domain_)
             throw std::logic_error("An active translation still owns a different domain");
@@ -202,6 +211,7 @@ public:
         // it until the last scope leaves, including non-LIFO scope cleanup,
         // rather than entering the OS mutex again for every glyph/resolver.
         if (translation_state_detail::depth == 0) {
+            flame::Scope wait("等待翻译锁");
             domain_->mutex().lock();
             translation_state_detail::locked_domain = domain_;
         }

@@ -188,6 +188,7 @@ public:
     bool matches(const NativeUiLayerStorage &layer, SDL_Renderer *renderer,
             int width, int height, DrawLayer draw_layer,
             const std::string &context, bool owned_frames = false) const noexcept {
+        dfcn::flame::Scope profile_scope("NativeUiLayerFrameCache::matches");
         if (!matches_dependencies(layer, renderer, width, height, draw_layer,
                 context, owned_frames)) return false;
         const auto &grid = layer.foreground;
@@ -265,6 +266,7 @@ public:
     void capture(const NativeUiLayerStorage &layer, SDL_Renderer *renderer,
             int width, int height, DrawLayer draw_layer, const std::string &context,
             bool owned_frames = false) {
+        dfcn::flame::Scope profile_scope("NativeUiLayerFrameCache::capture");
         valid_ = false;
         const auto &grid = layer.foreground;
         top_in_use_ = graphics(grid).top_in_use;

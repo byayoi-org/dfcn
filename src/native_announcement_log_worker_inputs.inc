@@ -823,7 +823,9 @@ static bool native_announcement_log_preheat_record(uintptr_t parent, uintptr_t w
 }
 static void native_announcement_log_preheat_submission(int type, std::string_view source) {
     if (type < 0 || source.empty() || g_native_announcement_log_worker_active) return;
+    flame::ProducerScope acquire("获取翻译锁 · 新公告预热");
     TranslationStateScope translation;
+    acquire.stop();
     uintptr_t world = 0;
     NativeBorrowedVector<uintptr_t> reports;
     if (!native_announcement_log_preheat_domain(world, reports)) return;
@@ -875,6 +877,7 @@ static void native_announcement_log_preheat_dependencies(uintptr_t world,
         NativeAnnouncementDependencyScope scope = NativeAnnouncementDependencyScope::Background,
         std::chrono::steady_clock::time_point deadline =
             std::chrono::steady_clock::now() + std::chrono::microseconds(1500)) {
+    dfcn::flame::Scope profile_scope("native_announcement_log_preheat_dependencies");
     std::vector<NativeAnnouncementLogDependency> dependencies;
     size_t attempted = 0;
     std::vector<bool> continuing_capture;

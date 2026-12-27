@@ -1,0 +1,40 @@
+role	selector	source	plural_verb	probability	number
+ANY_PRONOUN	0	He		1/7	
+ANY_PRONOUN	1	She		1/7	
+ANY_PRONOUN	2	I		1/7	
+ANY_PRONOUN	3	You		1/7	
+ANY_PRONOUN	4	We		1/7	
+ANY_PRONOUN	5	They		1/7	
+ANY_PRONOUN	6	It		1/7	
+prefix		(empty)		2/3	
+prefix	0	Only		1/15	
+prefix	1	Suddenly		1/15	
+prefix	2	Surely		1/15	
+prefix	3	Then		1/15	
+prefix	4	Slowly		1/15	
+subject	0	Time		1/14	singular
+subject	1	It		1/14	singular
+subject	2	The Day		1/14	singular
+subject	3	The Night		1/14	singular
+subject	4	The Wind		1/14	singular
+subject	5	The Sea		1/14	singular
+subject	6	The Sands		1/14	plural
+subject	7	The Wise		1/14	plural
+subject	8	The Dirt		1/14	singular
+subject	9	The Fool		1/14	singular
+subject	10	Nothing		1/14	singular
+subject	11	Nobody		1/14	singular
+subject	12	The Future		1/14	singular
+subject	13	The Past		1/14	singular
+verb	0	Will Tell	Will Tell	1/7	
+verb	1	Foretells	Foretell	1/7	
+verb	2	Can Say	Can Say	1/7	
+verb	3	Knows	Know	1/7	
+verb	4	Mourns	Mourn	1/7	
+verb	5	Weeps	Weep	1/7	
+verb	6	Laughs	Laugh	1/7	
+suffix		(empty)		2/3	
+suffix	0	In The End		1/12	
+suffix	1	Afterward		1/12	
+suffix	2	In The Beginning		1/12	
+suffix	3	There		1/12	

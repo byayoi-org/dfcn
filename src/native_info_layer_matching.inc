@@ -2,6 +2,7 @@
 // page, map, embark, legends or character documents from this private grid.
 // All source ownership below belongs to this frame's component captures.
 std::vector<Match> Overlay::find_native_info_matches() const {
+    dfcn::flame::Scope profile_scope("Overlay::find_native_info_matches");
     std::vector<Match> result;
     if (!gps_ || !gps_->screen || trie_.empty()) return result;
     constexpr int only_y = -1;

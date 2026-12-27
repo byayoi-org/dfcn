@@ -1,0 +1,181 @@
+word	POETRY	MUSIC	DANCE	N	A	H	Q	adj_dist	noun_zh	adj_zh	verb_zh	prefix_zh	DWARF	ELF	HUMAN	GOBLIN	word_line	symbol_lines
+ABBEY	+THOUGHT			abbey			abbeys		修道院				kulet	cebela	nithros	xenmu	5	HOLY:453, ARTIFICE:1602, THOUGHT:2516, NAME_BUILDING_TEMPLE:3277
+BERRY	+FLOWERY	+FLOWERY	+FLOWERY	berry|berries		berry|berries	berries		浆果				lisig	ada	tikbo	smug	408	FLOWERY:6, NATURE:138, FOOD:3058
+BLOSSOM	+FLOWERY	+FLOWERY	+FLOWERY	blossom		blossom	blossoms|blossoming		花		开花		âtrid	lolama	shibbi	zöslu	536	FLOWERY:7, NATURE:141, NEW:1303
+BOOK	+THOUGHT			book|books		book	books		书				thîkut	soya	thothil	zosto	643	ARTIFICE:1610, THOUGHT:2517
+BRAIN	+THOUGHT			brain|brains		brain	brains		脑				idek	ereni	tura	ulux	682	LEADER:1250, THOUGHT:2518
+BRIDE	+FLOWERY	+FLOWERY	+FLOWERY	bride		bride	brides		新娘				noval	awiri	thina	snonggom	765	FLOWERY:8, ROMANTIC:2255, FAMILY:3009
+BUTTERFLY	+FLOWERY	+FLOWERY	+FLOWERY	butterfly		butterfly	butterflies		蝴蝶				comníth	ithithe	loli	nuxka	1007	FLOWERY:9, NATURE:146, PEACE:930
+CANDY	−DOMESTIC	−DOMESTIC	−DOMESTIC	candy|candies		candy	candy|candies		糖果				ebsas	lire	medi	kumo	1115	FLOWERY:10, DOMESTIC:1352, FOOD:3064
+CHANT		+MUSIC		chant|chants		chant|chants	chants|chanting		圣歌		吟唱		onshen	ayilo	umci	slonu	1212	PRIMITIVE:405, MAGIC:690, MUSIC:3170
+CLOCK	−DOMESTIC			clock|clocks		clock	clocks		时钟				darål	arice	ijam	ostron	1405	DOMESTIC:1358, ARTIFICE:1619, THOUGHT:2519
+COUPLE	+FLOWERY	+FLOWERY	+FLOWERY	couple		couple	couples		一对				dan	ana	kamloc	otûst	1574	FLOWERY:11, ROMANTIC:2258
+CREAM	−DOMESTIC	−DOMESTIC	−DOMESTIC	cream|creams	creamy	cream|creams|creamy	cream|creams	4	奶油	含乳脂			berath	yici	quogub	spost	1617	FLOWERY:12, DOMESTIC:1364
+DANCE			+DANCE	dance		dance|dances	dance|dances|dancing		跳舞		跳舞		matul	rimame	casser	mutog	1811	ROMANTIC:2260, DANCE:2915
+DEAR	−DOMESTIC	−DOMESTIC	−DOMESTIC		dear			5		亲爱			asen	rani	ime	umust	1910	FLOWERY:13, DOMESTIC:1370, ROMANTIC:2262
+DRESS_CLOTHING	−DOMESTIC	−DOMESTIC	−DOMESTIC	dress|dresses		dress|dresses	dress|dresses		服装				stidest	mimire	dether	gurôr	2138	FLOWERY:14, DOMESTIC:1376
+DRUM		+MUSIC		drum|drums		drum	drums		鼓				talin	maquaba	corud	kun	2195	PRIMITIVE:412, MUSIC:3171
+DUMPLING	−DOMESTIC	−DOMESTIC	−DOMESTIC	dumpling|dumplings		dumpling|dumplings	dumplings		饺子				sakub	thinilu	thine	sud	2223	FLOWERY:15, DOMESTIC:1379, FOOD:3070
+FLOWER	+FLOWERY	+FLOWERY	+FLOWERY	flower	flowery	flower	flowers	2	花	多花			totmon	ima	testri	resm	2726	FLOWERY:16, NATURE:167, PEACE:934, ROMANTIC:2263
+FLUTE	+FLOWERY	+FLOWERY|MUSIC	+FLOWERY	flute|flutes		flute|flutes	flutes		笛				bem	nèmile	ras	ongum	2737	FLOWERY:17, ARTIFICE:1629, MUSIC:3172
+FOCUS	+THOUGHT			focus		focus	focus|focusing		焦点		聚焦		atham	ené	ahdo	rosmnu	2771	THOUGHT:2520
+GIRDLE	−DOMESTIC	−DOMESTIC	−DOMESTIC	girdle|girdles	girdled	girdle	girdles	2	腰带	有环带			gintar	emitho	bil	oxoz	3113	FLOWERY:18, DOMESTIC:1391
+GLIMMER	+FLOWERY	+FLOWERY	+FLOWERY	glimmer		glimmer	glimmers|glimmering		微光		闪烁		kåtdir	pili	ener	ong	3163	FLOWERY:19, MAGIC:696, LIGHT:2947
+GLISTEN	+FLOWERY	+FLOWERY	+FLOWERY				glistening				闪亮		éthes	ali	ices	odstron	3174	FLOWERY:20, LIGHT:2948
+GLOSS	+FLOWERY	+FLOWERY	+FLOWERY	gloss|glosses		gloss	gloss|glossing		光泽		润饰		igest	nìno	em	uram	3178	FLOWERY:21
+HONEY	−DOMESTIC	−DOMESTIC	−DOMESTIC	honey|honeys		honey	honey|honeys		蜂蜜				stetár	arifè	someg	stoz	3877	FLOWERY:22, DOMESTIC:1407, FOOD:3081
+HOP_NOUN			−DOMESTIC	hop		hop	hop|hops		单脚跳				kisul	lelé	siru	asm	3907	DOMESTIC:1408, DANCE:2916
+HOP_VERB			−DOMESTIC	hopper		hopper	hopper|hoppers|hopping		跃者		单脚跳		ikus	ayefi	buh	angnu	3917	NATURE:194, DOMESTIC:1409, DANCE:2917
+HORN		−VIOLENT		horn|horns		horn	horns		角				sheget	ílime	iskak	era	3929	NATURE:195, VIOLENT:779, NAME_MOUNTAINS:2643, NAME_PEAK:2839, MUSIC:3173
+HUM		−DOMESTIC					humming				低哼		kur	vora	nongos	utnu	3983	DOMESTIC:1413, MUSIC:3174
+INCENSE	+FLOWERY	+FLOWERY	+FLOWERY	incense|incenses		incense	incense		香				âzkob	thone	mab	ungo	4051	FLOWERY:23
+INSANITY	−NEGATIVE			insanity|insanities		insanity	insanity|insanities		疯狂				zarut	ÿaralo	zulen	naslo	4101	NEGATIVE:2020, THOUGHT:2521, WILD:2569
+KNIT	−DOMESTIC	−DOMESTIC	−DOMESTIC				knitting				编织		äbor	nanathe	pika	strosnu	4363	FLOWERY:24, DOMESTIC:1421
+LACE	+FLOWERY	+FLOWERY	+FLOWERY	lace|laces	lacy	lace|laces|lacy	lace|laces	2	花边	丝带			vakist	arane	pethit	ngok	4377	FLOWERY:25, ARTIFICE:1647
+LARK	+FLOWERY	+FLOWERY	+FLOWERY	lark|larks		lark|larks	larks		云雀				ìddor	sidaya	innu	baspu	4420	FLOWERY:26, NATURE:202
+LENS	+THOUGHT			lens|lenses		lens|lenses	lenses		透镜				cerol	dena	lum	ez	4540	ARTIFICE:1648, THOUGHT:2522
+LETTER	+THOUGHT			letter		letter	letters		字母				lolor	ÿora	cil	engo	4578	ARTIFICE:1649, THOUGHT:2523
+LISTEN	+THOUGHT						listening				听		âmid	edinu	alkoc	otsmo	4642	THOUGHT:2524
+LUTE	+FLOWERY	+FLOWERY|MUSIC	+FLOWERY	lute|lutes		lute|lutes	lutes		鲁特琴				itur	fale	oñec	nusgoz	4821	FLOWERY:27, ARTIFICE:1650, MUSIC:3175
+LYRIC	+FLOWERY	+FLOWERY|MUSIC	+FLOWERY	lyric|lyrics	lyrical	lyric	lyrics	4	抒情诗	抒情			avan	lapama	athrab	lomno	4832	FLOWERY:28, MUSIC:3176
+MEADOW	+FLOWERY	+FLOWERY	+FLOWERY	meadow		meadow	meadows		草地				kenis	pari	ethba	stobux	4953	FLOWERY:29, NATURE:213, PEACE:941
+MEDITATION	+THOUGHT			meditation|meditations		meditation	meditation|meditating		沉思		冥想		an	neba	aba	gotkol	4988	PEACE:942, THOUGHT:2525
+MELLOW	+FLOWERY	+FLOWERY	+FLOWERY		mellow			4		醇和			unob	nowo	pañad	zusmuz	4996	FLOWERY:30, PEACE:943
+MIND	+THOUGHT			mind	mindful	mind|mindful	minds	2	思想	留心			ottan	sede	mubo	ugsmez	5065	THOUGHT:2526
+MOTHER	+FLOWERY	+FLOWERY	+FLOWERY	mother		mother	mothers		母亲				bobrur	eléde	rithma	ozod	5191	FLOWERY:31, FAMILY:3014
+MUSIC	+FLOWERY	+FLOWERY|MUSIC	+FLOWERY	music|musics	musical	music	music	4	音乐	音乐			shasad	sanera	joñu	bagost	5303	FLOWERY:32, ARTIFICE:1653, MUSIC:3177
+NESTLE	−DOMESTIC	−DOMESTIC	−DOMESTIC				nestling				依偎		semtom	cina	rarses	boz	5403	FLOWERY:33, DOMESTIC:1438
+NUMBER	+THOUGHT			number|numbers		number	numbers		数				nunok	noletha	idur	rusnut	5508	THOUGHT:2527
+NURTURE	−DOMESTIC	−DOMESTIC	−DOMESTIC				nurturing				养育		umel	una	duqueh	uxrosp	5518	FLOWERY:34, DOMESTIC:1440
+ORB	+THOUGHT			orb|orbs		orb|orbs	orbs		球体				vabôk	niwora	mesm	uka	5640	MAGIC:700, ARTIFICE:1656, THOUGHT:2528
+PAGE	+THOUGHT			page|pages		page|pages	pages|paging		页		标明		mörul	epe	anir	smox	5707	ARTIFICE:1657, THOUGHT:2529
+PAPER	+THOUGHT			paper|papers		paper	paper|papers		纸				monom	yane	ecod	eru	5787	ARTIFICE:1659, THOUGHT:2530
+PREGNANT	+FLOWERY	+FLOWERY	+FLOWERY	pregnancy	pregnant	pregnancy|pregnant	pregnancy|pregnancies	4	怀孕	怀孕			merir	imeva	kupe	dumo	5975	FLOWERY:35
+PRIM	+FLOWERY	+FLOWERY	+FLOWERY		prim			4		整洁			enal	coquani	strelas	ossnus	6005	FLOWERY:36
+PROPHECY	+THOUGHT			prophecy|prophecies		prophecy	prophecy|prophecies		预言				arkoth	etha	acath	sûttu	6027	MYTHIC:1572, THOUGHT:2531
+PROPHET	+THOUGHT			prophet		prophet	prophets		预言者				lashëd	ethi	pibang	ala	6035	HOLY:460, MYTHIC:1573, THOUGHT:2532
+QUEEN	+FLOWERY	+FLOWERY	+FLOWERY	queen		queen	queens		女王				esrel	evala	asháb	odgas	6135	FLOWERY:37, LEADER:1274, NAME_PEAK:2841
+RING_SOUND		+MUSIC					ringing				鸣响		seng	revé	siña	ungong	6413	MUSIC:3178
+SATIN	+FLOWERY	+FLOWERY	+FLOWERY	satin|satins	satiny	satin	satin	4	缎子	缎子似			gasìs	lesana	smenre	ungxa	6685	FLOWERY:38, ARTIFICE:1673
+SHEEN	+FLOWERY	+FLOWERY	+FLOWERY	sheen|sheens		sheen|sheens	sheens		光辉				otik	itha	ibu	oko	7002	FLOWERY:39, LIGHT:2950
+SHOW	−DOMESTIC	−DOMESTIC	−DOMESTIC	show|shows		show	shows|showing		展示		显现		nåst	rara	lershi	stongnub	7068	FLOWERY:40, DOMESTIC:1462
+SILK	+FLOWERY	+FLOWERY	+FLOWERY	silk|silks	silken	silk|silken	silk	4	丝	丝			nesteth	yarare	sushsath	egod	7151	FLOWERY:41, ARTIFICE:1681, ROMANTIC:2273
+SILKY	+FLOWERY	+FLOWERY	+FLOWERY	silkiness|silkinesses	silky	silkiness|silky	silkiness	4	丝般	丝			thebil	amane	desli	ogna	7165	FLOWERY:42, ARTIFICE:1682, ROMANTIC:2274
+SING	+FLOWERY	+FLOWERY|MUSIC	+FLOWERY	song|songs		song	song|songs|singing		歌		唱		osal	ova	thruni	okum	7228	FLOWERY:43, MUSIC:3179
+SISTER	+FLOWERY	+FLOWERY	+FLOWERY	sister		sister	sisters		姐妹				anir	betha	lani	bëxo	7241	FLOWERY:44, NAME_PEAK:2844, FAMILY:3015
+SKIRT_CLOTHING	+FLOWERY	+FLOWERY	+FLOWERY	skirt|skirts		skirt	skirts		裙子				nabreth	ecafe	beksur	ar	7250	FLOWERY:45, ARTIFICE:1683
+SKIRT_VERB	−NEGATIVE	−NEGATIVE	−NEGATIVE				skirting				绕行		dakäl	thecere	apa	ukong	7260	FLOWERY:46, NEGATIVE:2059
+SMILE	+FLOWERY	+FLOWERY	+FLOWERY	smile|smiles		smile	smiles|smiling		微笑		微笑		kal	lali	cañi	uspuk	7410	FLOWERY:47
+STYLE	+FLOWERY	+FLOWERY	+FLOWERY	style|styles		style|styles	style|styling		风格		称呼		tunur	kifino	gicast	ustgast	8053	FLOWERY:48
+SUGAR	−DOMESTIC	−DOMESTIC	−DOMESTIC	sugar|sugars	sugary	sugar|sugars|sugary	sugar	4	糖	含糖			ibes	fili	duka	langom	8094	FLOWERY:49, DOMESTIC:1475, FOOD:3098
+SWEET	+FLOWERY	+FLOWERY	+FLOWERY	sweetness|sweetnesses	sweet	sweetness|sweet	sweetness	4	甜蜜	甜			tecàk	tira	ciko	xospo	8192	FLOWERY:50, FOOD:3100
+TOME	+THOUGHT			tome|tomes		tome|tomes	tomes		典籍				melbil	emora	nithim	bossu	8492	OLD:1147, ARTIFICE:1694, THOUGHT:2533
+TRIM	−DOMESTIC	−DOMESTIC	−DOMESTIC	trim|trims	trim	trim|trims	trim|trims|trimming	4	整齐	整齐	修整		dizesh	rene	ocda	oro	8692	FLOWERY:51, DOMESTIC:1482
+TULIP	+FLOWERY	+FLOWERY	+FLOWERY	tulip|tulips		tulip|tulips	tulips		郁金香				shilràr	enina	lasiv	tusm	8725	FLOWERY:52, NATURE:279
+TWEET	+FLOWERY	+FLOWERY	+FLOWERY				tweeting				啁啾		nilim	pipe	esti	oxung	8771	FLOWERY:53, NATURE:281
+VELVET	+FLOWERY	+FLOWERY	+FLOWERY	velvet	velvety	velvet	velvet	4	天鹅绒	柔绒			mirstal	penopu	gostrim	rûxu	8917	FLOWERY:54
+WATCHFUL	+THOUGHT			watchfulness	watchful	watchfulness	watchfulness	4	警觉	警觉			isden	aletha	staddat	ngustrëk	9105	THOUGHT:2534
+WAVY	−DOMESTIC	−DOMESTIC	−DOMESTIC	waviness	wavy	waviness	waviness	4	波状	有波浪			kussad	rerela	gorpu	usnob	9127	FLOWERY:55, DOMESTIC:1488
+WISP	+FLOWERY	+FLOWERY	+FLOWERY	wisp|wisps	wispy	wisp	wisps	4	缕	小束状			lim	ririli	ulet	xor	9326	FLOWERY:56, MYSTERY:1937
+WONDER_NOUN	+FLOWERY	+FLOWERY	+FLOWERY	wonder|wonders	wondrous	wonder	wonder	4	奇迹	奇妙			anur	adela	ashi	bagsnub	9348	FLOWERY:57, MYTHIC:1576
+WONDER_VERB	+THOUGHT						wondering				惊奇		kulal	ibena	cathi	xomu	9361	THOUGHT:2535
+ZEPHYR	+FLOWERY	+FLOWERY	+FLOWERY	zephyr		zephyr	zephyrs		西风				shesam	defiyi	ñithpa	umxox	9520	FLOWERY:58, WILD:2590
+CAVORT	+FLOWERY	+FLOWERY	+FLOWERY|DANCE				cavorting				腾跃		nastid	liqui	bihe	smal	9569	FLOWERY:59, WILD:2591, DANCE:2918, FESTIVAL:2988
+DESSERT	+FLOWERY	+FLOWERY	+FLOWERY	dessert|desserts		dessert	desserts		餐后甜点				tislam	laci	ismir	umsest	9599	FLOWERY:60, FOOD:3104
+FANCY	+FLOWERY	+FLOWERY	+FLOWERY		fancy	fancy	fanciness	2	幻想	华丽			lemlor	vipa	dastre	smörtuk	9694	FLOWERY:61
+GENIUS	+THOUGHT			genius		genius	genius|geniuses		天才				kast	ariva	sula	spukom	9741	MAGIC:710, THOUGHT:2536
+LATHER	+FLOWERY	+FLOWERY	+FLOWERY				lathering				起泡		anban	quíleli	zangur	osno	9809	FLOWERY:62
+PETAL	+FLOWERY	+FLOWERY	+FLOWERY	petal|petals		petal	petals		花瓣				rithul	líceyi	bese	suslem	9890	FLOWERY:63, ROMANTIC:2276
+DROPLET	+FLOWERY	+FLOWERY	+FLOWERY	droplet|droplets		droplet	droplets		小滴				óboth	niri	timta	snexå	9900	FLOWERY:64
+TROT			+DANCE				trotting				快步走		esis	adapi	lofi	anusp	10029	DANCE:2919
+PANTOMIME	+FLOWERY	+FLOWERY	+FLOWERY	pantomime		pantomime	pantomimes|pantomiming		手势		打手势		tetthush	taviti	dinrit	olax	10143	FLOWERY:65
+INSIGHT	+THOUGHT			insight|insights	insightful	insight|insightful	insight|insights	2	洞察	洞察			lûk	nami	pabat	zodod	10387	THOUGHT:2537, TRUTH:3246
+PLAY PERFORM	+FLOWERY	+FLOWERY	+FLOWERY	play|plays			plays|playing		戏剧		表演		stisträs	quathari	stathra	osles	10910	FLOWERY:66, FESTIVAL:2990
+FRAGRANCE	+FLOWERY	+FLOWERY	+FLOWERY	fragrance|fragrances	fragrant		fragrances	2	芬芳	芬香			shosêl	camela	adil	mûra	11001	FLOWERY:67, ROMANTIC:2278, FOOD:3105
+GLITTER	+FLOWERY	+FLOWERY	+FLOWERY	glitter	glittery		glitter|glittering	2	闪光	闪光	闪耀		eser	fecici	pena	dadu	11123	FLOWERY:68, LIGHT:2958
+SPARKLE	+FLOWERY	+FLOWERY	+FLOWERY	sparkle|sparkles			sparkles|sparkling		闪耀		闪耀		kebul	epeve	tiquo	smaz	11143	FLOWERY:69, LIGHT:2960
+SAVANT	+THOUGHT			savant|savants			savants		学者				vumom	mequema	enthep	strusnu	11184	THOUGHT:2538
+TRAGEDY	−NEGATIVE	−NEGATIVE	−NEGATIVE	tragedy|tragedies	tragic		tragedy|tragedies	2	悲剧	悲惨			mosos	nóriwa	smonguh	nozbäb	11307	FLOWERY:70, NEGATIVE:2133
+BELL		+MUSIC		bell|bells			bells		铃				rith	ere	komo	mube	11318	ARTIFICE:1717, MUSIC:3180
+PONDER	+THOUGHT						pondering				沉思		zoz	meco	atem	uztob	11357	PEACE:947, THOUGHT:2539
+CYCLOPEAN	+FLOWERY	+FLOWERY	+FLOWERY		cyclopean			2		巨石			nguteg	sethere	boldol	ötstux	11410	FLOWERY:71, PRIMITIVE:438, OLD:1154, MYTHIC:1580
+TRIFLE	−NEGATIVE	−NEGATIVE	−NEGATIVE	trifle|trifles	trifling		trifles	2	琐事	微不足道			bobet	faqua	pastro	et	11442	FLOWERY:72, NEGATIVE:2139
+LUXURY	+FLOWERY	+FLOWERY	+FLOWERY	luxury|luxuries	luxurious		luxury|luxuries	2	奢侈	豪华			ertal	salore	lelgo	slusa	11511	FLOWERY:73, WEALTH:3267
+EUPHORIA	+FLOWERY	+FLOWERY	+FLOWERY	euphoria	euphoric		euphoria	2	兴奋	欣快症			râmol	arí	justras	stost	11520	FLOWERY:74
+SCINTILLATE	+FLOWERY	+FLOWERY	+FLOWERY		scintillating		scintillating	2		闪耀	闪耀		girust	thineli	nicast	spasnom	11527	FLOWERY:75, LIGHT:2963
+SENSUAL	+FLOWERY	+FLOWERY	+FLOWERY		sensual			2		肉欲			gathil	alana	ula	ozä	11740	FLOWERY:76, ROMANTIC:2279
+MALODOROUS	−NEGATIVE|UGLY	−NEGATIVE|UGLY	−NEGATIVE|UGLY	malodor|malodors	malodorous		malodor|malodors	2	恶臭	有恶臭			sutung	thato	slaru	usngong	11757	FLOWERY:77, UGLY:1048, NEGATIVE:2158
+SABLE COLOR	+FLOWERY	+FLOWERY	+FLOWERY		sable			1		深黑			fenok	tuthi	jubu	obosp	11813	FLOWERY:78, COLOR:1822, DARKNESS:2931
+VENERATE	+FLOWERY	+FLOWERY	+FLOWERY	veneration	venerable		veneration|venerating	2	尊敬	庄严	尊敬		lanzil	obe	onuth	oka	11997	FLOWERY:79, HOLY:467, OLD:1155
+TRESS	+FLOWERY	+FLOWERY	+FLOWERY	tress|tresses	tressed		tresses	2	发绺	束发			stëlmith	ìmimi	tiqua	tudo	12320	FLOWERY:80
+ENSORCEL	+FLOWERY	+FLOWERY	+FLOWERY				ensorceling				施法		mizês	icibe	cenan	uslog	12690	FLOWERY:81, MAGIC:715
+SCHOLAR	+THOUGHT			scholar|scholars	scholarly		scholars	2	学者	博学			mishthem	naquina	rushán	mol	12875	THOUGHT:2540
+FABULOUS	+FLOWERY	+FLOWERY	+FLOWERY		fabulous			4		神奇			sankest	elethi	taro	ukke	13048	FLOWERY:82
+MIRTH	+FLOWERY	+FLOWERY	+FLOWERY	mirth	mirthful		mirth	2	欢笑	愉快			lêgan	aleÿa	mebas	kunam	13278	FLOWERY:83, GOOD:2803, FESTIVAL:2991
+VISIONARY	+THOUGHT			visionary			visionaries		先知				vanel	ilaya	sekel	tokla	13334	THOUGHT:2541
+ORACLE	+THOUGHT			oracle	oracular		oracles	4	神谕	神谕			som	anetha	ledir	snûn	13339	MYTHIC:1588, THOUGHT:2542
+TRUMPET		+MUSIC		trumpet|trumpets		trumpet	trumpets		喇叭				såkzul	palara	quazo	obô	13703	ARTIFICE:1747, MUSIC:3181
+LIBRARY	+THOUGHT			library		library	libraries		图书馆				koshosh	dethara	adith	ruspdo	13742	THOUGHT:2543, NAME_BUILDING_LIBRARY:3348
+LACONIC	+FLOWERY	−SILENCE	+FLOWERY		laconic			2		简洁			elol	elathi	lopuk	ostra	13806	FLOWERY:84, SILENCE:3209
+QUIESCENT	+FLOWERY	−SILENCE	+FLOWERY	quiescence	quiescent		quiescence	2	静止	静止			esar	úle	osmah	uspuz	13836	FLOWERY:85, PEACE:953, SILENCE:3213
+RETICENT	+FLOWERY	−SILENCE	+FLOWERY	reticence	reticent		reticence	2	无言	无言			zìzcun	tosace	shethbah	aspu	13853	FLOWERY:86, SILENCE:3215
+SATURNINE	+FLOWERY	−SILENCE	+FLOWERY	saturninity	saturnine		saturninity	2	忧郁	阴郁			vathem	mokathi	themsol	ösle	13860	FLOWERY:87, SILENCE:3216
+TACITURN	+FLOWERY	−SILENCE	+FLOWERY		taciturn			2		寡言			dubmen	reréthi	tethak	sodsosm	13876	FLOWERY:88, SILENCE:3218
+FORTUITOUS	+FLOWERY	+FLOWERY	+FLOWERY		fortuitous			2		偶然			gïsstir	layu	daka	bubed	13974	FLOWERY:89, LUCK:3166
+PLAN	+THOUGHT			plan			plans|planning		计划		计划		ison	nemathe	zapas	buru	14090	THOUGHT:2544, GAMES:3149
+STRATEGY	+THOUGHT			strategy	strategic		strategy|strategies	4	战略	战略			arceth	tiveyè	ormol	ngosteb	14105	THOUGHT:2545, GAMES:3151
+TENEBROUS	+FLOWERY	+FLOWERY	+FLOWERY		tenebrous			2		黑暗			golast	thadaro	geso	bozur	14571	FLOWERY:90, MYSTERY:1948, DARKNESS:2938
+MOROSE	−NEGATIVE	−NEGATIVE	−NEGATIVE		morose			2		郁闷			ednàd	wamo	slurac	ulom	14575	FLOWERY:91, NEGATIVE:2205
+BELOVED	+FLOWERY	+FLOWERY	+FLOWERY		beloved			2		心爱			arom	icamo	jomsa	oxu	14589	FLOWERY:92, ROMANTIC:2281
+SUITOR	+FLOWERY	+FLOWERY	+FLOWERY	suitor			suitors		追求者				conngim	riramo	iñi	omzust	14605	FLOWERY:93, ROMANTIC:2282
+PUNGENT	−NEGATIVE	−NEGATIVE	−NEGATIVE	pungency	pungent		pungency	2	辛辣	刺激性			fongbez	vofa	wakox	ngurda	14613	FLOWERY:94, NEGATIVE:2206
+CHERISH	+FLOWERY	+FLOWERY	+FLOWERY				cherishing				珍爱		emad	çòme	isha	komu	15076	FLOWERY:95, GOOD:2808
+PRISTINE	+FLOWERY	+FLOWERY	+FLOWERY		pristine			4		纯净			maram	liquena	bel	bônes	15210	FLOWERY:96, NATURE:343
+TONE		+MUSIC		tone|tones			tone|tones|toning		色调		着色		bal	wamiwi	imbo	zukåx	16437	MUSIC:3182
+LANGUISH	−NEGATIVE	−NEGATIVE	−NEGATIVE		languishing		languishing	2		憔悴	憔悴		merrang	amafe	stráth	slurob	16601	FLOWERY:97, NEGATIVE:2231
+LESSON	+THOUGHT			lesson|lessons			lessons		课				kashez	eÿeyo	teme	stung	16614	THOUGHT:2546
+TEACH	+THOUGHT			teacher			teachers|teaching		教师		教		amal	maci	rossu	ungnô	16623	THOUGHT:2547
+ADORE	+FLOWERY	+FLOWERY	+FLOWERY	adoration	adorable		adoration|adoring	2	崇拜	可崇拜	崇拜		salir	emofe	emim	loma	16743	FLOWERY:98, ROMANTIC:2285
+TRUTH	+THOUGHT			truth	true		truth|truths	7	真理	真实			atol	rena	cusal	ustrul	17021	THOUGHT:2548, GOOD:2814, TRUTH:3250
+EMBRACE	+FLOWERY	+FLOWERY	+FLOWERY	embrace|embraces	embraced		embraces|embracing	2	拥抱	拥抱	拥抱		kurol	thilu	cusith	rombu	17699	FLOWERY:99, ROMANTIC:2286
+MEANDER	+FLOWERY	+FLOWERY	+FLOWERY		meandering		meandering	2		曲折	蜿蜒		ablish	thefaro	tapstren	tun	17792	FLOWERY:100
+BEWILDER	+FLOWERY	+FLOWERY	+FLOWERY	bewilderment	bewildering		bewilderment|bewildering	2	困惑	迷惑	迷惑		zutshosh	iÿe	quamun	ostrug	17804	FLOWERY:101, MYSTERY:1958
+INTRICATE	+FLOWERY	+FLOWERY	+FLOWERY	intricacy|intricacies	intricate		intricacy|intricacies	2	纷乱	复杂			izkil	lida	naspa	sermok	17829	FLOWERY:102
+POEM	+FLOWERY|THOUGHT	+FLOWERY	+FLOWERY	poem			poems		诗				komut	rathè	oli	sam	18498	FLOWERY:103, THOUGHT:2549
+POETRY	+FLOWERY|THOUGHT	+FLOWERY	+FLOWERY	poetry	poetic		poetry	2	诗	诗			dimshas	pila	saquar	tastro	18506	FLOWERY:104, THOUGHT:2550
+POET	+FLOWERY|THOUGHT	+FLOWERY	+FLOWERY	poet			poets		诗人				olnen	athifi	pimra	tozûx	18513	FLOWERY:105, THOUGHT:2551
+SCRIBE	+THOUGHT			scribe			scribes|scribing		文书		抄写		tathur	kema	dosla	gusno	18521	THOUGHT:2552
+MONK	+THOUGHT			monk			monks		修道士				evud	ete	emung	oddosp	18531	HOLY:484, THOUGHT:2553
+PHRASE		+MUSIC		phrase|phrases			phrases|phrasing		惯用语		措辞		sokan	etani	gido	obxog	18580	MUSIC:3183
+RHYME		+MUSIC		rhyme|rhymes	rhyming		rhyme|rhymes|rhyming	2	韵	押韵	押韵		nanir	ezo	wisho	osnung	18591	MUSIC:3184
+RHYTHM		+MUSIC	+DANCE	rhythm	rhythmic		rhythm|rhythms	2	节奏	有韵律			irid	théce	bortu	dost	18607	DANCE:2920, MUSIC:3185
+VERSE		+MUSIC		verse|verses			verse|verses		诗				tögum	nicana	godan	ospog	18619	MUSIC:3186
+DRUM VERB		+MUSIC					drumming				击鼓		asdûg	ilila	arad	smusmtä	18629	MUSIC:3187
+DIRGE		−NEGATIVE|DEATH		dirge			dirges		挽歌				gethor	èfeni	xusta	udbod	18790	DEATH:1121, NEGATIVE:2242, MUSIC:3188
+AMETHYST	+FLOWERY	+FLOWERY	+FLOWERY	amethyst	amethyst		amethyst|amethysts	1	紫水晶	紫晶			alron	fece	zebna	exost	19002	FLOWERY:106, COLOR:1825, EARTH:2746
+AQUAMARINE	+FLOWERY	+FLOWERY	+FLOWERY	aquamarine	aquamarine		aquamarine|aquamarines	1	海蓝宝石	海蓝			útost	ÿalùmi	tihsa	ekûng	19016	FLOWERY:107, COLOR:1827, EARTH:2747
+AZURE	+FLOWERY	+FLOWERY	+FLOWERY		azure			1		蔚蓝			kithäl	naquifa	edlal	ongngu	19037	FLOWERY:108, COLOR:1830
+BEIGE	+FLOWERY	+FLOWERY	+FLOWERY		beige			1		淡棕色			theb	queci	theñic	uxgol	19043	FLOWERY:109, COLOR:1831
+SIENNA	+FLOWERY	+FLOWERY	+FLOWERY		sienna			1		赭褐			ecosh	licele	rossi	ugsmu	19071	FLOWERY:110, COLOR:1835, EARTH:2748
+UMBER	+FLOWERY	+FLOWERY	+FLOWERY		umber			1		棕色			cegol	rabe	shedosh	aluz	19075	FLOWERY:111, COLOR:1836, EARTH:2749
+CARDINAL_COLOR	+FLOWERY	+FLOWERY	+FLOWERY		cardinal			1		鲜红			luthoz	ìleyo	shigo	somspu	19081	FLOWERY:112, COLOR:1837
+CARMINE	+FLOWERY	+FLOWERY	+FLOWERY		carmine			1		胭脂红			thastith	venevu	buzñith	suspot	19085	FLOWERY:113, COLOR:1838
+CERULEAN	+FLOWERY	+FLOWERY	+FLOWERY		cerulean			1		蔚蓝			remang	ife	rosced	kôsnag	19091	FLOWERY:114, COLOR:1839, SKY:3201
+CHARTREUSE	+FLOWERY	+FLOWERY	+FLOWERY		chartreuse			1		黄绿色			ngusham	etìthi	erquin	ôd	19106	FLOWERY:115, COLOR:1841
+FUCHSIA	+FLOWERY	+FLOWERY	+FLOWERY		fuchsia			1		品红			sunggor	eceri	gicthosm	slokde	19208	FLOWERY:116, NATURE:374, COLOR:1854
+GOLDENROD	+FLOWERY	+FLOWERY	+FLOWERY		goldenrod			1		金黄			thistun	diwi	xaddul	ostrum	19214	FLOWERY:117, NATURE:375, COLOR:1855
+HELIOTROPE	+FLOWERY	+FLOWERY	+FLOWERY		heliotrope			1		紫红			köshdes	aniso	cingshu	ôko	19218	FLOWERY:118, NATURE:376, COLOR:1856
+LAVENDER	+FLOWERY	+FLOWERY	+FLOWERY		lavender			1		淡紫色			ngefel	inile	deshsul	ume	19222	FLOWERY:119, NATURE:377, COLOR:1857
+LILAC	+FLOWERY	+FLOWERY	+FLOWERY	lilac			lilacs		淡紫				náshas	meÿi	shal	dastbu	19244	FLOWERY:120, NATURE:379, COLOR:1859
+MAUVE	+FLOWERY	+FLOWERY	+FLOWERY		mauve			1		淡紫色			mëbnith	thavetha	poreb	soxor	19270	FLOWERY:121, COLOR:1863
+TAUPE	+FLOWERY	+FLOWERY	+FLOWERY		taupe			1		褐灰色			kán	çefetha	upril	stasna	19276	FLOWERY:122, COLOR:1864
+PERIWINKLE	+FLOWERY	+FLOWERY	+FLOWERY	periwinkle			periwinkles		长春花蓝				thethrus	fira	xiza	ngusna	19310	FLOWERY:123, NATURE:385, COLOR:1869
+RUSSET	+FLOWERY	+FLOWERY	+FLOWERY		russet			1		枯叶色			oten	cívira	ubhuth	unum	19337	FLOWERY:124, COLOR:1873
+SAFFRON	+FLOWERY	+FLOWERY	+FLOWERY	saffron	saffron		saffron	1	藏红花黄	藏红花黄			ushdish	ethithi	shezpa	ongox	19343	FLOWERY:125, NATURE:388, COLOR:1874, FOOD:3120
+VERMILION	+FLOWERY	+FLOWERY	+FLOWERY		vermilion			1		朱红			dëngstam	asèle	aszed	ostrob	19371	FLOWERY:126, COLOR:1878
+LEARN	+THOUGHT			learning	learned		learning|learning	2	学问	有学问	学习		turel	ridethe	cando	sobus	19639	THOUGHT:2554
+WISDOM	+THOUGHT			wisdom	wise		wisdom	2	智慧	明智			dosîm	thadayi	mospar	zare	19660	THOUGHT:2555, TRUTH:3252
+KNOW	+THOUGHT			knower	knowing		knowing	2	智者	博学	知道		musar	ícena	agal	strag	19671	THOUGHT:2556, TRUTH:3253
+KNOWLEDGE	+THOUGHT			knowledge			knowledge		知识				misttar	ipeÿa	fedem	amos	19682	THOUGHT:2557, TRUTH:3254
+REASON	+THOUGHT			reason			reason|reasoning		理由		推理		ograd	rayo	kabár	xonzom	19767	THOUGHT:2558, TRUTH:3255
+FESTIVAL	+FLOWERY	+FLOWERY	+FLOWERY|DANCE	festival	festive		festivals	2	节	庆祝			korsid	omíva	raqui	êzslust	19782	FLOWERY:127, DANCE:2921, FESTIVAL:3005, GAMES:3153, NAME_FESTIVAL:3358

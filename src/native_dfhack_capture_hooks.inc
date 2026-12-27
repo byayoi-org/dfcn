@@ -28,9 +28,29 @@ static bool native_dfhack_capture_hook_active() {
         [](const auto &hook) { return hook.active(); });
 }
 
+// A single paintString can reach many paintTile/set_tile hooks. Keep these
+// samples nested under the real caller, without timers or per-cell records.
+// Include only the forwarded call in the DFHack branch, not layer selection,
+// restoration or the translation-side bookkeeping that follows it.
+class NativeDfhackDrawCallbackScope {
+    NativeInputCallbackScope callback_;
+    flame::Scope capture_;
+    const char *original_;
+public:
+    NativeDfhackDrawCallbackScope(const char *capture, const char *original,
+            const std::source_location caller = std::source_location::current())
+        : callback_(caller), capture_(capture), original_(original) {}
+
+    template<typename Call>
+    decltype(auto) call_native(Call &&call) {
+        flame::Scope run(original_);
+        return callback_.call_native(std::forward<Call>(call));
+    }
+};
+
 static bool native_dfhack_set_tile_capture(const void *pen, int x, int y,
         bool map, uintptr_t member_field) {
-    NativeInputCallbackScope callback;
+    NativeDfhackDrawCallbackScope callback("汉化 · DFHack set_tile 接入", "DFHack · set_tile");
     const auto original = g_native_dfhack_original_set_tile.load(std::memory_order_acquire);
     if (!original || original == native_dfhack_set_tile_capture) return false;
     if (g_native_process_exiting.load(std::memory_order_acquire))
@@ -43,6 +63,7 @@ static bool native_dfhack_set_tile_capture(const void *pen, int x, int y,
     }
     const bool result = callback.call_native([&] { return original(pen, x, y, map, member_field); });
     if (pen && result && (!map || native_ui_classic().value_or(false))) {
+        flame::Scope record("汉化 · DFHack 写入标记与图案记录");
         native_dfhack_layer_note_ui_write(native_dfhack_graphics(), x, y);
         try {
             record_native_dfhack_tile_write(native_dfhack_graphics(), pen, x, y);
@@ -104,7 +125,7 @@ public:
 
 static void *native_dfhack_get_tile_capture(void *result, int x, int y,
         bool map, uintptr_t member_field) {
-    NativeInputCallbackScope callback;
+    NativeDfhackDrawCallbackScope callback("汉化 · DFHack get_tile 接入", "DFHack · get_tile");
     const auto original = g_native_dfhack_original_get_tile.load(std::memory_order_acquire);
     if (!original || original == native_dfhack_get_tile_capture) return result;
     if (g_native_process_exiting.load(std::memory_order_acquire) || NativeDfhackTileReadScope::depth)
@@ -121,7 +142,7 @@ static void *native_dfhack_get_tile_capture(void *result, int x, int y,
 
 static bool native_dfhack_paint_tile_capture(const void *pen, int x, int y,
         bool map, uintptr_t member_field) {
-    NativeInputCallbackScope callback;
+    NativeDfhackDrawCallbackScope callback("汉化 · DFHack paintTile 接入", "DFHack · paintTile");
     const auto original = reinterpret_cast<NativeDfhackSetTileFn>(
         native_dfhack_draw_entry(NativeDfhackDrawApi::Tile).original);
     if (!original) return false;
@@ -138,7 +159,7 @@ static bool native_dfhack_paint_tile_capture(const void *pen, int x, int y,
 using NativeDfhackPaintStringFn = bool (*)(const void *, int, int, const NativeString *, bool);
 static bool native_dfhack_paint_string_capture(const void *pen, int x, int y,
         const NativeString *text, bool map) {
-    NativeInputCallbackScope callback;
+    NativeDfhackDrawCallbackScope callback("汉化 · DFHack paintString 接入", "DFHack · paintString");
     const auto original = reinterpret_cast<NativeDfhackPaintStringFn>(
         native_dfhack_draw_entry(NativeDfhackDrawApi::String).original);
     if (!original) return false;
@@ -155,7 +176,7 @@ static bool native_dfhack_paint_string_capture(const void *pen, int x, int y,
 using NativeDfhackFillRectFn = bool (*)(const void *, int, int, int, int, bool);
 static bool native_dfhack_fill_rect_capture(const void *pen, int x1, int y1,
         int x2, int y2, bool map) {
-    NativeInputCallbackScope callback;
+    NativeDfhackDrawCallbackScope callback("汉化 · DFHack fillRect 接入", "DFHack · fillRect");
     const auto original = reinterpret_cast<NativeDfhackFillRectFn>(
         native_dfhack_draw_entry(NativeDfhackDrawApi::Fill).original);
     if (!original) return false;
@@ -170,7 +191,7 @@ static bool native_dfhack_fill_rect_capture(const void *pen, int x1, int y1,
     return callback.call_native([&] { return original(pen, x1, y1, x2, y2, map); });
 }
 static bool native_dfhack_clear_capture() {
-    NativeInputCallbackScope callback;
+    NativeDfhackDrawCallbackScope callback("汉化 · DFHack clear 接入", "DFHack · clear");
     const auto original = reinterpret_cast<bool (*)()>(
         native_dfhack_draw_entry(NativeDfhackDrawApi::Clear).original);
     if (!original) return false;
@@ -185,7 +206,7 @@ static bool native_dfhack_clear_capture() {
     return callback.call_native([&] { return original(); });
 }
 static bool native_dfhack_draw_border_capture(const NativeString *title) {
-    NativeInputCallbackScope callback;
+    NativeDfhackDrawCallbackScope callback("汉化 · DFHack drawBorder 接入", "DFHack · drawBorder");
     const auto original = reinterpret_cast<bool (*)(const NativeString *)>(
         native_dfhack_draw_entry(NativeDfhackDrawApi::Border).original);
     if (!original) return false;
@@ -202,7 +223,7 @@ static bool native_dfhack_draw_border_capture(const NativeString *title) {
 using NativeDfhackMapPortFn = bool (*)(const void *, int, int, uintptr_t);
 static bool native_dfhack_map_port_capture(const void *pen, int x, int y,
         uintptr_t member_field) {
-    NativeInputCallbackScope callback;
+    NativeDfhackDrawCallbackScope callback("汉化 · DFHack paintMapPortTile 接入", "DFHack · paintMapPortTile");
     const auto original = reinterpret_cast<NativeDfhackMapPortFn>(
         native_dfhack_draw_entry(NativeDfhackDrawApi::MapPort).original);
     if (!original) return false;
@@ -216,6 +237,7 @@ static bool native_dfhack_map_port_capture(const void *pen, int x, int y,
     }
     const bool result = callback.call_native([&] { return original(pen, x, y, member_field); });
     if (pen && result && native_ui_classic().value_or(false)) {
+        flame::Scope record("汉化 · DFHack 写入标记与图案记录");
         native_dfhack_layer_note_ui_write(native_dfhack_graphics(), x, y);
         try {
             record_native_dfhack_tile_write(native_dfhack_graphics(), pen, x, y);
@@ -229,7 +251,7 @@ using NativeDfhackPenArrayDrawFn = void (*)(void *, unsigned, unsigned, unsigned
     unsigned, unsigned, unsigned);
 static void native_dfhack_pen_array_capture(void *array, unsigned x, unsigned y,
         unsigned width, unsigned height, unsigned bufx, unsigned bufy) {
-    NativeInputCallbackScope callback;
+    NativeDfhackDrawCallbackScope callback("汉化 · DFHack PenArray::draw 接入", "DFHack · PenArray::draw");
     const auto original = reinterpret_cast<NativeDfhackPenArrayDrawFn>(
         native_dfhack_draw_entry(NativeDfhackDrawApi::PenArray).original);
     if (!original) return;
@@ -247,7 +269,7 @@ static void native_dfhack_pen_array_capture(void *array, unsigned x, unsigned y,
 }
 static void *native_dfhack_read_tile_capture(void *result, int x, int y,
         bool map, uintptr_t member_field) {
-    NativeInputCallbackScope callback;
+    NativeDfhackDrawCallbackScope callback("汉化 · DFHack readTile 接入", "DFHack · readTile");
     const auto original = reinterpret_cast<NativeDfhackReadTileFn>(
         native_dfhack_draw_entry(NativeDfhackDrawApi::ReadTile).original);
     if (!original) return result;
@@ -264,7 +286,7 @@ static void *native_dfhack_read_tile_capture(void *result, int x, int y,
 }
 using NativeDfhackReadMapPortFn = void *(*)(void *, int, int, uintptr_t);
 static void *native_dfhack_read_map_port_capture(void *result, int x, int y, uintptr_t member_field) {
-    NativeInputCallbackScope callback;
+    NativeDfhackDrawCallbackScope callback("汉化 · DFHack readMapPortTile 接入", "DFHack · readMapPortTile");
     const auto original = reinterpret_cast<NativeDfhackReadMapPortFn>(
         native_dfhack_draw_entry(NativeDfhackDrawApi::ReadMapPort).original);
     if (!original) return result;

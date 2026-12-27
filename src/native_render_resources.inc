@@ -2,6 +2,9 @@
 // remains live. Drop published render resources and let the next native frame
 // rebuild them through the ordinary producer and composition paths.
 static void native_reset_render_resources() {
+#ifdef _WIN32
+    native_pipeline_reset_resources();
+#endif
     TranslationStateScope translation;
     native_settings_menu_release();
     native_mouse_coordinates_reset();

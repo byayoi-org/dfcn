@@ -1,0 +1,153 @@
+﻿WORD	N_中心	A_形容词	H_连字符前项	Q_of补语	ADJ_DIST	名词义	形容词义	动词义	前缀义	诗歌默认	音乐默认	舞蹈默认	可用形式	DWARF	ELF	HUMAN	GOBLIN	WORD行	全部所属SYMBOL
+ABBEY	abbey			abbeys		修道院				1	0	0	诗歌	kulet	cebela	nithros	xenmu	5	HOLY|ARTIFICE|THOUGHT|NAME_BUILDING_TEMPLE
+BERRY	berry|berries		berry|berries	berries		浆果				1	1	1	诗歌、音乐、舞蹈	lisig	ada	tikbo	smug	408	FLOWERY|NATURE|FOOD
+BLOSSOM	blossom		blossom	blossoms|blossoming		花		开花		1	1	1	诗歌、音乐、舞蹈	âtrid	lolama	shibbi	zöslu	536	FLOWERY|NATURE|NEW
+BOOK	book|books		book	books		书				1	0	0	诗歌	thîkut	soya	thothil	zosto	643	ARTIFICE|THOUGHT
+BRAIN	brain|brains		brain	brains		脑				1	0	0	诗歌	idek	ereni	tura	ulux	682	LEADER|THOUGHT
+BRIDE	bride		bride	brides		新娘				1	1	1	诗歌、音乐、舞蹈	noval	awiri	thina	snonggom	765	FLOWERY|ROMANTIC|FAMILY
+BUTTERFLY	butterfly		butterfly	butterflies		蝴蝶				1	1	1	诗歌、音乐、舞蹈	comníth	ithithe	loli	nuxka	1007	FLOWERY|NATURE|PEACE
+CHANT	chant|chants		chant|chants	chants|chanting		圣歌		吟唱		0	1	0	音乐	onshen	ayilo	umci	slonu	1212	PRIMITIVE|MAGIC|MUSIC
+COUPLE	couple		couple	couples		一对				1	1	1	诗歌、音乐、舞蹈	dan	ana	kamloc	otûst	1574	FLOWERY|ROMANTIC
+DANCE	dance		dance|dances	dance|dances|dancing		跳舞		跳舞		0	0	1	舞蹈	matul	rimame	casser	mutog	1811	ROMANTIC|DANCE
+DRUM	drum|drums		drum	drums		鼓				0	1	0	音乐	talin	maquaba	corud	kun	2195	PRIMITIVE|MUSIC
+FLOWER	flower	flowery	flower	flowers	2	花	多花			1	1	1	诗歌、音乐、舞蹈	totmon	ima	testri	resm	2726	FLOWERY|NATURE|PEACE|ROMANTIC
+FLUTE	flute|flutes		flute|flutes	flutes		笛				1	1	1	诗歌、音乐、舞蹈	bem	nèmile	ras	ongum	2737	FLOWERY|ARTIFICE|MUSIC
+FOCUS	focus		focus	focus|focusing		焦点		聚焦		1	0	0	诗歌	atham	ené	ahdo	rosmnu	2771	THOUGHT
+GLIMMER	glimmer		glimmer	glimmers|glimmering		微光		闪烁		1	1	1	诗歌、音乐、舞蹈	kåtdir	pili	ener	ong	3163	FLOWERY|MAGIC|LIGHT
+GLISTEN				glistening				闪亮		1	1	1	诗歌、音乐、舞蹈	éthes	ali	ices	odstron	3174	FLOWERY|LIGHT
+GLOSS	gloss|glosses		gloss	gloss|glossing		光泽		润饰		1	1	1	诗歌、音乐、舞蹈	igest	nìno	em	uram	3178	FLOWERY
+INCENSE	incense|incenses		incense	incense		香				1	1	1	诗歌、音乐、舞蹈	âzkob	thone	mab	ungo	4051	FLOWERY
+LACE	lace|laces	lacy	lace|laces|lacy	lace|laces	2	花边	丝带			1	1	1	诗歌、音乐、舞蹈	vakist	arane	pethit	ngok	4377	FLOWERY|ARTIFICE
+LARK	lark|larks		lark|larks	larks		云雀				1	1	1	诗歌、音乐、舞蹈	ìddor	sidaya	innu	baspu	4420	FLOWERY|NATURE
+LENS	lens|lenses		lens|lenses	lenses		透镜				1	0	0	诗歌	cerol	dena	lum	ez	4540	ARTIFICE|THOUGHT
+LETTER	letter		letter	letters		字母				1	0	0	诗歌	lolor	ÿora	cil	engo	4578	ARTIFICE|THOUGHT
+LISTEN				listening				听		1	0	0	诗歌	âmid	edinu	alkoc	otsmo	4642	THOUGHT
+LUTE	lute|lutes		lute|lutes	lutes		鲁特琴				1	1	1	诗歌、音乐、舞蹈	itur	fale	oñec	nusgoz	4821	FLOWERY|ARTIFICE|MUSIC
+LYRIC	lyric|lyrics	lyrical	lyric	lyrics	4	抒情诗	抒情			1	1	1	诗歌、音乐、舞蹈	avan	lapama	athrab	lomno	4832	FLOWERY|MUSIC
+MEADOW	meadow		meadow	meadows		草地				1	1	1	诗歌、音乐、舞蹈	kenis	pari	ethba	stobux	4953	FLOWERY|NATURE|PEACE
+MEDITATION	meditation|meditations		meditation	meditation|meditating		沉思		冥想		1	0	0	诗歌	an	neba	aba	gotkol	4988	PEACE|THOUGHT
+MELLOW		mellow			4		醇和			1	1	1	诗歌、音乐、舞蹈	unob	nowo	pañad	zusmuz	4996	FLOWERY|PEACE
+MIND	mind	mindful	mind|mindful	minds	2	思想	留心			1	0	0	诗歌	ottan	sede	mubo	ugsmez	5065	THOUGHT
+MOTHER	mother		mother	mothers		母亲				1	1	1	诗歌、音乐、舞蹈	bobrur	eléde	rithma	ozod	5191	FLOWERY|FAMILY
+MUSIC	music|musics	musical	music	music	4	音乐	音乐			1	1	1	诗歌、音乐、舞蹈	shasad	sanera	joñu	bagost	5303	FLOWERY|ARTIFICE|MUSIC
+NUMBER	number|numbers		number	numbers		数				1	0	0	诗歌	nunok	noletha	idur	rusnut	5508	THOUGHT
+ORB	orb|orbs		orb|orbs	orbs		球体				1	0	0	诗歌	vabôk	niwora	mesm	uka	5640	MAGIC|ARTIFICE|THOUGHT
+PAGE	page|pages		page|pages	pages|paging		页		标明		1	0	0	诗歌	mörul	epe	anir	smox	5707	ARTIFICE|THOUGHT
+PAPER	paper|papers		paper	paper|papers		纸				1	0	0	诗歌	monom	yane	ecod	eru	5787	ARTIFICE|THOUGHT
+PREGNANT	pregnancy	pregnant	pregnancy|pregnant	pregnancy|pregnancies	4	怀孕	怀孕			1	1	1	诗歌、音乐、舞蹈	merir	imeva	kupe	dumo	5975	FLOWERY
+PRIM		prim			4		整洁			1	1	1	诗歌、音乐、舞蹈	enal	coquani	strelas	ossnus	6005	FLOWERY
+PROPHECY	prophecy|prophecies		prophecy	prophecy|prophecies		预言				1	0	0	诗歌	arkoth	etha	acath	sûttu	6027	MYTHIC|THOUGHT
+PROPHET	prophet		prophet	prophets		预言者				1	0	0	诗歌	lashëd	ethi	pibang	ala	6035	HOLY|MYTHIC|THOUGHT
+QUEEN	queen		queen	queens		女王				1	1	1	诗歌、音乐、舞蹈	esrel	evala	asháb	odgas	6135	FLOWERY|LEADER|NAME_PEAK
+RING_SOUND				ringing				鸣响		0	1	0	音乐	seng	revé	siña	ungong	6413	MUSIC
+SATIN	satin|satins	satiny	satin	satin	4	缎子	缎子似			1	1	1	诗歌、音乐、舞蹈	gasìs	lesana	smenre	ungxa	6685	FLOWERY|ARTIFICE
+SHEEN	sheen|sheens		sheen|sheens	sheens		光辉				1	1	1	诗歌、音乐、舞蹈	otik	itha	ibu	oko	7002	FLOWERY|LIGHT
+SILK	silk|silks	silken	silk|silken	silk	4	丝	丝			1	1	1	诗歌、音乐、舞蹈	nesteth	yarare	sushsath	egod	7151	FLOWERY|ARTIFICE|ROMANTIC
+SILKY	silkiness|silkinesses	silky	silkiness|silky	silkiness	4	丝般	丝			1	1	1	诗歌、音乐、舞蹈	thebil	amane	desli	ogna	7165	FLOWERY|ARTIFICE|ROMANTIC
+SING	song|songs		song	song|songs|singing		歌		唱		1	1	1	诗歌、音乐、舞蹈	osal	ova	thruni	okum	7228	FLOWERY|MUSIC
+SISTER	sister		sister	sisters		姐妹				1	1	1	诗歌、音乐、舞蹈	anir	betha	lani	bëxo	7241	FLOWERY|NAME_PEAK|FAMILY
+SKIRT_CLOTHING	skirt|skirts		skirt	skirts		裙子				1	1	1	诗歌、音乐、舞蹈	nabreth	ecafe	beksur	ar	7250	FLOWERY|ARTIFICE
+SMILE	smile|smiles		smile	smiles|smiling		微笑		微笑		1	1	1	诗歌、音乐、舞蹈	kal	lali	cañi	uspuk	7410	FLOWERY
+STYLE	style|styles		style|styles	style|styling		风格		称呼		1	1	1	诗歌、音乐、舞蹈	tunur	kifino	gicast	ustgast	8053	FLOWERY
+SWEET	sweetness|sweetnesses	sweet	sweetness|sweet	sweetness	4	甜蜜	甜			1	1	1	诗歌、音乐、舞蹈	tecàk	tira	ciko	xospo	8192	FLOWERY|FOOD
+TOME	tome|tomes		tome|tomes	tomes		典籍				1	0	0	诗歌	melbil	emora	nithim	bossu	8492	OLD|ARTIFICE|THOUGHT
+TULIP	tulip|tulips		tulip|tulips	tulips		郁金香				1	1	1	诗歌、音乐、舞蹈	shilràr	enina	lasiv	tusm	8725	FLOWERY|NATURE
+TWEET				tweeting				啁啾		1	1	1	诗歌、音乐、舞蹈	nilim	pipe	esti	oxung	8771	FLOWERY|NATURE
+VELVET	velvet	velvety	velvet	velvet	4	天鹅绒	柔绒			1	1	1	诗歌、音乐、舞蹈	mirstal	penopu	gostrim	rûxu	8917	FLOWERY
+WATCHFUL	watchfulness	watchful	watchfulness	watchfulness	4	警觉	警觉			1	0	0	诗歌	isden	aletha	staddat	ngustrëk	9105	THOUGHT
+WISP	wisp|wisps	wispy	wisp	wisps	4	缕	小束状			1	1	1	诗歌、音乐、舞蹈	lim	ririli	ulet	xor	9326	FLOWERY|MYSTERY
+WONDER_NOUN	wonder|wonders	wondrous	wonder	wonder	4	奇迹	奇妙			1	1	1	诗歌、音乐、舞蹈	anur	adela	ashi	bagsnub	9348	FLOWERY|MYTHIC
+WONDER_VERB				wondering				惊奇		1	0	0	诗歌	kulal	ibena	cathi	xomu	9361	THOUGHT
+ZEPHYR	zephyr		zephyr	zephyrs		西风				1	1	1	诗歌、音乐、舞蹈	shesam	defiyi	ñithpa	umxox	9520	FLOWERY|WILD
+CAVORT				cavorting				腾跃		1	1	1	诗歌、音乐、舞蹈	nastid	liqui	bihe	smal	9569	FLOWERY|WILD|DANCE|FESTIVAL
+DESSERT	dessert|desserts		dessert	desserts		餐后甜点				1	1	1	诗歌、音乐、舞蹈	tislam	laci	ismir	umsest	9599	FLOWERY|FOOD
+FANCY		fancy	fancy	fanciness	2	幻想	华丽			1	1	1	诗歌、音乐、舞蹈	lemlor	vipa	dastre	smörtuk	9694	FLOWERY
+GENIUS	genius		genius	genius|geniuses		天才				1	0	0	诗歌	kast	ariva	sula	spukom	9741	MAGIC|THOUGHT
+LATHER				lathering				起泡		1	1	1	诗歌、音乐、舞蹈	anban	quíleli	zangur	osno	9809	FLOWERY
+PETAL	petal|petals		petal	petals		花瓣				1	1	1	诗歌、音乐、舞蹈	rithul	líceyi	bese	suslem	9890	FLOWERY|ROMANTIC
+DROPLET	droplet|droplets		droplet	droplets		小滴				1	1	1	诗歌、音乐、舞蹈	óboth	niri	timta	snexå	9900	FLOWERY
+TROT				trotting				快步走		0	0	1	舞蹈	esis	adapi	lofi	anusp	10029	DANCE
+PANTOMIME	pantomime		pantomime	pantomimes|pantomiming		手势		打手势		1	1	1	诗歌、音乐、舞蹈	tetthush	taviti	dinrit	olax	10143	FLOWERY
+INSIGHT	insight|insights	insightful	insight|insightful	insight|insights	2	洞察	洞察			1	0	0	诗歌	lûk	nami	pabat	zodod	10387	THOUGHT|TRUTH
+PLAY PERFORM	play|plays			plays|playing		戏剧		表演		1	1	1	诗歌、音乐、舞蹈	stisträs	quathari	stathra	osles	10910	FLOWERY|FESTIVAL
+FRAGRANCE	fragrance|fragrances	fragrant		fragrances	2	芬芳	芬香			1	1	1	诗歌、音乐、舞蹈	shosêl	camela	adil	mûra	11001	FLOWERY|ROMANTIC|FOOD
+GLITTER	glitter	glittery		glitter|glittering	2	闪光	闪光	闪耀		1	1	1	诗歌、音乐、舞蹈	eser	fecici	pena	dadu	11123	FLOWERY|LIGHT
+SPARKLE	sparkle|sparkles			sparkles|sparkling		闪耀		闪耀		1	1	1	诗歌、音乐、舞蹈	kebul	epeve	tiquo	smaz	11143	FLOWERY|LIGHT
+SAVANT	savant|savants			savants		学者				1	0	0	诗歌	vumom	mequema	enthep	strusnu	11184	THOUGHT
+BELL	bell|bells			bells		铃				0	1	0	音乐	rith	ere	komo	mube	11318	ARTIFICE|MUSIC
+PONDER				pondering				沉思		1	0	0	诗歌	zoz	meco	atem	uztob	11357	PEACE|THOUGHT
+CYCLOPEAN		cyclopean			2		巨石			1	1	1	诗歌、音乐、舞蹈	nguteg	sethere	boldol	ötstux	11410	FLOWERY|PRIMITIVE|OLD|MYTHIC
+LUXURY	luxury|luxuries	luxurious		luxury|luxuries	2	奢侈	豪华			1	1	1	诗歌、音乐、舞蹈	ertal	salore	lelgo	slusa	11511	FLOWERY|WEALTH
+EUPHORIA	euphoria	euphoric		euphoria	2	兴奋	欣快症			1	1	1	诗歌、音乐、舞蹈	râmol	arí	justras	stost	11520	FLOWERY
+SCINTILLATE		scintillating		scintillating	2		闪耀	闪耀		1	1	1	诗歌、音乐、舞蹈	girust	thineli	nicast	spasnom	11527	FLOWERY|LIGHT
+SENSUAL		sensual			2		肉欲			1	1	1	诗歌、音乐、舞蹈	gathil	alana	ula	ozä	11740	FLOWERY|ROMANTIC
+SABLE COLOR		sable			1		深黑			1	1	1	诗歌、音乐、舞蹈	fenok	tuthi	jubu	obosp	11813	FLOWERY|COLOR|DARKNESS
+VENERATE	veneration	venerable		veneration|venerating	2	尊敬	庄严	尊敬		1	1	1	诗歌、音乐、舞蹈	lanzil	obe	onuth	oka	11997	FLOWERY|HOLY|OLD
+TRESS	tress|tresses	tressed		tresses	2	发绺	束发			1	1	1	诗歌、音乐、舞蹈	stëlmith	ìmimi	tiqua	tudo	12320	FLOWERY
+ENSORCEL				ensorceling				施法		1	1	1	诗歌、音乐、舞蹈	mizês	icibe	cenan	uslog	12690	FLOWERY|MAGIC
+SCHOLAR	scholar|scholars	scholarly		scholars	2	学者	博学			1	0	0	诗歌	mishthem	naquina	rushán	mol	12875	THOUGHT
+FABULOUS		fabulous			4		神奇			1	1	1	诗歌、音乐、舞蹈	sankest	elethi	taro	ukke	13048	FLOWERY
+MIRTH	mirth	mirthful		mirth	2	欢笑	愉快			1	1	1	诗歌、音乐、舞蹈	lêgan	aleÿa	mebas	kunam	13278	FLOWERY|GOOD|FESTIVAL
+VISIONARY	visionary			visionaries		先知				1	0	0	诗歌	vanel	ilaya	sekel	tokla	13334	THOUGHT
+ORACLE	oracle	oracular		oracles	4	神谕	神谕			1	0	0	诗歌	som	anetha	ledir	snûn	13339	MYTHIC|THOUGHT
+TRUMPET	trumpet|trumpets		trumpet	trumpets		喇叭				0	1	0	音乐	såkzul	palara	quazo	obô	13703	ARTIFICE|MUSIC
+LIBRARY	library		library	libraries		图书馆				1	0	0	诗歌	koshosh	dethara	adith	ruspdo	13742	THOUGHT|NAME_BUILDING_LIBRARY
+LACONIC		laconic			2		简洁			1	0	1	诗歌、舞蹈	elol	elathi	lopuk	ostra	13806	FLOWERY|SILENCE
+QUIESCENT	quiescence	quiescent		quiescence	2	静止	静止			1	0	1	诗歌、舞蹈	esar	úle	osmah	uspuz	13836	FLOWERY|PEACE|SILENCE
+RETICENT	reticence	reticent		reticence	2	无言	无言			1	0	1	诗歌、舞蹈	zìzcun	tosace	shethbah	aspu	13853	FLOWERY|SILENCE
+SATURNINE	saturninity	saturnine		saturninity	2	忧郁	阴郁			1	0	1	诗歌、舞蹈	vathem	mokathi	themsol	ösle	13860	FLOWERY|SILENCE
+TACITURN		taciturn			2		寡言			1	0	1	诗歌、舞蹈	dubmen	reréthi	tethak	sodsosm	13876	FLOWERY|SILENCE
+FORTUITOUS		fortuitous			2		偶然			1	1	1	诗歌、音乐、舞蹈	gïsstir	layu	daka	bubed	13974	FLOWERY|LUCK
+PLAN	plan			plans|planning		计划		计划		1	0	0	诗歌	ison	nemathe	zapas	buru	14090	THOUGHT|GAMES
+STRATEGY	strategy	strategic		strategy|strategies	4	战略	战略			1	0	0	诗歌	arceth	tiveyè	ormol	ngosteb	14105	THOUGHT|GAMES
+TENEBROUS		tenebrous			2		黑暗			1	1	1	诗歌、音乐、舞蹈	golast	thadaro	geso	bozur	14571	FLOWERY|MYSTERY|DARKNESS
+BELOVED		beloved			2		心爱			1	1	1	诗歌、音乐、舞蹈	arom	icamo	jomsa	oxu	14589	FLOWERY|ROMANTIC
+SUITOR	suitor			suitors		追求者				1	1	1	诗歌、音乐、舞蹈	conngim	riramo	iñi	omzust	14605	FLOWERY|ROMANTIC
+CHERISH				cherishing				珍爱		1	1	1	诗歌、音乐、舞蹈	emad	çòme	isha	komu	15076	FLOWERY|GOOD
+PRISTINE		pristine			4		纯净			1	1	1	诗歌、音乐、舞蹈	maram	liquena	bel	bônes	15210	FLOWERY|NATURE
+TONE	tone|tones			tone|tones|toning		色调		着色		0	1	0	音乐	bal	wamiwi	imbo	zukåx	16437	MUSIC
+LESSON	lesson|lessons			lessons		课				1	0	0	诗歌	kashez	eÿeyo	teme	stung	16614	THOUGHT
+TEACH	teacher			teachers|teaching		教师		教		1	0	0	诗歌	amal	maci	rossu	ungnô	16623	THOUGHT
+ADORE	adoration	adorable		adoration|adoring	2	崇拜	可崇拜	崇拜		1	1	1	诗歌、音乐、舞蹈	salir	emofe	emim	loma	16743	FLOWERY|ROMANTIC
+TRUTH	truth	true		truth|truths	7	真理	真实			1	0	0	诗歌	atol	rena	cusal	ustrul	17021	THOUGHT|GOOD|TRUTH
+EMBRACE	embrace|embraces	embraced		embraces|embracing	2	拥抱	拥抱	拥抱		1	1	1	诗歌、音乐、舞蹈	kurol	thilu	cusith	rombu	17699	FLOWERY|ROMANTIC
+MEANDER		meandering		meandering	2		曲折	蜿蜒		1	1	1	诗歌、音乐、舞蹈	ablish	thefaro	tapstren	tun	17792	FLOWERY
+BEWILDER	bewilderment	bewildering		bewilderment|bewildering	2	困惑	迷惑	迷惑		1	1	1	诗歌、音乐、舞蹈	zutshosh	iÿe	quamun	ostrug	17804	FLOWERY|MYSTERY
+INTRICATE	intricacy|intricacies	intricate		intricacy|intricacies	2	纷乱	复杂			1	1	1	诗歌、音乐、舞蹈	izkil	lida	naspa	sermok	17829	FLOWERY
+POEM	poem			poems		诗				1	1	1	诗歌、音乐、舞蹈	komut	rathè	oli	sam	18498	FLOWERY|THOUGHT
+POETRY	poetry	poetic		poetry	2	诗	诗			1	1	1	诗歌、音乐、舞蹈	dimshas	pila	saquar	tastro	18506	FLOWERY|THOUGHT
+POET	poet			poets		诗人				1	1	1	诗歌、音乐、舞蹈	olnen	athifi	pimra	tozûx	18513	FLOWERY|THOUGHT
+SCRIBE	scribe			scribes|scribing		文书		抄写		1	0	0	诗歌	tathur	kema	dosla	gusno	18521	THOUGHT
+MONK	monk			monks		修道士				1	0	0	诗歌	evud	ete	emung	oddosp	18531	HOLY|THOUGHT
+PHRASE	phrase|phrases			phrases|phrasing		惯用语		措辞		0	1	0	音乐	sokan	etani	gido	obxog	18580	MUSIC
+RHYME	rhyme|rhymes	rhyming		rhyme|rhymes|rhyming	2	韵	押韵	押韵		0	1	0	音乐	nanir	ezo	wisho	osnung	18591	MUSIC
+RHYTHM	rhythm	rhythmic		rhythm|rhythms	2	节奏	有韵律			0	1	1	音乐、舞蹈	irid	théce	bortu	dost	18607	DANCE|MUSIC
+VERSE	verse|verses			verse|verses		诗				0	1	0	音乐	tögum	nicana	godan	ospog	18619	MUSIC
+DRUM VERB				drumming				击鼓		0	1	0	音乐	asdûg	ilila	arad	smusmtä	18629	MUSIC
+AMETHYST	amethyst	amethyst		amethyst|amethysts	1	紫水晶	紫晶			1	1	1	诗歌、音乐、舞蹈	alron	fece	zebna	exost	19002	FLOWERY|COLOR|EARTH
+AQUAMARINE	aquamarine	aquamarine		aquamarine|aquamarines	1	海蓝宝石	海蓝			1	1	1	诗歌、音乐、舞蹈	útost	ÿalùmi	tihsa	ekûng	19016	FLOWERY|COLOR|EARTH
+AZURE		azure			1		蔚蓝			1	1	1	诗歌、音乐、舞蹈	kithäl	naquifa	edlal	ongngu	19037	FLOWERY|COLOR
+BEIGE		beige			1		淡棕色			1	1	1	诗歌、音乐、舞蹈	theb	queci	theñic	uxgol	19043	FLOWERY|COLOR
+SIENNA		sienna			1		赭褐			1	1	1	诗歌、音乐、舞蹈	ecosh	licele	rossi	ugsmu	19071	FLOWERY|COLOR|EARTH
+UMBER		umber			1		棕色			1	1	1	诗歌、音乐、舞蹈	cegol	rabe	shedosh	aluz	19075	FLOWERY|COLOR|EARTH
+CARDINAL_COLOR		cardinal			1		鲜红			1	1	1	诗歌、音乐、舞蹈	luthoz	ìleyo	shigo	somspu	19081	FLOWERY|COLOR
+CARMINE		carmine			1		胭脂红			1	1	1	诗歌、音乐、舞蹈	thastith	venevu	buzñith	suspot	19085	FLOWERY|COLOR
+CERULEAN		cerulean			1		蔚蓝			1	1	1	诗歌、音乐、舞蹈	remang	ife	rosced	kôsnag	19091	FLOWERY|COLOR|SKY
+CHARTREUSE		chartreuse			1		黄绿色			1	1	1	诗歌、音乐、舞蹈	ngusham	etìthi	erquin	ôd	19106	FLOWERY|COLOR
+FUCHSIA		fuchsia			1		品红			1	1	1	诗歌、音乐、舞蹈	sunggor	eceri	gicthosm	slokde	19208	FLOWERY|NATURE|COLOR
+GOLDENROD		goldenrod			1		金黄			1	1	1	诗歌、音乐、舞蹈	thistun	diwi	xaddul	ostrum	19214	FLOWERY|NATURE|COLOR
+HELIOTROPE		heliotrope			1		紫红			1	1	1	诗歌、音乐、舞蹈	köshdes	aniso	cingshu	ôko	19218	FLOWERY|NATURE|COLOR
+LAVENDER		lavender			1		淡紫色			1	1	1	诗歌、音乐、舞蹈	ngefel	inile	deshsul	ume	19222	FLOWERY|NATURE|COLOR
+LILAC	lilac			lilacs		淡紫				1	1	1	诗歌、音乐、舞蹈	náshas	meÿi	shal	dastbu	19244	FLOWERY|NATURE|COLOR
+MAUVE		mauve			1		淡紫色			1	1	1	诗歌、音乐、舞蹈	mëbnith	thavetha	poreb	soxor	19270	FLOWERY|COLOR
+TAUPE		taupe			1		褐灰色			1	1	1	诗歌、音乐、舞蹈	kán	çefetha	upril	stasna	19276	FLOWERY|COLOR
+PERIWINKLE	periwinkle			periwinkles		长春花蓝				1	1	1	诗歌、音乐、舞蹈	thethrus	fira	xiza	ngusna	19310	FLOWERY|NATURE|COLOR
+RUSSET		russet			1		枯叶色			1	1	1	诗歌、音乐、舞蹈	oten	cívira	ubhuth	unum	19337	FLOWERY|COLOR
+SAFFRON	saffron	saffron		saffron	1	藏红花黄	藏红花黄			1	1	1	诗歌、音乐、舞蹈	ushdish	ethithi	shezpa	ongox	19343	FLOWERY|NATURE|COLOR|FOOD
+VERMILION		vermilion			1		朱红			1	1	1	诗歌、音乐、舞蹈	dëngstam	asèle	aszed	ostrob	19371	FLOWERY|COLOR
+LEARN	learning	learned		learning|learning	2	学问	有学问	学习		1	0	0	诗歌	turel	ridethe	cando	sobus	19639	THOUGHT
+WISDOM	wisdom	wise		wisdom	2	智慧	明智			1	0	0	诗歌	dosîm	thadayi	mospar	zare	19660	THOUGHT|TRUTH
+KNOW	knower	knowing		knowing	2	智者	博学	知道		1	0	0	诗歌	musar	ícena	agal	strag	19671	THOUGHT|TRUTH
+KNOWLEDGE	knowledge			knowledge		知识				1	0	0	诗歌	misttar	ipeÿa	fedem	amos	19682	THOUGHT|TRUTH
+REASON	reason			reason|reasoning		理由		推理		1	0	0	诗歌	ograd	rayo	kabár	xonzom	19767	THOUGHT|TRUTH
+FESTIVAL	festival	festive		festivals	2	节	庆祝			1	1	1	诗歌、音乐、舞蹈	korsid	omíva	raqui	êzslust	19782	FLOWERY|DANCE|FESTIVAL|GAMES|NAME_FESTIVAL

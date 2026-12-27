@@ -77,9 +77,7 @@ public:
             previous_->inputs_->refresh_buffer_val = inputs_->refresh_buffer_val;
         // A busy update never makes SDL wait for scheduling feedback. Its
         // next writer transaction drains these scalar requests itself.
-        native_dfhack_queue_render_schedule(
-            inputs_->refresh_buffer_val, inputs_->force_full_display_count,
-            initial_force_full_display_);
+        native_dfhack_queue_render_schedule(*inputs_, initial_force_full_display_);
         std::unique_lock<std::recursive_mutex> writer(
             g_native_dfhack_layer_mutex, std::try_to_lock);
         if (writer.owns_lock()) {
@@ -105,6 +103,16 @@ static void native_dfhack_graphics_display(void *renderer) {
     const auto original = reinterpret_cast<void (*)(void *)>(
         g_native_dfhack_graphics_display_entry.original);
     if (!original) return;
+#ifdef _WIN32
+    if (auto *frame = g_pipeline_paint) {
+        if (renderer != frame->receiver) { frame->failed = true; return; }
+        flame::RenderPhase display(flame::Phase::Display);
+        NativeMapGpuFrame map(renderer);
+        flame::RenderScope native(flame::Phase::GameDisplay);
+        callback.call_native([&] { original(renderer); });
+        return;
+    }
+#endif
     if (g_native_process_exiting.load(std::memory_order_acquire)) {
         callback.call_native([&] { original(renderer); });
         return;
@@ -114,9 +122,21 @@ static void native_dfhack_graphics_display(void *renderer) {
     // pointers with newly published map/text-layer ownership below.
     // Header pinning and scheduling feedback only try the writer lock; a busy
     // producer therefore cannot create a T -> M blocking lock inversion.
-    TranslationStateScope translation;
+    flame::RenderPhase display(flame::Phase::Display);
+    flame::RenderPhase acquire(flame::Phase::DisplayLock);
+    TranslationStateScope translation("共用 · 画面显示 display");
+    acquire.stop();
+    flame::Scope setup("汉化 · 显示缓冲快照与绑定");
     NativeDfhackDisplayOwnershipScope ownership(renderer);
     if (!ownership.valid()) return;
+#ifdef _WIN32
+    if (native_pipeline_needs_redraw.exchange(false, std::memory_order_acq_rel)) {
+        auto *gps = native_graphics();
+        gps->force_full_display_count = std::max<int16_t>(gps->force_full_display_count, 2);
+        g_native_map_target_serial = g_native_map_target_layout = 0;
+    }
+#endif
+    setup.stop();
     {
         struct OverlayReadScope {
             graphicst *previous = g_overlay.bind_render_graphics(native_graphics());
@@ -126,6 +146,7 @@ static void native_dfhack_graphics_display(void *renderer) {
         bind_native_worldgen_display_frame(native_graphics());
         NativeMapGpuFrame map(renderer);
         NativeFortressMapHudDisplayScope fortress_hud;
+        flame::RenderScope native(flame::Phase::GameDisplay);
         callback.call_native([&] { original(renderer); });
     }
     ownership.resume();
@@ -136,6 +157,9 @@ struct NativeDfhackGraphicsOwnershipScope {
     graphicst *previous_selector = native_dfhack_display_inputs_select(nullptr);
     NativeDfhackNativeLayerScope native;
 
+#ifdef _WIN32
+    NativeDfhackGraphicsOwnershipScope() { native_pipeline_reset_resources(); }
+#endif
     ~NativeDfhackGraphicsOwnershipScope() {
         // A native resize may change viewport dimensions without changing
         // the UI grid dimensions. Retire both old frame bindings, including

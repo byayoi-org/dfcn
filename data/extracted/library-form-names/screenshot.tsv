@@ -1,0 +1,12 @@
+row	kind	zh_visible	candidate_not_transcript	components	possible_source	limitation
+1	诗歌形式	诗人之球体	The Orb of Poets	N ORB.0 | Q POET.1	POETRY	POET 只能以 poets 作 Q。orbs 与 poets 双复数，通常重抽。
+2	诗歌形式	缕之风格	The Style of Wisps	N STYLE.0 | Q WISP.1	POETRY	WISP 的 Q 只许 wisps。STYLE 作中心通常排除 styles。
+3	诗歌形式	统治者之开膛者	The Eviscerator of Rulers	N EVISCERATE.0 | Q RULER.1	WAR	VIOLENT 与 LEADER 的交集条件可由战争领域满足。无法单凭词义区分战争题材、组合领域和人物来源。
+4	音乐形式	藏红花黄的论铃铛	The Saffron Bell / The Saffron Bells	A SAFFRON.2 | N BELL.0/1	MUSIC	仅解释颜色和铃。论的来源未确定，不把它强行拆作词条。
+5	音乐形式	闪耀之游戏	The Play of Sparkles / The Play of Sparkling	N PLAY PERFORM.0 | Q SPARKLE.1/8	MUSIC	play 同形异义。默认池可出表演义，GAME 和 PLAY FUN 不在默认池。若 Q 为动名词，中心也可能为复数。
+6	音乐形式	独眼巨人的奢侈	The Cyclopean Luxury / The Cyclopean Luxuries	A CYCLOPEAN.2 | N LUXURY.0/1	MUSIC	cyclopean 是形容词。两组导出中有同构的诗歌形式，不能据此认定是截图原名。
+7	音乐形式	浅表烧焦争斗	The Singed Combat / The Singed Strife	A SINGE.2 | N COMBAT.0 或 STRIFE.0	WAR 等含 VIOLENT 的领域	singed 在通用词表中为浅表烧焦。默认 MUSIC 不含这组搭配。
+8	音乐形式	芬香的惊叹	The Fragrant Wonder	A FRAGRANCE.2 | N WONDER_NOUN.0	MUSIC	wonder 有惊叹和奇迹等译法。默认池无 AMAZE，复数 wonders 在词形上也可用。
+9	音乐形式	丝的薰香	The Silken Incense / The Silky Incense	A SILK.2 或 SILKY.2 | N INCENSE.0/1	MUSIC	两种形容词都可入池，中心还可取 incenses。
+10	音乐形式	主红雀草原	The Cardinal Meadow / The Cardinal Prairie	A CARDINAL_COLOR.2 | N MEADOW.0 或 PRAIRIE.0	MUSIC 或 PAINTING+NATURE	默认 MUSIC 支持 meadow。prairie 可由含自然的组合提供。cardinal 在此槽是颜色，不能反推鸟名。
+11	诗	皱缩魔法与婴儿	The Shriveled Magic and Babies	The [ADJ] [NOUN] and [NAME]	BOOK_ART 第 15 行	SHRIVEL、MAGIC、BABY 可从全词表取得。无引用时 NAME 也替换为 [NOUN]。单复数与引用实值未确定。

@@ -217,6 +217,7 @@ struct NativeDfhackLayerStorage {
 
     std::shared_ptr<NativeDfhackLayerStorage> snapshot() const {
         if (!ready || !graphics) return {};
+        flame::Scope profile("汉化 · DFHack 图层快照");
         auto copy = std::make_shared<NativeDfhackLayerStorage>();
         copy->planes = planes;
         copy->refresh = refresh;
@@ -275,6 +276,7 @@ struct NativeDfhackLayerStorage {
     void cache_translation_input() noexcept {
         translation_content_ready = false;
         if (!ready || !graphics) return;
+        flame::Scope profile("汉化 · DFHack 内容指纹");
         uint64_t fingerprint = 14695981039346656037ULL;
         bool grid_content = false;
         size_t grid_bytes = 0;
@@ -336,6 +338,9 @@ struct NativeDfhackLayerStorage {
         const bool text_content = native_dfhack_text_capture_has_content(graphics.get());
         const auto text_key = native_dfhack_text_capture_key(graphics.get());
         value(text_key);
+        bytes(written.data(), written.size());
+        value(stocks_palette.has_value());
+        if (stocks_palette) value(*stocks_palette);
         const auto unicode = [&](const Plane &plane) {
             value(plane.unicode.size());
             for (const auto &[cell, codepoint] : plane.unicode) {
@@ -351,10 +356,15 @@ struct NativeDfhackLayerStorage {
         for (const auto &popup : realms_popups) {
             value(popup->id);
             value(popup->bounds);
+            bytes(popup->written.data(), popup->written.size());
             for (const auto &plane : popup->planes) {
                 bytes(plane.screen.data(), plane.screen.size());
                 bytes(plane.flags.data(), plane.flags.size()*sizeof(plane.flags[0]));
                 for (const auto &t : plane.textures) bytes(t.data(), t.size()*sizeof(t[0]));
+                for (const auto &pen : plane.artwork_pens) {
+                    value(pen.texture);
+                    value(pen.ch);
+                }
                 unicode(plane);
             }
         }
@@ -459,8 +469,11 @@ static NativeDfhackLayerStorage g_native_dfhack_layer_staging;
 static std::atomic<std::shared_ptr<const NativeDfhackLayerStorage>> g_native_dfhack_layer_published;
 static std::atomic_bool g_native_dfhack_layer_notification_pending{false};
 static std::atomic<uint64_t> g_native_dfhack_layer_retirement{0};
-static constexpr int64_t kNativeDfhackNoRenderRefresh = std::numeric_limits<int64_t>::min();
-static std::atomic<int64_t> g_native_dfhack_render_refresh{kNativeDfhackNoRenderRefresh};
+struct NativeDisplayRefresh {
+    const int32_t *buffer = nullptr;
+    int32_t dimx = 0, dimy = 0, stamp = 0;
+};
+static NativeDisplayRefresh g_native_dfhack_render_refresh;
 static std::atomic<int16_t> g_native_dfhack_render_force{0};
 // The update thread can hold the private writer across an entire DFHack tick.
 // Publish the restored native header before entering that writer so display
@@ -484,6 +497,7 @@ static bool native_dfhack_copy_display_source(graphicst &graphics) noexcept {
 static void native_dfhack_invalidate_display_source() noexcept {
     std::lock_guard<std::mutex> lock(g_native_dfhack_display_source_mutex);
     g_native_dfhack_display_source_ready = false;
+    g_native_dfhack_render_refresh = {};
 }
 
 static uint64_t g_native_dfhack_layer_retired = 0;
@@ -498,9 +512,14 @@ static thread_local graphicst *g_native_dfhack_present_graphics = nullptr;
 static thread_local const NativeDfhackLayerStorage *g_native_dfhack_read_storage = nullptr;
 static thread_local bool g_native_dfhack_callback_writes_pending = false;
 
-static void native_dfhack_queue_render_schedule(int32_t refresh, int16_t force,
+static void native_dfhack_queue_render_schedule(const graphicst &graphics,
         int16_t initial_force) noexcept {
-    g_native_dfhack_render_refresh.store(refresh, std::memory_order_release);
+    {
+        std::lock_guard lock(g_native_dfhack_display_source_mutex);
+        g_native_dfhack_render_refresh = {graphics.screentexpos_refresh_buffer,
+            graphics.dimx, graphics.dimy, graphics.refresh_buffer_val};
+    }
+    const auto force = graphics.force_full_display_count;
     // The display header borrows the producer's existing redraw countdown.
     // Returning that unchanged value as a new request can re-arm a redraw
     // the producer has already consumed while SDL was painting. Only a
@@ -513,10 +532,13 @@ static void native_dfhack_queue_render_schedule(int32_t refresh, int16_t force,
 static void native_dfhack_apply_render_schedule(graphicst &graphics) noexcept {
     // Called under native output ownership. SDL never waits for that owner
     // merely to return its refresh stamp and outstanding redraw requests.
-    const auto refresh = g_native_dfhack_render_refresh.exchange(
-        kNativeDfhackNoRenderRefresh, std::memory_order_acq_rel);
-    if (refresh != kNativeDfhackNoRenderRefresh)
-        graphics.refresh_buffer_val = static_cast<int32_t>(refresh);
+    {
+        std::lock_guard lock(g_native_dfhack_display_source_mutex);
+        const auto refresh = std::exchange(g_native_dfhack_render_refresh, {});
+        if (refresh.buffer && refresh.buffer == graphics.screentexpos_refresh_buffer &&
+                refresh.dimx == graphics.dimx && refresh.dimy == graphics.dimy)
+            graphics.refresh_buffer_val = refresh.stamp;
+    }
     const auto force = g_native_dfhack_render_force.exchange(0, std::memory_order_acq_rel);
     if (force > 0)
         graphics.force_full_display_count = std::max(graphics.force_full_display_count, force);
@@ -650,6 +672,7 @@ static void native_dfhack_layer_abort_active() noexcept;
 static bool native_dfhack_prepare_staging(bool begin = false) {
     const auto *gps = native_graphics_owner();
     if (!gps) return false;
+    flame::Scope profile("汉化 · DFHack 暂存准备");
     native_dfhack_layer_save_active();
     const auto native = native_dfhack_layer_source_binding(*gps);
     const bool start = begin || !g_native_dfhack_layer_staging_pending;
@@ -674,11 +697,15 @@ static void native_dfhack_publish_staging() noexcept {
     if (s.page_revision != native_dfhack_layer_page_revision() ||
             g_native_dfhack_layer_retired !=
                 g_native_dfhack_layer_retirement.load(std::memory_order_acquire)) return;
+    flame::ProducerScope profile("汉化 · DFHack 图层发布");
     try {
         s.cache_translation_input();
         s.revision = ++g_native_dfhack_layer_revision;
         auto frame = s.snapshot();
-        if (!frame) return;
+        if (!frame) {
+            g_native_dfhack_layer_published.store({}, std::memory_order_release);
+            return;
+        }
         g_native_dfhack_layer_published.store(std::move(frame), std::memory_order_release);
         std::swap(g_native_dfhack_layer_storage, s);
         g_native_dfhack_layer_staging_pending = false;
@@ -686,7 +713,9 @@ static void native_dfhack_publish_staging() noexcept {
         g_native_dfhack_callback_writes_pending = false;
         g_native_dfhack_layer_notification_pending.store(true, std::memory_order_release);
     } catch (...) {
-        // Keep the last owned publication if this frame could not be frozen.
+        // Even an identical page can have just closed its last popup. The
+        // preceding source is not a substitute for a failed publication.
+        g_native_dfhack_layer_published.store({}, std::memory_order_release);
     }
 }
 
@@ -782,7 +811,9 @@ public:
             // existing T -> M boundary protects those shared pointer fields.
             native_translation_.emplace();
 #endif
+            flame::Scope profile("汉化 · 获取 DFHack 图层写锁 · 绑定");
             lock_ = std::unique_lock<std::recursive_mutex>(g_native_dfhack_layer_mutex);
+            profile.rename("汉化 · DFHack 私有输出绑定");
             if (g_native_process_exiting.load(std::memory_order_acquire)) return;
             native_read_.emplace();
             native_dfhack_retire_writer_storage();
@@ -810,6 +841,7 @@ public:
     }
     ~NativeDfhackLayerWriteScope() {
         if (!installed_) return;
+        flame::Scope profile("汉化 · DFHack 私有输出保存与还原");
         save_private();
         restore_native();
         native_dfhack_apply_render_schedule(*native_);
@@ -820,6 +852,7 @@ public:
         if (!active_ && !g_native_dfhack_layer_frame_depth &&
                 g_native_dfhack_layer_commit_pending) native_dfhack_publish_staging();
         lock_.unlock();
+        profile.rename("汉化 · DFHack 图层提交通知");
         native_dfhack_notify_commit();
     }
     bool valid() const noexcept { return installed_ || (active_ && !active_->paused_); }
@@ -905,7 +938,9 @@ public:
 #ifndef _WIN32
             native_translation_.emplace();
 #endif
+            flame::Scope profile("汉化 · 获取 DFHack 图层写锁 · 事务");
             lock_ = std::unique_lock<std::recursive_mutex>(g_native_dfhack_layer_mutex);
+            profile.rename("汉化 · DFHack 图层事务准备");
             if (g_native_process_exiting.load(std::memory_order_acquire)) return;
             native_read_.emplace();
             native_dfhack_retire_writer_storage();
@@ -931,6 +966,7 @@ public:
         if (NativeDfhackLayerWriteScope::in_progress()) g_native_dfhack_layer_commit_pending = true;
         else native_dfhack_publish_staging();
         lock_.unlock();
+        flame::Scope profile("汉化 · DFHack 图层提交通知");
         native_dfhack_notify_commit();
     }
     bool valid() const noexcept { return entered_; }
@@ -943,6 +979,7 @@ public:
     explicit NativeDfhackNativeLayerScope(bool synchronize = true) noexcept
         : scope_(NativeDfhackLayerWriteScope::active_), synchronize_(synchronize) {
         if (!scope_) return;
+        flame::Scope profile("汉化 · DFHack 切回原版输出");
         if (synchronize_) {
             scope_->native_layout_dirty_ = true;
             native_dfhack_gpu_suspend();
@@ -955,6 +992,7 @@ public:
     }
     ~NativeDfhackNativeLayerScope() {
         if (!scope_) return;
+        flame::Scope profile("汉化 · DFHack 恢复私有输出");
         if (!--scope_->paused_) {
             try {
                 // Native rendering can resize or replace its buffers. These

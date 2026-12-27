@@ -85,7 +85,17 @@ inline const unsigned char *native_graphics_texture_tail(const graphicst &gps) {
 
 inline void native_copy_graphics_header(void *destination, const graphicst &source) {
 #ifdef _WIN32
-    std::memcpy(destination, &source, native_graphics_tail_offset);
+    // Only the SDL helpers own cached_texturest. They can promote a Surface
+    // to a Texture while the producer is preparing its next UI layer. Even
+    // copying these unused bytes would race that promotion. Native selectors
+    // (and the credits reader) address the original cache directly.
+    constexpr auto cache = offsetof(graphicst, tex);
+    constexpr auto commands = offsetof(graphicst, texblits);
+    auto *out = static_cast<unsigned char *>(destination);
+    std::memcpy(out, &source, cache);
+    std::memset(out + cache, 0, commands - cache);
+    std::memcpy(out + commands, reinterpret_cast<const unsigned char *>(&source) + commands,
+        native_graphics_tail_offset - commands);
     std::memcpy(static_cast<unsigned char *>(destination) + native_graphics_tail_offset,
         native_graphics_texture_tail(source), sizeof(graphicst) - native_graphics_tail_offset);
 #else

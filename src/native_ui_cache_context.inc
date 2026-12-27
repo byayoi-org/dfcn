@@ -988,6 +988,7 @@ std::optional<std::string> Overlay::native_embark_civilization_cache_context() c
 
 static std::optional<std::string> native_ui_layer_cache_context(
         const NativeUiLayerStorage &layer) {
+    dfcn::flame::Scope profile_scope("native_ui_layer_cache_context");
 #ifdef _WIN32
     if (&layer == &g_native_fortress_popup_layer) return std::nullopt;
 #endif
@@ -1131,6 +1132,7 @@ static std::optional<std::string> native_ui_layer_cache_context(
 }
 
 static std::optional<std::string> native_main_ui_cache_context() {
+    dfcn::flame::Scope profile_scope("native_main_ui_cache_context");
     // These independently owned records can recover text absent from the
     // current grid. Their complete rich semantic graphs have no comparator
     // here, so they keep the existing rendering path.

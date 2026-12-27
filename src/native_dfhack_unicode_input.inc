@@ -231,8 +231,8 @@ static void release_native_dfhack_ime() {
     g_native_dfhack_ime_positioned = false;
 }
 
-static void update_native_dfhack_ime(SDL_Renderer *renderer) {
-    const auto frame = native_dfhack_published_frame();
+static void update_native_dfhack_ime(SDL_Renderer *renderer,
+        const std::shared_ptr<const NativeDfhackLayerStorage> &frame) {
     if (!frame || frame->page_revision != native_dfhack_layer_page_revision() ||
             !frame->text_cursor || !frame->graphics || !SDL_GetKeyboardFocus() ||
             native_dfhack_switch_disabled()) {

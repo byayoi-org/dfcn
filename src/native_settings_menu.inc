@@ -115,7 +115,8 @@ public:
     }
 };
 
-static constexpr size_t kNativeSettingsMenuOptionCount = 11;
+static constexpr size_t kNativeSettingsFixedRows = static_cast<size_t>(SettingsAction::MouseCoordinates);
+static constexpr size_t kNativeSettingsMenuOptionCount = static_cast<size_t>(SettingsAction::Count);
 enum class NativeSettingsExport { None, Blueprint, GameInfo };
 
 struct NativeSettingsMenuCaption {
@@ -142,32 +143,31 @@ struct NativeSettingsMenuState {
     bool result_page() const { return export_result != NativeSettingsExport::None || journal_error; }
     size_t row_count() const {
         if (riding) return std::min<size_t>(native_riding_menu_snapshot().count,kNativeSettingsMenuOptionCount);
-        return result_page() ? 1 : 7 + (native_mouse_coordinates_available() ? 1 : 0) +
+        return result_page() ? 1 : kNativeSettingsFixedRows + (native_mouse_coordinates_available() ? 1 : 0) +
             (native_map_preview_available() ? 1 : 0) + (native_riding_available() ? 1 : 0) +
             (native_journal_action() ? 1 : 0);
     }
-    int row_action(size_t row) const {
-        if (result_page() || row >= row_count()) return -1;
-        if (row < 7) return static_cast<int>(row);
-        size_t next = 7;
-        if (native_mouse_coordinates_available() && row == next++) return 7;
-        if (native_map_preview_available() && row == next++) return 8;
-        if (native_riding_available() && row == next++) return 9;
-        return 10;
+    SettingsAction row_action(size_t row) const {
+        if (result_page() || row >= row_count()) return SettingsAction::Close;
+        if (row < kNativeSettingsFixedRows) return static_cast<SettingsAction>(row);
+        size_t next = kNativeSettingsFixedRows;
+        if (native_mouse_coordinates_available() && row == next++) return SettingsAction::MouseCoordinates;
+        if (native_map_preview_available() && row == next++) return SettingsAction::MapPreview;
+        if (native_riding_available() && row == next++) return SettingsAction::Riding;
+        return SettingsAction::Journal;
     }
 };
 static NativeSettingsMenuState g_native_settings_menu;
 static NativeUiLayerStorage g_native_settings_menu_layer;
 static NativeInfoCapturedText g_native_settings_menu_text;
-static constexpr std::array<std::string_view, kNativeSettingsMenuOptionCount + 1> kNativeSettingsMenuSources{
+static constexpr std::string_view kNativeSettingsMenuSources[]{
     "Chinese translation", "Toggle Chinese / English", "Toggle simplified / traditional",
     "Toggle language transliteration", "Toggle DFHack (installed only)", "Reload Chinese translation",
-    "Export whole map (all known levels)", "Export game info", "Toggle mouse coordinates",
-    "Toggle map preview", "Fortress riding"};
-static constexpr std::array<std::string_view, kNativeSettingsMenuOptionCount + 1> kNativeSettingsMenuLabels{
+    "Export whole map (all known levels)", "Export game info"};
+static constexpr std::string_view kNativeSettingsMenuLabels[]{
     "汉化设置", "切换中英文", "切换繁简体", "切换四族语言音译",
     "开关 DFHack（需已安装 DFHack）", "重载汉化", "导出整张地图（全部已知层）",
-    "输出游戏信息", "开关鼠标坐标显示", "开关地图预览", "要塞骑乘：管理坐骑"};
+    "输出游戏信息"};
 
 static void native_settings_menu_close() {
     auto &menu = g_native_settings_menu;
@@ -224,17 +224,21 @@ static void native_settings_menu_prepare() try {
     auto *owner = native_graphics_owner();
     const auto &bindings = native_settings_menu_bindings();
     const auto ui = native_ui_settings();
-    // Share adjacent button borders on short grids as optional mods add rows.
-    const int row_stride = owner && owner->dimy < 4 + 3 * static_cast<int>(menu.row_count()) ? 2 : 3;
-    const bool result_page = menu.result_page();
-    const int regular_height = 7 + row_stride * (static_cast<int>(menu.row_count()) - 1);
-    const bool share_panel_border = owner && owner->dimy < regular_height;
-    const int height = result_page ? 13 : regular_height - (share_panel_border ? 2 : 0);
     if (!owner || !owner->screen || !owner->screen_top ||
             owner->dimx < 36 || owner->dimx > 1000 ||
-            owner->dimy < height || owner->dimy > 1000 ||
+            owner->dimy > 1000 ||
             !bindings.ready() || !ui || !g_native_help_layer.native_renderer ||
             !g_native_help_layer.renderer || native_dfhack_layer_write_active(owner)) return;
+    // Share borders on short grids. With all extensions, 12 buttons fit
+    // exactly in 25 rows if we omit the title and use both panel borders.
+    const int count = static_cast<int>(menu.row_count());
+    const int row_stride = owner->dimy < 4 + 3 * count ? 2 : 3;
+    const int buttons_height = 3 + row_stride * (count - 1);
+    const int spare = owner->dimy - buttons_height;
+    const bool result_page = menu.result_page();
+    const int height = result_page ? 13 : buttons_height + (spare >= 4 ? 4 : spare >= 2 ? 2 : 0);
+    const int first_row = result_page ? 9 : spare >= 4 ? 3 : spare >= 2 ? 2 : 0;
+    if (owner->dimy < height) return;
 
     auto &layer = g_native_settings_menu_layer;
     layer.ready = false;
@@ -248,7 +252,6 @@ static void native_settings_menu_prepare() try {
     grid->use_old_16_colors = true;
     const int width = std::min(menu.riding ? 76 : 44, owner->dimx - 2);
     menu.panel = {(owner->dimx - width) / 2, (owner->dimy - height) / 2, width, height};
-    const int first_row = result_page ? 9 : share_panel_border ? 2 : 3;
     for (size_t i = 0; i < menu.row_count(); ++i)
         menu.rows[i] = {menu.panel.x + 2,
             menu.panel.y + first_row + static_cast<int>(i) * row_stride,
@@ -283,7 +286,7 @@ static void native_settings_menu_prepare() try {
         menu.captions.push_back({box, std::string(source), std::string(target)});
     };
     const bool game_info_result = menu.export_result == NativeSettingsExport::GameInfo;
-    caption({menu.panel.x + 1, menu.panel.y + 1, menu.panel.w - 2, 1},
+    if (first_row) caption({menu.panel.x + 1, menu.panel.y + 1, menu.panel.w - 2, 1},
         menu.riding ? native_riding_menu_snapshot().english :
             menu.journal_error ? "Journal" : game_info_result ? "Game info export" :
             result_page ? "Terrain blueprint export" : kNativeSettingsMenuSources[0],
@@ -321,30 +324,36 @@ static void native_settings_menu_prepare() try {
         const auto &button = menu.hovered == static_cast<int>(i)
             ? ui->texpos_selected_intro_button : ui->texpos_unselected_intro_button;
         skin.nineslice(row, button.data());
+        const SDL_Rect box{row.x + 1, row.y + 1, row.w - 2, 1};
         if (menu.riding) {
             const auto &entry = native_riding_menu_snapshot().rows[i];
-            caption({row.x + 1,row.y + 1,row.w - 2,1},entry.english,entry.chinese);
+            caption(box, entry.english, entry.chinese);
             continue;
         }
-        const int action = menu.row_action(i);
-        if (action == 10) {
+        const auto action = menu.row_action(i);
+        if (action == SettingsAction::Journal) {
             const auto *extension = native_journal_action();
-            caption({row.x + 1,row.y + 1,row.w - 2,1},extension->english,extension->chinese);
-            continue;
+            caption(box, extension->english, extension->chinese);
+        } else if (action == SettingsAction::Riding) {
+            caption(box, "Fortress riding", "要塞骑乘：管理坐骑");
+        } else if (action == SettingsAction::Flamegraph) {
+            const bool on = flame::enabled.load();
+            caption(box, on ? "Flame graph capture: ON" : "Flame graph capture: OFF",
+                on ? "火焰图采集：开" : "火焰图采集：关");
+        } else if (action == SettingsAction::MouseCoordinates) {
+            const bool on = native_mouse_coordinates_enabled();
+            caption(box, on ? "Mouse coordinates: ON" : "Mouse coordinates: OFF",
+                on ? "鼠标坐标显示：开" : "鼠标坐标显示：关");
+        } else if (action == SettingsAction::MapPreview) {
+            const bool on = native_map_preview_enabled();
+            caption(box, on ? "Map preview: ON" : "Map preview: OFF",
+                on ? "地图预览：开" : "地图预览：关");
+        } else if (action == SettingsAction::Close) {
+            caption(box, "Close", "关闭");
+        } else {
+            const size_t index = static_cast<size_t>(action) + 1;
+            caption(box, kNativeSettingsMenuSources[index], kNativeSettingsMenuLabels[index]);
         }
-        const bool coordinates = action == 7;
-        const bool preview = action == 8;
-        caption({row.x + 1, row.y + 1, row.w - 2, 1},
-            coordinates ? (native_mouse_coordinates_enabled()
-                ? "Mouse coordinates: ON" : "Mouse coordinates: OFF") :
-            preview ? (native_map_preview_enabled()
-                ? "Map preview: ON" : "Map preview: OFF") :
-            result_page ? "Close" : kNativeSettingsMenuSources[action + 1],
-            coordinates ? (native_mouse_coordinates_enabled()
-                ? "鼠标坐标显示：开" : "鼠标坐标显示：关") :
-            preview ? (native_map_preview_enabled()
-                ? "地图预览：开" : "地图预览：关") :
-            result_page ? "关闭" : kNativeSettingsMenuLabels[action + 1]);
     }
     grid->top_in_use = owner->top_in_use;
     layer.ready = true;
@@ -424,21 +433,22 @@ bool Overlay::settings_menu_event(const SDL_Event &event) {
                 if (row >= 0) native_riding_select(static_cast<size_t>(row));
                 return true;
             }
-            const int action = row >= 0 ? menu.row_action(static_cast<size_t>(row)) : -1;
-            if (action == 10) {
+            const auto action = row >= 0 ? menu.row_action(static_cast<size_t>(row)) : SettingsAction::Close;
+            if (action == SettingsAction::Journal) {
                 menu.journal_pending = true;
                 menu.hits_ready = false;
                 return true;
             }
-            if (action == 5 || action == 6) {
-                menu.export_pending = action == 6 ? NativeSettingsExport::GameInfo : NativeSettingsExport::Blueprint;
+            if (action == SettingsAction::Blueprint || action == SettingsAction::GameInfo) {
+                menu.export_pending = action == SettingsAction::GameInfo
+                    ? NativeSettingsExport::GameInfo : NativeSettingsExport::Blueprint;
                 menu.hits_ready = false;
                 return true;
             }
             // Close before an action can invalidate a font or reload resources.
             // Keep the matching mouse release consumed after this modal ends.
             native_settings_menu_close();
-            if (action >= 0) run_settings_menu_action(action);
+            if (action != SettingsAction::Close) run_settings_menu_action(action);
         }
         return true;
     }
