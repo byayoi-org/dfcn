@@ -243,8 +243,8 @@ if (document.page && document.page->kind == NativeHistoryPageKind::CollectionInt
                     form == 1 ? NativeHistoryObjectKind::Music : NativeHistoryObjectKind::Poem, value);
                 if (!work) return std::nullopt;
                 if (!work->empty()) {
-                    key = type == 11 ? "held a competition involving {b}" : form == 2 ?
-                        "held a recital of {b}" : "held a performance of {b}";
+                    key = type == 11 ? "Native history held form competition {s}" : form == 2 ?
+                        "Native history held form recital {s}" : "Native history held form performance {s}";
                     fields = {*work};
                 } else {
                     key = type == 11 ? form == 0 ? "held a dance competition" : form == 1 ?
@@ -253,10 +253,7 @@ if (document.page && document.page->kind == NativeHistoryPageKind::CollectionInt
                     // This branch retains the native dance producer's explicit
                     // performance phrase when its non-sentinel form vanished.
                     if (type == 10 && form == 0 && value != -1) {
-                        auto dance = term("a dance");
-                        if (!dance) return std::nullopt;
-                        key = "held a performance of {b}";
-                        fields = {*dance};
+                        key = "Native history held dance performance";
                     }
                 }
             } else if (type == 10 && kind == 3) {

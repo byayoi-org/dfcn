@@ -25,12 +25,15 @@ Result semantic(const NativeHistoryName &name, const EnglishCharacterNames &lexi
     if (!name.has_name) {
         issue(Status::MissingInput, {}, "Missing native river name"); return out;
     }
-    const bool site = kind == InputKind::SiteSlots;
+    const bool art = kind == InputKind::ArtFormSlots;
+    const bool site = kind == InputKind::SiteSlots || art;
     const bool has_front = present(0) && present(1);
     const bool has_nominal = present(5) || (site && present(4));
     const bool has_front_word = present(0) || present(1);
     const bool has_adjective = present(2) || present(3);
     if (!name.first_name.empty() || !name.nickname.empty() ||
+        (art && (name.type < 44 || name.type > 46 || has_front_word || !present(5) ||
+            (!present(2) && !present(6)) || (present(3) && !present(2)))) ||
         (!site && (present(0) != present(1) || (present(3) && !present(2)))) ||
         (kind == InputKind::NativeSlots &&
          (name.type != 20 ||
@@ -51,13 +54,37 @@ Result semantic(const NativeHistoryName &name, const EnglishCharacterNames &lexi
         // A site owns each selected WORD/POS independently of its role.
         // River generation's restricted pools cannot reject those choices
         // (e.g. a noun modifier or a gerund nominal head).
-        if (site ? word.part_of_speech < 0 || word.part_of_speech > 8 :
+        // A witnessed empty-pool H can use a visible verb form. It is
+        // never admitted to the ordinary English H pool on that account.
+        const bool any_pos = site && (!art || slot == 4);
+        if (any_pos ? word.part_of_speech < 0 || word.part_of_speech > 8 :
                 !native_slot_pos(slot, word.part_of_speech)) {
             issue(Status::InvalidSlots, {slot}, "POS is not licensed for this native slot"); return out;
         }
         meanings[slot] = slot == 5 && !required_head.empty() ? std::string(required_head) : meaning(word);
+        if (art && meanings[slot].empty()) {
+            issue(Status::MissingInput, {slot}, "No known meaning for this art-form WORD/POS");
+            return out;
+        }
         out.senses[slot] = lexicon.resolve_native_senses(word.id, word.part_of_speech,
             word.english_form, meanings[slot]);
+        // The form vocabulary binds this noun to the water sense, not
+        // the homographic mechanical spring used by personal names.
+        if (art && word.id == "SPRING_NOUN" && word.part_of_speech <= 1) {
+            out.senses[slot].clear();
+            if (const auto water = lexicon.geography_sense(
+                    word.english_form, word.part_of_speech, meanings[slot]))
+                out.senses[slot].push_back({water->key, word.id, word.english_form, word.part_of_speech});
+        }
+        if (art && slot == 4 && word.part_of_speech == 7) {
+            // An exceptional visible past participle retains its result
+            // sense even if no H-N construction is licensed.
+            if (const auto state = lexicon.geography_sense(
+                    word.english_form, word.part_of_speech, meanings[slot]);
+                    state && state->result_state && std::any_of(out.senses[slot].begin(),
+                        out.senses[slot].end(), [&](const auto &sense) { return sense.key == state->key; }))
+                meanings[slot] = state->full;
+        }
     }
     if (has_front) out.structure.front = Compound{0, 1};
     else if (site && has_front_word) out.structure.single_front = present(0) ? 0 : 1;
@@ -81,8 +108,12 @@ Result semantic(const NativeHistoryName &name, const EnglishCharacterNames &lexi
     const auto compound = [&](Compound node) {
         auto selected = select_compound(node, Policy::FullSurname);
         std::string result;
+        if (art && selected.composition.direct_head_begin == std::string::npos)
+            selected = select_compound(node, Policy::DirectHead);
+        if (art) out.head_root_begin = selected.composition.classified()
+            ? selected.composition.direct_head_begin : meanings[node.left].size();
         if (selected.composition.classified()) result = selected.composition.text;
-        else if (node.right == 5 && !required_head.empty()) {
+        else if (node.right == 5 && (art || !required_head.empty())) {
             // Unlicensed H-N pair: keep the modifier and the owner's noun meaning.
             result = (meanings[node.left].empty() ? source_word(node.left) : meanings[node.left])
                 + meanings[5];
@@ -167,6 +198,15 @@ Result semantic(const NativeHistoryName &name, const EnglishCharacterNames &lexi
             if (chosen.classified()) {
                 const auto &native_head = chosen.reversed ? chosen.left_sense : chosen.right_sense;
                 std::erase_if(head_senses, [&](const auto &sense) { return sense.key != native_head; });
+            } else if (art && head_senses.size() > 1) {
+                // An unlicensed H-N fell back to N's ordinary meaning.
+                // Q may not silently change that choice to another sense.
+                const auto &n = name.words[context_slot];
+                const auto ordinary = lexicon.geography_sense(
+                    n.english_form, n.part_of_speech, meanings[context_slot]);
+                std::erase_if(head_senses, [&](const auto &sense) {
+                    return !ordinary || sense.key != ordinary->key;
+                });
             }
         }
         auto selected = lexicon.surname_compose_typed(out.senses[6], head_senses, Policy::Title22z,

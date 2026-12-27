@@ -4069,6 +4069,14 @@ companion {n}	同伴{n}	participant
 {p} was made a symbol by {a}	{a}将{p}定为象征	event
 Native history held story {e}	讲述了以下往事：「{e}」	action
 Native history telling story {e}	讲述往事：「{e}」	clause
+Native history held form recital {s}	举行了“{s}”诗歌朗诵会	clause
+Native history held form performance {s}	举行了“{s}”表演	clause
+Native history held form competition {s}	举行了“{s}”比赛	clause
+Native history held dance performance	举行了舞蹈表演	clause
+Native history form recital {s}	“{s}”诗歌朗诵	clause
+Native history form performance {s}	“{s}”表演	clause
+Native history form {s} created by {n}	{n}创立了“{s}”	clause
+Native history form {s} created in {p} by {n}	{n}在{p}创立了“{s}”	clause
 an unknown party	身份不明的一方	term
 animated {s}	复活的{s}	participant
 a single {s}	独自行动的{s}	participant

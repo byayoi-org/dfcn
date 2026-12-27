@@ -2,6 +2,57 @@
 // The story branch supplies a complete history event, including any breaks
 // and related records the event's formatter appends.
 // Provenance, complete switches and suppliers: data/extracted/activity-detail.
+static int32_t activity_description_form_type(std::string_view description) {
+    if (description.find("The rules of the form are applied by poets") != description.npos ||
+            description.find("The form guides poets during improvised performances") != description.npos)
+        return 44;
+    if (description.find("The rules of the form are applied by composers") != description.npos ||
+            description.find("The form guides musicians during improvised performances") != description.npos)
+        return 45;
+    if (description.find("The rules of the form are applied by choreographers") != description.npos ||
+            description.find("The form guides dancers during improvised performances") != description.npos)
+        return 46;
+    return 0;
+}
+
+static int32_t activity_work_form_type(std::string_view work, std::string_view description) {
+    // Each performed work is immediately followed by its own form's [B]
+    // paragraph. A dance can then append another work/form pair for music
+    // and another for poetry. Never classify all of them by the heading.
+    constexpr std::string_view marker = "is an example of ";
+    const auto at = work.rfind(marker);
+    const auto identity = std::min(description.find(" is a "), description.find(" is an "));
+    if (at == work.npos || identity == description.npos || !identity) return 0;
+    const auto name = description.substr(0, identity);
+    const auto field = work.substr(at + marker.size());
+    if (field.size() <= name.size() || field[name.size()] != '.' ||
+            !template_literal_at(field, 0, name, true)) return 0;
+    return activity_description_form_type(description);
+}
+
+static ActivityDanceLinks activity_dance_links(const NativeActivityDetailDocument &document, size_t dance) {
+    ActivityDanceLinks links;
+    // 15c297c/15c2a2f: music first, lyrics second, each with an
+    // optional work record immediately BEFORE its own form description.
+    for (size_t i = dance + 1; i < document.paragraphs.size(); ++i) {
+        const auto &description = document.paragraphs[i].source;
+        const auto type = activity_description_form_type(description);
+        if (type == 46 || (type == 45 && !links.music_form.empty())) break;
+        if (!type) continue;
+        const auto at = std::min(description.find(" is a "), description.find(" is an "));
+        if (at == description.npos || !at) continue;
+        auto &name = type == 45 ? links.music_form : links.poetic_form;
+        name = std::string_view(description).substr(0, at);
+        const std::string_view work = document.paragraphs[i - 1].source;
+        if (activity_work_form_type(work, description) == type) {
+            auto &title = type == 45 ? links.music_work : links.poem_work;
+            title = trim_view(work.substr(0, work.rfind("is an example of ")));
+        }
+        if (type == 44) break;
+    }
+    return links;
+}
+
 std::optional<std::string> Overlay::translate_activity_detail_paragraph(
         std::string_view raw, bool heading) const {
     const std::string source = normalize_utterance(raw);
@@ -147,8 +198,16 @@ void Overlay::append_activity_detail_matches(std::vector<std::string> &screen_ro
             if (index == 0) translated = TranslationResult::translated(source, *heading, "activity heading");
             else if (story.usable()) translated = std::move(story);
             else if (poetry) translated = translate_poetic_form_description_result(source);
+            else if (!document->story && activity_description_form_type(source) == 46) {
+                const auto links = activity_dance_links(*document, index);
+                translated = translate_dance_form_paragraph_result(source, true, nullptr, &links);
+            }
             else if (!document->story) {
-                if (auto target = translate_activity_detail_paragraph(source))
+                NativeFormDescription form;
+                if (index + 1 < document->paragraphs.size() && has_written_work_form_example(source))
+                    form.name_type = activity_work_form_type(source, document->paragraphs[index + 1].source);
+                if (auto target = form.name_type ? translate_written_work_paragraph(source, true, -1, &form)
+                                                 : translate_activity_detail_paragraph(source))
                     translated = TranslationResult::translated(source, *target, "activity detail");
             }
         } catch (const TranslationWorkLimit &) {

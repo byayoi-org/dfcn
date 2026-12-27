@@ -3,7 +3,7 @@
 #include "native_history_schedule.inc"
 static bool capture_native_history_occasion(NativeHistoryEventData &event,
         decltype(NativeHistoryEventData::fields) &fields,
-        decltype(NativeHistoryEventData::references) &references) {
+        decltype(NativeHistoryEventData::references) &references, bool form_title = false) {
     const uintptr_t base = native_history_profile_base();
     const int32_t entity_id = fields.at("entity").front(), occasion_id = fields.at("occasion").front();
     const uintptr_t entity = native_history_find_subject(base, NativeHistoryObjectKind::Entity, entity_id);
@@ -45,7 +45,9 @@ static bool capture_native_history_occasion(NativeHistoryEventData &event,
         const auto kind = form_type == 0 ? NativeHistoryObjectKind::Dance :
             form_type == 1 ? NativeHistoryObjectKind::Music : NativeHistoryObjectKind::Poem;
         if (!native_history_form_reference(event, kind, value)) return false;
+        if (form_title) return true; // +d8 has no feature list or competitors.
     }
+    if (form_title) return false;
     if (event.native_type == 82 && type == 9) {
         std::string species;
         if (!capture_native_history_creature_label(base, static_cast<int16_t>(value),

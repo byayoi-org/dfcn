@@ -37,6 +37,29 @@ static bool capture_native_history_subject_title_fields(const void *event,
                 !field("entity", 0x28) || !field("histfig", 0x2c)) return false;
         reference("entity", NativeHistoryObjectKind::Entity);
         reference("histfig", NativeHistoryObjectKind::Figure);
+    } else if (type == 81 || type == 82 || (type >= 90 && type <= 93)) {
+        // +d8 titles own the actual form/work ID. Their English "creation
+        // of ..." and "performance of ..." fields are not book templates.
+        const bool scheduled = type == 81 || type == 82;
+        const size_t place = scheduled ? 0x34 : 0x30;
+        if (!field("site", place) || !field("region", place + 4) || !field("layer", place + 8))
+            return false;
+        if (title.fields.at("site").front() != -1) reference("site", NativeHistoryObjectKind::Site);
+        else if (title.fields.at("region").front() != -1) reference("region", NativeHistoryObjectKind::Region);
+        else reference("layer", NativeHistoryObjectKind::Underground);
+        if (scheduled) {
+            if (!field("entity", 0x28) || !field("occasion", 0x2c) || !field("schedule", 0x30) ||
+                    !capture_native_history_occasion(title, title.fields, title.references, true) ||
+                    !title.fields.at("schedule_present").front()) return false;
+            reference("entity", NativeHistoryObjectKind::Entity);
+        } else {
+            if (!field("creator", 0x28) || !field("form", 0x2c)) return false;
+            reference("creator", NativeHistoryObjectKind::Figure);
+            using Kind = NativeHistoryObjectKind;
+            static constexpr Kind kinds[]{Kind::Poem, Kind::Music, Kind::Dance, Kind::WrittenContent};
+            if (!native_history_form_reference(title, kinds[type - 90], title.fields.at("form").front()))
+                return false;
+        }
     } else if (type == 2 || type == 44 || type == 95 || type == 98) {
         auto fields = snapshot_native_history_event(event, context);
         if (!fields || fields->fields.contains("snapshot.incomplete")) return false;

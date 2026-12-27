@@ -1248,10 +1248,9 @@ std::optional<std::string> Overlay::translate_legends_nested(
                 break;
             case 'p':
                 if (mode == "p:art-form") {
-                    // Written works name poetry, music or dance forms here.
-                    // Share their semantic title grammar with preferences;
-                    // a place field can legitimately preserve English text.
-                    target = translate_creative_title(part);
+                    // A detached example sentence lacks the work genre.
+                    // Its form reference still must not become a book title.
+                    target = translate_art_form_name(part, 0);
                 } else if (mode == "p:experiment-site") {
                     target = translate_site_reference(part, true);
                     if (!translation_complete_with_native_nicknames(target, part))

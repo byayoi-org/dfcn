@@ -165,6 +165,13 @@ static std::optional<int32_t> announcement_written_work_type(std::string_view pa
     return std::nullopt;
 }
 
+static int announcement_art_form_type(std::string_view pattern) {
+    if (pattern.ends_with(" an improvised recital of {e}.")) return 44;
+    if (pattern.ends_with(" improvised music, {e}.")) return 45;
+    if (pattern.ends_with(" an improvised dance, {e}.")) return 46;
+    return 0;
+}
+
 std::optional<std::string> Overlay::translate_adventure_action_choice(
         std::string_view source, const std::vector<int> &source_colors,
         std::vector<int> &target_colors, const NativePerformanceChoice *native_choice) const {
@@ -183,6 +190,9 @@ std::optional<std::string> Overlay::translate_adventure_action_choice(
         target_colors.assign(codepoints.size(), source_colors.front());
         return target;
     };
+    if (native_choice && art_form_type_for_choice(native_choice->type))
+        return uniform_colors(translate_art_form_name(source, art_form_type_for_choice(native_choice->type),
+            native_choice->form_name.get()));
     if (native_choice && (native_choice->type == 14 || native_choice->type == 16 ||
             native_choice->type == 19 || native_choice->type == 39)) {
         const int32_t genre = native_choice->type == 14 ? 7 : native_choice->type == 16 ? 12 :
@@ -262,8 +272,6 @@ std::optional<std::string> Overlay::translate_adventure_action_choice(
         case 25: // SERMON_HFID is the historical figure's own name.
             return uniform_colors(translate_legends_name(source, true));
         case 8: case 10: case 11: // STORY_SITE / ENTITY / SUBREGION.
-        case 13: case 15: case 18: // POETRY / MUSIC / DANCE_FORM.
-        case 31: case 33: case 35: // COMPOSE_*_FORM_BY_INDEX.
             return uniform_colors(translate_legends_name(source, false));
         case 12: { // STORY_EVENT is the complete native history-event caption.
             if (native_choice->story_event) {
@@ -364,6 +372,14 @@ bool Overlay::translated_adventure_action_matches(std::string_view source,
     if (translated_search_query(query).literal.empty()) return false;
     if (search_association_text(source,{},query,SearchCandidateKind::TextRecord,"conversation")) return true;
     if (native_choice) {
+        // A menu index may be reused across worlds, and a same-spelling
+        // homonym need not have the same WORDs. Use the bound slots before
+        // the general caption cache, just as the draw path does.
+        if (art_form_type_for_choice(native_choice->type)) {
+            std::vector<int> source_colors(source.size(), 0xffffff), target_colors;
+            const auto target = translate_adventure_action_choice(source, source_colors, target_colors, native_choice);
+            return target && search_association_text(source, *target, query, SearchCandidateKind::TextRecord, "conversation");
+        }
         // Equal captions can have different enums or native identities.
         // Retain the complete captured discriminator, including unnamed
         // creatures' species, rather than caching by their shared caption.
@@ -862,16 +878,18 @@ std::optional<std::string> Overlay::translate_conversation_keywords(
                 if (kind != 'p' && kind != 'e' && kind != 'n' &&
                         kind != 'b' && kind != 'i' && kind != 'r') continue;
                 const auto genre = kind == 'b' ? announcement_written_work_type(rule.source) : std::nullopt;
+                const int form = kind == 'e' ? announcement_art_form_type(rule.source) : 0;
                 if (kind == 'b' && ranges[i].second > ranges[i].first) {
                     const size_t first = caption_origins[ranges[i].first];
                     const size_t last = caption_origins[ranges[i].second - 1] + 1;
                     captures[i] = raw_caption.substr(first, last - first);
                 }
                 const std::string slot_key = std::string(1, kind) +
-                    (genre ? std::to_string(*genre) : "") + ":" + captures[i];
+                    (genre ? std::to_string(*genre) : form ? std::to_string(form) : "") + ":" + captures[i];
                 auto [slot, inserted] = caption_slots.try_emplace(slot_key);
                 if (inserted) {
                     if (kind == 'p') slot->second = translate_legends_name(captures[i], true);
+                    else if (form) slot->second = translate_art_form_name(captures[i], form);
                     else if (kind == 'e') slot->second = translate_legends_name(captures[i], false);
                     else if (kind == 'b') {
                         if (genre) slot->second = translate_legends_book(captures[i], 0, -1, *genre);
@@ -887,7 +905,7 @@ std::optional<std::string> Overlay::translate_conversation_keywords(
                 add_caption_name(captures[i], slot->second, true);
                 // A complete book, item or sphere is one semantic field.
                 // Its component nouns cannot acquire personal-name rules.
-                if (kind == 'b' || kind == 'i' || kind == 'r') continue;
+                if (kind == 'b' || kind == 'i' || kind == 'r' || form) continue;
                 // Global native deduplication can remove a repeated given
                 // name from a later field. Its surviving components remain
                 // proven only by this successfully translated whole slot.

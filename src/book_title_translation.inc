@@ -224,15 +224,30 @@ std::optional<std::string> Overlay::translate_book_record(
             reading.add(Choice::Object, std::move(inner));
             return reading;
         }
-        if (!book.label.empty() && book.object_name.has_name &&
-                lower_native_name(book_article_form(book.label, s.bare)) ==
-                lower_native_name(std::string(raw))) {
-            auto name = route == "site" ? translate_site_name(book.object_name)
-                : route == "entity" ? translate_history_entity_name(book.object_name, book.id)
-                : translate_history_name(book.object_name, route == "figure");
-            if (name && !name->empty()) {
-                reading.add(Choice::Object, std::move(name));
-                return reading;
+        const int form_type = route == "poetry" ? 44 : route == "music" ? 45 : route == "dance" ? 46 : 0;
+        if (!book.label.empty() && book.object_name.has_name) {
+            // The reference, not a homonymous title, owns this NAME. Only
+            // an actual H slot can account for a lost compound hyphen.
+            auto label = lower_native_name(book_article_form(book.label, s.bare));
+            const auto spelling = lower_native_name(std::string(raw));
+            const auto &h = book.object_name.words[4].english_form;
+            const auto &n = book.object_name.words[5].english_form;
+            if (form_type && label != spelling && !h.empty() && !n.empty()) {
+                const auto compound = label.find(lower_native_name(h + "-" + n));
+                if (compound != std::string::npos) label[compound + h.size()] = ' ';
+            }
+            if (label == spelling) {
+                if (form_type) {
+                    reading.add(Choice::Object, translate_art_form_name(raw, form_type, &book.object_name));
+                    return reading;
+                }
+                auto name = route == "site" ? translate_site_name(book.object_name)
+                    : route == "entity" ? translate_history_entity_name(book.object_name, book.id)
+                    : translate_history_name(book.object_name, route == "figure");
+                if (name && !name->empty()) {
+                    reading.add(Choice::Object, std::move(name));
+                    return reading;
+                }
             }
         }
         const auto &terms = s.bare ? catalog.bare : catalog.names;
@@ -241,6 +256,16 @@ std::optional<std::string> Overlay::translate_book_record(
                 if (term.provider == "interaction" && row.set != 'I') continue;
                 if (accepts(term)) reading.add(lexical_rank(term.provider), term_zh(term));
             }
+        }
+        if (form_type) {
+            // The supplier may also choose a reviewed generic alias (e.g.
+            // "the Music"). Never recurse into an unbound form as a book.
+            if (reading.rank == Choice::Missing && book.label.empty()) {
+                const auto spelling = s.bare ? "The " + std::string(raw) : std::string(raw);
+                const auto name = translate_art_form_name(spelling, form_type);
+                if (name != native_text_to_utf8(spelling)) reading.add(Choice::Dynamic, name);
+            }
+            return reading;
         }
         if (route == "knowledge" || route == "values" || route == "interaction" ||
             route == "language" || route == "sphere" || route == "art-image" ||

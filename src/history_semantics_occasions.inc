@@ -16,9 +16,14 @@ case 84: {
             auto work = schedule_form(type == 0 ? NativeHistoryObjectKind::Dance :
                 type == 1 ? NativeHistoryObjectKind::Music : NativeHistoryObjectKind::Poem, value);
             if (!work) return std::nullopt;
-            if (work->empty()) key = type == 0 ? "held a dance" : type == 1 ? "held a concert" :
+            if (type == 0 && value != -1 && work->empty()) key = "Native history held dance performance";
+            else if (work->empty()) key = type == 0 ? "held a dance" : type == 1 ? "held a concert" :
                 "held a poetry recital";
-            else { key = type == 2 ? "held a recital of {b}" : "held a performance of {b}"; fields = {*work}; }
+            else {
+                key = type == 2 ? "Native history held form recital {s}" :
+                    "Native history held form performance {s}";
+                fields = {*work};
+            }
         } else if (event.native_type == 81 && type == 3) {
             if (value == -1) key = "held a story recital";
             else {
@@ -34,7 +39,7 @@ case 84: {
                 if (!work) return std::nullopt;
                 if (work->empty()) key = type == 4 ? "held a dance competition" : type == 5 ?
                     "held a music competition" : "held a poetry competition";
-                else { key = "held a competition involving {b}"; fields = {*work}; }
+                else { key = "Native history held form competition {s}"; fields = {*work}; }
             } else if (type == 7) key = "held a foot race";
             else if (type == 8) key = "held a flying race";
             else if (type == 9) {
@@ -88,6 +93,7 @@ case 84: {
         if (!where) return std::nullopt;
         append_clause(result, *where);
     }
+    if (event.fields.contains("native_story_title")) return result;
     result.push_back(piece("。", neutral));
     if (!native_title && scheduled && event.native_type == 83 && number("route_present")) {
         const int start = number("schedule_value"), end = number("schedule_extra"), site = number("site");

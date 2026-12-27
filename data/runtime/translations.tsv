@@ -25632,7 +25632,7 @@ Announcement combat memorial-clause [$creature]: Hunter of {s}	{s1}猎手	l
 Announcement combat memorial-death []: Crushed by a drawbridge	被吊桥碾死	l
 Announcement combat memorial-death []: Encased in cooling lava	被封入冷却的熔岩	l
 Announcement combat memorial-death []: Killed by falling rocks	被落石砸死	l
-Announcement combat memorial-liked-value [$memorial-form]: {s}	《{s1}》	l
+Announcement combat memorial-liked-value [$memorial-form]: {s}	“{s1}”	l
 Announcement combat memory-death []: fell to the passing years	寿终正寝了	l
 Announcement combat memory-death []: leapt from a great height	从高处跳了下去	l
 Announcement combat memory-death []: was left out to suffocate	被丢在外面窒息而死	l
@@ -46471,6 +46471,7 @@ Native history collection title of {p} in {d}	{d1}年的{p1}争夺事件	htEi
 Native history collection title of {p} in {p}	在{p2}，{p1}争夺事件	htEi
 Native history collection {s} Race during {e}	在{e1}期间，{s1}赛跑	htEi
 Native history collection {s} Race within {p}	在{p1}，{s1}赛跑	htEi
+Native history form {s} created in {p} by {n}	{n1}在{p1}创立了“{s1}”	ht
 Native history office: absolute circumstances	绝对境遇	h
 Native history office: absolute confederacies	绝对联盟	h
 Native history office: absolute confederation	绝对同盟	h
@@ -62129,6 +62130,8 @@ Move keyboard cursor down and left, fast	向左下移动键盘光标，快速	w
 My apologies, but we're still unloading.	抱歉，我们还在卸货。	hP
 Native Legends great powers had returned	权能强者已重返世界	h
 Native Legends significant war cause {s}	这场冲突最重要的起因是{s1}。	ht
+Native history held form competition {s}	举行了“{s1}”比赛	ht
+Native history held form performance {s}	举行了“{s1}”表演	ht
 Native history held story {e} during {e}	在{e2}期间讲述了以下往事：「{e1}」	ht
 Native history held story {e} within {p}	在{p1}讲述了以下往事：「{e1}」	ht
 Native history office: absolute accident	绝对意外	h
@@ -72277,6 +72280,7 @@ Native Legends final battles of powers	最后的权能强者展开了最后的�
 Native Legends war livestock ownership	牲畜归属	h
 Native Legends war treaty disagreement	对先前条约的分歧	h
 Native history collection title of {p}	{p1}争夺事件	htEi
+Native history form {s} created by {n}	{n1}创立了“{s1}”	ht
 Native history office: absolute abbeys	绝对修道院	h
 Native history office: absolute action	绝对行动	h
 Native history office: absolute allies	绝对同盟者	h
@@ -77902,6 +77906,7 @@ Native Legends animated force {d} {s}	{d1}个被赋予生命的{s1}	ht
 Native Legends commemorative festival	举行了一场纪念节庆	h
 Native Legends war cannot communicate	敌方无法沟通及缔结条约	h
 Native history collection {s} of {p}.	{p1}的{s1}。	htEi
+Native history held dance performance	举行了舞蹈表演	h
 Native history held story {e} at {p}.	在{p1}讲述了以下往事：「{e1}」。	ht
 Native history held story {e} in {p}.	在{p1}讲述了以下往事：「{e1}」。	ht
 Native history office: absolute abbey	绝对修道院	h
@@ -83710,6 +83715,7 @@ Native Legends only great powers {a}	{a1}是世上仅有的权能强者	ht
 Native Legends previous insurrection	先前的一场叛乱	h
 Native Legends war family matter {n}	{n1}的一桩家事	ht
 Native history collection {s} of {p}	{p1}的{s1}	htEi
+Native history held form recital {s}	举行了“{s1}”诗歌朗诵会	ht
 Native history held story {e} at {p}	在{p1}讲述了以下往事：「{e1}」	ht
 Native history held story {e} in {p}	在{p1}讲述了以下往事：「{e1}」	ht
 Native history office: absolute aces	绝对王牌	h
@@ -89087,6 +89093,7 @@ Native Legends war animal treatment	对待动物的方式	h
 Native Legends war formal agreement	正式协议	h
 Native Legends war prior aggression	敌方先前的侵略	h
 Native history collection {s} Race.	{s1}赛跑。	htEi
+Native history form performance {s}	“{s1}”表演	ht
 Native history office: absolute ace	绝对王牌	h
 Native history office: absolute act	绝对行动	h
 Native history office: absolute age	绝对年龄	h
@@ -108685,6 +108692,7 @@ Native Legends special occasion	一次特殊庆典	h
 Native Legends war fallen abuse	敌方对进攻方死者的侮辱	h
 Native Legends war truthfulness	诚实	h
 Native Legends war water rights	用水权	h
+Native history form recital {s}	“{s1}”诗歌朗诵	ht
 Native history office: advisors	顾问	h
 Native history office: captains	队长	h
 Native history office: doyennes	女行会元老	h

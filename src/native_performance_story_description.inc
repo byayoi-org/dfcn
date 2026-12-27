@@ -367,6 +367,10 @@ static void prepare_native_performance_story_document(const char *drawn_row) {
         if (!document || document->rows.size() != rows.size()) return;
         document->performance_choice_type = type;
         document->performance_work_id = native_performance_work_id(type, id, event);
+        if (document->performance_work_id >= 0)
+            document->form = capture_native_work_form_description(base, event);
+        else if (const int32_t name_type = art_form_type_for_choice(type))
+            document->form = capture_native_form_description(base, event, name_type);
         if (story) {
             story->owner = owner;
             std::lock_guard<std::mutex> lock(g_native_history_mutex);

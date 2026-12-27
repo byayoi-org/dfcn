@@ -4,10 +4,11 @@ std::optional<std::string> Overlay::translate_musical_form_paragraph(
 }
 
 TranslationResult Overlay::translate_musical_form_paragraph_result(
-        std::string_view raw_paragraph, bool display) const {
+        std::string_view raw_paragraph, bool display, const NativeFormDescription *form) const {
+    if (form && form->name_type != 45) return {};
     if (display) {
         try {
-            auto full = translate_musical_form_paragraph_result(raw_paragraph, false);
+            auto full = translate_musical_form_paragraph_result(raw_paragraph, false, form);
             if (full.usable()) {
                 full.policy = TranslationPolicy::Display;
                 return full;
@@ -57,21 +58,21 @@ TranslationResult Overlay::translate_musical_form_paragraph_result(
         if (raw.empty()) return "吟诵未注明的内容";
         if (raw == "nonsensical words and sounds")
             return "诵念没有具体含义的词句与音节";
-        if (raw == "a composition of") return "吟诵体式未注明的诗作";
+        if (raw == "a composition of" || raw == "any composition of") return "吟诵体式未注明的诗作";
         if (raw == "the words of") return "吟诵题名未注明的作品中的词句";
-        if (raw.starts_with("a composition of ")) {
-            const auto work = translate_creative_title(raw.substr(17));
-            if (!work) return std::nullopt;
-            return "吟诵“" + *work + "”体的诗作";
-        }
         if (raw.starts_with("the words of ")) {
-            const auto work = translate_legends_book(raw.substr(13));
-            if (!work) return std::nullopt;
-            return "吟诵《" + *work + "》中的词句";
+            const auto work = translate_legends_book(raw.substr(13), 0, form ? form->poem_work_id : -1);
+            return "吟诵《" + work.value_or(native_text_to_utf8(raw.substr(13))) + "》中的词句";
         }
-        if (const auto form = translate_creative_title(raw))
-            return "吟诵“" + *form + "”";
-        return std::nullopt;
+        constexpr std::string_view composition = "a composition of ";
+        constexpr std::string_view any_prefix = "any composition of ";
+        const bool any = raw.starts_with(any_prefix);
+        const bool written = any || raw.starts_with(composition);
+        if (written) raw.remove_prefix(any ? any_prefix.size() : composition.size());
+        const auto name = translate_art_form_name(raw, 44, form ? form->poetry.get() : nullptr);
+        if (any) return "可任选一首按“" + name + "”这一形式创作的诗篇吟诵";
+        return written ? "吟诵按“" + name + "”这一形式创作的诗篇"
+                       : "按“" + name + "”这一形式吟诵";
     };
     // Scale degrees, beat names and their spoken abbreviations are words from
     // the civilization's native language, not English procedural names.  Give
@@ -1098,11 +1099,17 @@ TranslationResult Overlay::translate_musical_form_paragraph_result(
             };
             if (!begins_voicing_entry(tail, true)) return std::nullopt;
             std::vector<std::string_view> raw_voicings;
+            const auto lyrics = form && !form->poem_title.empty()
+                ? "the words of " + normalize_form_description(form->poem_title).text : std::string{};
             size_t item_start = 0;
             while (item_start < tail.size()) {
                 size_t item_end = tail.size();
                 size_t next_start = tail.size();
                 for (size_t at = item_start; at < tail.size(); ++at) {
+                    if (!lyrics.empty() && tail.substr(at).starts_with(lyrics)) {
+                        at += lyrics.size() - 1;
+                        continue;
+                    }
                     size_t separator_size = 0;
                     if (tail.substr(at).starts_with(", ")) {
                         separator_size = 2;
@@ -1264,14 +1271,9 @@ TranslationResult Overlay::translate_musical_form_paragraph_result(
                 type = exact_literal_translation("Musical form");
                 if (!type) return std::nullopt;
             }
-            std::optional<std::string> title;
-            if (!raw_title.empty()) {
-                title = translate_creative_title(raw_title);
-                if (!title) return std::nullopt;
-            }
-            std::string result = title
-                ? "“" + *title + "”是一种" + *type
-                : "这是一种" + *type;
+            std::string result = raw_title.empty() ? "这是一种" + *type
+                : "“" + translate_art_form_name(raw_title, 45, form ? form->name.get() : nullptr) +
+                  "”是一种" + *type;
             if (provenance) {
                 const auto raw_reference = trim_view(std::string_view(sentence).substr(
                     provenance_at + provenance->marker.size()));
@@ -1461,7 +1463,12 @@ TranslationResult Overlay::translate_musical_form_paragraph_result(
                         voices.substr(vocal.end, end - vocal.end));
                     std::string_view material = tail;
                     std::optional<std::string> instruments;
-                    const size_t explicit_at = tail.find(later_instruments);
+                    size_t title_end = 0;
+                    if (form && !form->poem_title.empty()) {
+                        const auto lyrics = "the words of " + normalize_form_description(form->poem_title).text;
+                        if (tail.starts_with(lyrics)) title_end = lyrics.size();
+                    }
+                    const size_t explicit_at = tail.find(later_instruments, title_end);
                     if (explicit_at != std::string_view::npos) {
                         material = trim_view(tail.substr(0, explicit_at));
                         instruments = counted_instruments(trim_view(tail.substr(
@@ -1486,7 +1493,7 @@ TranslationResult Overlay::translate_musical_form_paragraph_result(
                         else if (tail.starts_with("the words of"))
                             material_prefix = std::string_view("the words of").size();
                         else if (tail.starts_with("The ")) material_prefix = 4;
-                        for (size_t boundary = material_prefix;
+                        for (size_t boundary = std::max(material_prefix, title_end);
                              boundary < tail.size();) {
                             if ((boundary == 0 || tail[boundary - 1] == ' ' ||
                                  tail[boundary - 1] == ',') &&
@@ -2059,11 +2066,10 @@ TranslationResult Overlay::translate_musical_form_paragraph_result(
              }) {
             const size_t at = sentence.rfind(marker);
             if (at == std::string::npos || (at && sentence[at - 1] != ' ')) continue;
-            std::string subject = "这首乐曲";
+            std::string subject = "这种音乐形式";
             if (at) {
-                const auto title = translate_creative_title(std::string_view(sentence).substr(0, at - 1));
-                if (!title) return std::nullopt;
-                subject = "“" + *title + "”";
+                const auto title = std::string_view(sentence).substr(0, at - 1);
+                subject = "“" + translate_art_form_name(title, 45, form ? form->name.get() : nullptr) + "”";
             }
             std::string_view body = std::string_view(sentence).substr(at + marker.size());
             std::string_view repeat_count;

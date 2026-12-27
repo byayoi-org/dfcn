@@ -28,12 +28,14 @@ public:
     enum class CandidateOrigin {
         UnresolvedSense, ClassifiedSurnameConstruction, NoLicensedConstruction
     };
-    enum class ComposePolicy { FullSurname, TitleHead11, Title22z, AdjectiveHeadDouble };
+    enum class ComposePolicy { FullSurname, TitleHead11, Title22z, AdjectiveHeadDouble, DirectHead };
     struct Composition {
         CandidateOrigin origin = CandidateOrigin::UnresolvedSense;
         std::string text, left_word, right_word, left_sense, right_sense;
         std::string construction, pattern, context_relation, left_role, right_role;
         size_t left_branch = SIZE_MAX, right_branch = SIZE_MAX;
+        // Byte boundary of an independently replaceable source right root.
+        size_t direct_head_begin = std::string::npos;
         int score = 0, preference = 0;
         bool reversed = false;
         bool classified() const { return origin == CandidateOrigin::ClassifiedSurnameConstruction; }
@@ -128,19 +130,25 @@ public:
     std::optional<NameSenseReference> name_sense_reference(std::string_view english,
         std::string_view kind, std::string_view category, std::string_view state,
         std::string_view sense) const {
-        const auto found = surnames_.find(sense_key(key(english), kinds(labels(kind)),
+        return native_sense_reference(sense_key(key(english), kinds(labels(kind)),
             labels(category), key(state), sense));
+    }
+    std::optional<NameSenseReference> native_sense_reference(std::string_view identity) const {
+        const auto found = surnames_.find(std::string(identity));
         if (found == surnames_.end()) return std::nullopt;
         const auto &e = found->second;
         return NameSenseReference{e.semantic_class, e.single, e.double_word,
             e.full_meaning, e.valency, e.traits, e.allowed_objects, e.allowed_subjects};
     }
+    const std::vector<std::string> &name_class_ancestry(std::string_view actual) const {
+        static const std::vector<std::string> empty;
+        const auto found = surname_classes_.find(std::string(actual));
+        return found == surname_classes_.end() ? empty : found->second.ancestry;
+    }
     bool name_class_is(std::string_view actual, std::string_view expected) const {
         if (expected == "*") return true;
-        const auto found = surname_classes_.find(std::string(actual));
-        return found != surname_classes_.end() &&
-            std::find(found->second.ancestry.begin(), found->second.ancestry.end(),
-                expected) != found->second.ancestry.end();
+        const auto &ancestry = name_class_ancestry(actual);
+        return std::find(ancestry.begin(), ancestry.end(), expected) != ancestry.end();
     }
     std::vector<std::string> name_class_traits(std::string_view type) const {
         const auto found = surname_classes_.find(std::string(type));

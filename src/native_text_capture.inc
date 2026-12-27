@@ -256,20 +256,26 @@ static std::shared_ptr<NativeKnowledgeDocument> read_native_reading_box(
     return document;
 }
 
+static void capture_native_knowledge_selection(NativeKnowledgeDocument &document,
+    const NativeKnowledgeTextBox *box, const NativeString *source);
+static void recover_native_knowledge_selection(const char *row);
+static std::shared_ptr<const NativeFormDescription> capture_native_form_preferences(
+    const void *sheet, std::string_view source);
+
 static void capture_native_reading_box(
-        NativeKnowledgeTextBox *box, const NativeString *source, bool personality,
-        bool health, bool thoughts, NativeWrapTiming &timing, bool grow_rows = true) {
+        NativeKnowledgeTextBox *box, std::shared_ptr<NativeKnowledgeDocument> document,
+        NativeWrapTiming &timing, bool grow_rows = true) {
     auto capture_timing = timing.phase(NativeWrapTiming::Stage::Capture);
     const uintptr_t owner = reinterpret_cast<uintptr_t>(box);
     forget_native_knowledge_document(owner);
-    auto document = read_native_reading_box(box, source, personality, health, thoughts);
     if (!document) return;
-    if (grow_rows && !personality && !health && !thoughts) {
+    if (grow_rows && !document->personality && !document->health && !document->thoughts) {
         int required_rows = 0;
         {
             auto required_timing = timing.phase(NativeWrapTiming::Stage::RequiredRows);
             required_rows = g_overlay.native_knowledge_required_rows(
-                document->source, document->width);
+                document->source, document->width, false, false, false,
+                document->performance_work_id, document->form);
         }
         extend_native_reading_rows(box, *document, static_cast<size_t>(required_rows));
     }
@@ -346,13 +352,17 @@ static void dfcn_capture_native_knowledge_wrap(
         if (g_real_native_knowledge_wrap) g_real_native_knowledge_wrap(box, source);
     }
     try {
+        // The original producer has finished. Resolve native references here,
+        // outside both locks, never from a translation or layout worker.
+        auto document = read_native_reading_box(box, source, false, false, false);
+        if (document) capture_native_knowledge_selection(*document, box, source);
         auto translation_wait = timing.phase(NativeWrapTiming::Stage::TranslationLock);
         dfcn::TranslationStateScope translation_scope;
         translation_wait.stop();
         auto capture_wait = timing.phase(NativeWrapTiming::Stage::CaptureLock);
         std::lock_guard<std::mutex> lock(g_native_knowledge_mutex);
         capture_wait.stop();
-        capture_native_reading_box(box, source, false, false, false, timing);
+        capture_native_reading_box(box, std::move(document), timing);
     } catch (...) {
         // The game has already completed its original wrap operation.
     }
@@ -598,6 +608,7 @@ captured_native_character_personality_document(const graphicst *graphics,
                         part.rows[line]) return {};
         }
     }
+    page->form = capture_native_form_preferences(sheet, page->source);
     if (visible_draws) {
         visible_draws->reserve(static_cast<size_t>(alignment->end - alignment->first));
         const std::array<long, 4> clip{{pane.x, right - 1, pane.y, bottom - 1}};
@@ -651,14 +662,16 @@ static void capture_native_character_document(
         // must prove ownership before invalidating a different page's owner.
         if ((!box && !current_row) || !native_character_description_active(sheet, health)) return;
         if (!thoughts && !current_row)
-            capture_native_reading_box(box, source, personality, health, false, timing);
+            capture_native_reading_box(box, read_native_reading_box(
+                box, source, personality, health, false), timing);
         std::vector<const NativeString *> sources;
         std::vector<NativeKnowledgeTextBox *> boxes;
         uintptr_t owner = 0;
         if (!native_character_page(sheet, health, sources, boxes, thoughts,
                 thoughts ? box : nullptr, thoughts ? source : nullptr, &owner, current_row)) {
             if (thoughts && !current_row)
-                capture_native_reading_box(box, source, false, false, false, timing, grow_rows);
+                capture_native_reading_box(box, read_native_reading_box(
+                    box, source, false, false, false), timing, grow_rows);
             return;
         }
         // Invalidate only this page's aggregate. Using the enclosing sheet
@@ -738,11 +751,12 @@ static void capture_native_character_document(
             last_box = boxes[i];
             last_document = parts[i];
         }
+        if (personality) page->form = capture_native_form_preferences(sheet, page->source);
         int required_rows = 0;
         if (!current_row && grow_rows) {
             auto required_timing = timing.phase(NativeWrapTiming::Stage::RequiredRows);
             required_rows = g_overlay.native_knowledge_required_rows(
-                page->source, page->width, personality, health, thoughts);
+                page->source, page->width, personality, health, thoughts, -1, page->form);
         }
         if (required_rows > static_cast<int>(page->rows.size()) && required_rows <= 16384) {
             // Grow just the final box by the whole document's measured deficit.
@@ -822,6 +836,9 @@ static void dfcn_capture_native_knowledge_draw(
     // The story preview retains its colored rows across core replacement.
     // Recover their selected event before the shared writer publishes them.
     if (graphics && text) prepare_native_performance_story_document(text);
+    if (graphics && graphics == g_native_character_write_graphics && text) {
+        try { recover_native_knowledge_selection(text); } catch (...) {}
+    }
     // The native draw advances the cursor. Preserve its input position, but
     // publish row ownership only after the corresponding grid write exists.
     // Otherwise the renderer can consume a new scroll capture against the

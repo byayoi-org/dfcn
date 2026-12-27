@@ -94,6 +94,7 @@
             int complete_layout_rows = 0;
             int32_t performance_choice_type = -1;
             int32_t performance_work_id = -1;
+            std::shared_ptr<const NativeFormDescription> form;
             std::shared_ptr<const NativeHistoryDocument> story_event;
             // The performance renderer wraps every complete selected-subject
             // source through 0x858550 and draws its colored rows through
@@ -167,6 +168,7 @@
                     story_event = document->story_event;
                     performance_choice_type = document->performance_choice_type;
                     performance_work_id = document->performance_work_id;
+                    form = document->form;
                     complete_layout_rows = static_cast<int>(document->rows.size());
                     // This fixed preview has no native scrolling offset. Lay
                     // out the complete translation and clip it to its frame.
@@ -272,8 +274,15 @@
                             (performance_choice_type == 14 || performance_choice_type == 16 ||
                              performance_choice_type == 19);
                         translated = translate_written_work_paragraph(complete, opens_with_work_title,
-                            begin == 0 ? performance_work_id : -1);
-                    } else if (complete.find(" poetic ") != std::string::npos)
+                            begin == 0 ? performance_work_id : -1, begin == 0 ? form.get() : nullptr);
+                    } else if (form && form->name_type == 44)
+                        translated = translate_poetic_form_description_uncached_result(
+                            complete, false, form->name.get()).strict_target();
+                    else if (form && form->name_type == 45)
+                        translated = translate_musical_form_paragraph_result(complete, false, form.get()).strict_target();
+                    else if (form && form->name_type == 46)
+                        translated = translate_dance_form_paragraph_result(complete, false, form.get()).strict_target();
+                    else if (complete.find(" poetic ") != std::string::npos)
                         translated = translate_poetic_form_description(complete);
                     else {
                         translated = translate_dance_form_paragraph(complete);

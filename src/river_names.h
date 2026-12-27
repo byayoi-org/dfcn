@@ -33,7 +33,7 @@ public:
     using Policy = EnglishCharacterNames::ComposePolicy;
     using Composition = EnglishCharacterNames::Composition;
     using Senses = EnglishCharacterNames::NativeSenses;
-    enum class InputKind { NativeSlots, AdjectiveName, ModifiedFront, SiteSlots };
+    enum class InputKind { NativeSlots, AdjectiveName, ModifiedFront, SiteSlots, ArtFormSlots };
     enum class Status { Complete, MissingInput, InvalidSlots, MissingAdjectiveSurface,
         MissingContextDouble, MissingCompoundConstruction, CompoundTransliterated };
     struct Compound { size_t left, right; };
@@ -82,6 +82,7 @@ public:
         std::vector<Selection> selections;
         std::vector<Issue> issues;
         std::string front, head, modifiers, unresolved_title, site_complement;
+        size_t head_root_begin = 0;
         HeadSource head_source = HeadSource::None;
         std::optional<TitleSurface> title;
         RiverSize category = RiverSize::Unknown;
@@ -89,7 +90,7 @@ public:
         uint64_t resource_revision = 0;
         std::string display(std::string_view generic) const {
             const auto adjective = modifiers.empty() ? "" : modifiers + "的";
-            if (structure.kind == InputKind::SiteSlots) {
+            if (structure.kind == InputKind::SiteSlots || structure.kind == InputKind::ArtFormSlots) {
                 const std::string ownership = structure.site_complement ? site_complement + "之" : "";
                 if (!front.empty()) {
                     // F, R or their compound alone owns the site's core.

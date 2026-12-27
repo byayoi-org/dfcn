@@ -338,7 +338,7 @@ std::optional<std::string> Overlay::translate_poetic_form_description_uncached(
 }
 
 std::optional<std::string> Overlay::translate_poetic_form_description_unit(
-        std::string_view raw_description, bool native_chapter) const {
+        std::string_view raw_description, bool native_chapter, const NativeHistoryName *form_name) const {
     std::string source = normalize_form_description(raw_description).text;
     constexpr std::string_view detached_beseech = "to beseech";
     // e78ece/e7a8ec append purpose 22 to the complete document rather than
@@ -383,7 +383,10 @@ std::optional<std::string> Overlay::translate_poetic_form_description_unit(
              at = at ? source.rfind(". ", at - 1) : std::string::npos) {
             const std::string_view prefix(source.data(), at + 1);
             if (!is_written_work_description(prefix)) continue;
-            if (const auto introduction = translate_written_work_paragraph(prefix)) {
+            NativeFormDescription poetry;
+            poetry.name_type = 44;
+            if (form_name) poetry.name = std::make_shared<NativeHistoryName>(*form_name);
+            if (const auto introduction = translate_written_work_paragraph(prefix, false, -1, &poetry)) {
                 work_introduction = *introduction;
                 source.erase(0, at + 2);
                 break;
@@ -2149,18 +2152,15 @@ std::optional<std::string> Overlay::translate_poetic_form_description_unit(
                 " is a " + std::string(candidate.source.substr(2));
             const size_t marker_at = character_preference_boundary(identity, marker);
             if (marker_at == std::string_view::npos || marker_at == 0) continue;
-            const auto translated_title = translate_creative_title(
-                identity.substr(0, marker_at));
-            if (!translated_title) continue;
             // Preserve the English referent before normalizing the opening.
             // Only this document's own title is a poem scope, not an
             // arbitrary generated name elsewhere in a sentence.
             source_form_title = identity.substr(0, marker_at);
+            form_title = translate_art_form_name(source_form_title, 44, form_name);
             named_identity = std::string(candidate.source);
             named_identity += identity.substr(marker_at + marker.size());
             identity = named_identity;
             form = &candidate;
-            form_title = std::move(*translated_title);
             break;
         }
     }
@@ -2309,14 +2309,14 @@ std::optional<std::string> Overlay::translate_poetic_form_description_unit(
 }
 
 TranslationResult Overlay::translate_poetic_form_description_uncached_result(
-        std::string_view raw_description, bool display) const {
+        std::string_view raw_description, bool display, const NativeHistoryName *form_name) const {
     TranslationResult result;
     result.source = raw_description;
     result.kind = "poetry";
     result.owner = "native_knowledge";
     result.resource_revision = RULESETS.resource_revision();
     try {
-        if (auto full = translate_poetic_form_description_unit(raw_description, false)) {
+        if (auto full = translate_poetic_form_description_unit(raw_description, false, form_name)) {
             result = TranslationResult::translated(raw_description, std::move(*full), "poetry");
             result.owner = "native_knowledge";
             result.resource_revision = RULESETS.resource_revision();
@@ -2347,7 +2347,7 @@ TranslationResult Overlay::translate_poetic_form_description_uncached_result(
         if (trim_view(chapter).empty()) target = std::string{};
         else if (!limited) {
             try {
-                target = translate_poetic_form_description_unit(chapter, true);
+                target = translate_poetic_form_description_unit(chapter, true, form_name);
             } catch (const TranslationWorkLimit&) {
                 limited = true;
             }

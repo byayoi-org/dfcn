@@ -26,6 +26,7 @@ RUNTIME_FILES = (
     "data/runtime/river-name-imagery.tsv", "data/runtime/river-name-constructions.tsv",
     "data/runtime/river-name-generics.tsv", "data/runtime/river-name-decisions.tsv",
     "data/runtime/volcano-name-heads.tsv", "data/runtime/tavern-name-heads.tsv",
+    "data/runtime/art-form-name-heads.tsv",
     "data/runtime/library-name-terms.tsv", "data/runtime/book-title-patterns.tsv",
     "data/extracted/book-title-generation/word-forms.tsv",
     "data/extracted/book-title-generation/knowledge.tsv",

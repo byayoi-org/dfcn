@@ -141,6 +141,8 @@ struct BookTitleContext {
 };
 static std::vector<BookTitleContext> native_book_title_contexts(
     std::string_view source, int32_t work_id, bool ascii, int32_t type = -1);
+static std::vector<NativeHistoryName> native_art_form_readings(
+    std::string_view spelling, int name_type);
 static void capitalize_native_history_original_name(std::string &value);
 static bool written_item_title_matches(std::string_view value, std::string_view expected_title);
 static std::string marked_written_item_title(std::string_view title, std::string_view source);
@@ -2069,6 +2071,7 @@ struct NativeOverviewPerformance {
     int32_t performer = -1, visual_figure = -1;
     bool performing = false, witnessed = false, has_role = false, complete = false;
     std::string sentence, performer_source, species, title;
+    NativeFormDescription performance_subject;
     std::optional<NativeHistoryName> visible_name;
     std::optional<NativeHistorySubject> venue;
     std::shared_ptr<const NativeHistoryDocument> story;
@@ -2731,6 +2734,7 @@ struct NativeDrawnTextRow {
     // A multiline widget reuses the game's shared row buffer on each draw.
     uintptr_t multiline_owner = 0;
     std::optional<NativeUnitInventoryCaption> character_inventory{};
+    std::shared_ptr<const NativeHistorySubject> character_knowledge{};
 };
 #ifdef _WIN32
 static void capture_recenter_draw(NativeDrawnTextRow &row);
@@ -3916,6 +3920,7 @@ struct NativeKnowledgeBoxBoundary {
 };
 
 struct NativeKnowledgeDocument {
+    bool character_knowledge_bound = false;
     std::string source;
     int width = 0;
     bool personality = false;
@@ -3927,6 +3932,7 @@ struct NativeKnowledgeDocument {
     std::vector<uintptr_t> row_addresses;
     std::vector<NativeKnowledgeBoxBoundary> box_boundaries;
     std::shared_ptr<const NativeHistoryDocument> story_event;
+    std::shared_ptr<const NativeFormDescription> form;
     int32_t performance_choice_type = -1;
     int32_t performance_work_id = -1;
 };
@@ -3997,6 +4003,7 @@ static void clear_native_knowledge() {
 struct NativeKnowledgeLayout {
     std::string source;
     std::shared_ptr<const TranslationResult> translation_result;
+    std::shared_ptr<const NativeFormDescription> form;
     int32_t opening_work_id = -1;
     bool opens_with_work_title = false;
     uint64_t source_context = 0;
@@ -4144,6 +4151,8 @@ public:
     bool native_announcement_log_viewport_complete();
     std::optional<std::string> native_announcement_log_capture_name_reference(
         const NativeAnnouncementLogReferenceRequest &request) const {
+        if (request.kind == NativeAnnouncementLogReferenceRequest::Kind::ArtForm)
+            return translate_art_form_name(request.source, request.form_type);
         if (request.kind == NativeAnnouncementLogReferenceRequest::Kind::Book)
             return resolve_book_title(request.source, 0, request.work_id, request.work_type,
                 request.book_ascii, request.known_book_only);
@@ -4332,7 +4341,8 @@ public:
         const std::vector<std::pair<std::string, std::string>> &artifact_names = {});
     void clear_conversation_choices() { capture_conversation_choices({}); }
     int native_knowledge_required_rows(const std::string &source, int width,
-        bool personality = false, bool health = false, bool thoughts = false) const;
+        bool personality = false, bool health = false, bool thoughts = false,
+        int32_t opening_work_id = -1, const std::shared_ptr<const NativeFormDescription> &form = {}) const;
     bool capture_name_word_forms(NativeHistoryName &name) const;
     NativeSavedNameVocabulary saved_name_vocabulary() const;
 
@@ -4583,6 +4593,11 @@ private:
     std::optional<std::string> localize_name_slots(const NativeHistoryName &name,
         std::string_view suffix = {}) const;
     std::optional<std::string> localize_library_name(const NativeHistoryName &name) const;
+    std::string translate_art_form_name(std::string_view raw, int name_type,
+        const NativeHistoryName *identity = nullptr) const;
+    std::string localize_art_form_slots(const NativeHistoryName &name, bool text_only = false) const;
+    std::string art_form_head(int type, const NativeHistoryWord &word,
+        const EnglishCharacterNames::NativeSenses &senses, std::string_view selected_key) const;
     std::string native_name_word_gloss(const NativeHistoryWord &word) const;
     std::optional<std::string> translate_world_artifact_name(std::string_view source) const;
     std::optional<std::string> translate_world_artifact_row_location(
@@ -4840,6 +4855,14 @@ private:
         bool allows_plural;
     };
     std::unordered_map<std::string, TavernFoodHead> tavern_food_heads_;
+    std::unordered_map<std::string, std::array<std::string, 3>> art_form_heads_;
+    struct ArtFormReading {
+        std::string word;
+        int16_t pos;
+        int slot;
+        int adjective_distance = -1;
+    };
+    std::unordered_map<std::string, std::vector<ArtFormReading>> art_form_readings_;
     struct LibraryNameTerm {
         std::string bound, full;
     };
@@ -5392,6 +5415,7 @@ private:
     bool load_site_name_decisions();
     bool load_site_name_imagery();
     bool load_tavern_food_heads();
+    bool load_art_form_heads();
     bool load_library_name_terms();
     bool load_river_names();
     bool load_civilization_name_terms();
@@ -6016,7 +6040,8 @@ private:
     const NativeKnowledgeLayout &prepare_native_knowledge_layout(
         const std::string &source, int width, bool personality = false,
         bool health = false, bool thoughts = false, bool overview_footer = false,
-        int32_t opening_work_id = -1, bool opens_with_work_title = false) const;
+        int32_t opening_work_id = -1, bool opens_with_work_title = false,
+        const std::shared_ptr<const NativeFormDescription> &form = {}) const;
     std::optional<std::string> translate_character_thought_paragraph(
         std::string_view source, std::vector<size_t> *origins = nullptr) const;
     TranslationResult translate_character_thought_paragraph_result(std::string_view source) const;
@@ -6185,7 +6210,8 @@ private:
         const unsigned char *raw) const;
     void rebuild_announcement_combat_rules();
     std::optional<std::string> translate_announcement_combat(std::string_view source,
-        std::string_view initial_scope = "sentence", int32_t opening_work_id = -1) const;
+        std::string_view initial_scope = "sentence", int32_t opening_work_id = -1,
+        const NativeFormDescription *work_form = nullptr) const;
     TranslationResult translate_announcement_combat_result(std::string_view source,
         std::string_view initial_scope = "sentence") const;
     std::optional<std::string> translate_announcement_music_passages(std::string_view source) const;
@@ -6312,7 +6338,7 @@ private:
         const unsigned char *screen_override = nullptr, bool clipped_start = false) const;
     std::optional<PersonalityParagraphTranslation>
         translate_character_preference_paragraph(
-            std::string_view paragraph) const;
+            std::string_view paragraph, const NativeFormDescription *preferences = nullptr) const;
     std::optional<std::string> translate_character_preference_term(
         std::string_view source, bool form_title = false) const;
     std::optional<std::string> translate_creative_title(std::string_view source) const;
@@ -6322,13 +6348,14 @@ private:
         std::string_view description) const;
     TranslationResult translate_poetic_form_description_result(std::string_view description) const;
     TranslationResult translate_poetic_form_description_uncached_result(
-        std::string_view description, bool display) const;
+        std::string_view description, bool display, const NativeHistoryName *identity = nullptr) const;
     std::optional<std::string> translate_poetic_form_description_unit(
-        std::string_view description, bool native_chapter) const;
+        std::string_view description, bool native_chapter, const NativeHistoryName *identity) const;
     std::optional<std::string> translate_poetic_form_description_uncached(
         std::string_view description) const;
     std::optional<std::string> translate_written_work_paragraph(
-        std::string_view paragraph, bool opens_with_work_title = false, int32_t opening_work_id = -1) const;
+        std::string_view paragraph, bool opens_with_work_title = false, int32_t opening_work_id = -1,
+        const NativeFormDescription *form = nullptr) const;
     std::optional<std::string> translate_activity_detail_paragraph(
         std::string_view paragraph, bool heading = false) const;
     void append_activity_detail_matches(std::vector<std::string> &rows,
@@ -6337,11 +6364,12 @@ private:
     std::optional<std::string> translate_dance_form_paragraph(
         std::string_view paragraph) const;
     TranslationResult translate_dance_form_paragraph_result(
-        std::string_view paragraph, bool display = true) const;
+        std::string_view paragraph, bool display = true, const NativeFormDescription *form = nullptr,
+        const ActivityDanceLinks *links = nullptr) const;
     std::optional<std::string> translate_musical_form_paragraph(
         std::string_view paragraph) const;
     TranslationResult translate_musical_form_paragraph_result(
-        std::string_view paragraph, bool display = true) const;
+        std::string_view paragraph, bool display = true, const NativeFormDescription *form = nullptr) const;
     void load_instrument_translations();
     void refresh_native_instrument_names() const;
     std::optional<std::string> translate_instrument_native_name(
@@ -7606,7 +7634,9 @@ bool Overlay::load_compositional_rules() {
             }
             if (kind == "book")
                 return complete(translate_legends_book(*native, 0, -1, -1, true));
-            if (kind == "form") return complete(translate_creative_title(*native));
+            // This prose slot proves a form, not its discipline. In
+            // particular it must not recursively parse "of ..." as a book.
+            if (kind == "form") return complete(translate_art_form_name(*native, 0));
             if (auto target = complete(exact_literal_translation(*native))) return target;
             if (kind == "topic") {
                 if (auto target = complete(translate_legends_term(*native))) return target;
@@ -7825,6 +7855,7 @@ bool Overlay::load_procedural_name_grammar() {
     procedural_word_meanings_.clear();
     name_editor_word_forms_.clear();
     history_english_name_forms_.clear();
+    art_form_readings_.clear();
     std::string path =
         "data/vanilla/vanilla_languages/objects/language_words.txt";
     std::ifstream input(path, std::ios::binary);
@@ -7955,6 +7986,13 @@ bool Overlay::load_procedural_name_grammar() {
         add_meaning(procedural_word_meanings_[word_id]);
     };
 
+    // The title pools are distinct from FRONT/REAR_COMPOUND. Preserve
+    // number and use the actual form index, including empty RAW fields.
+    const auto art_reading = [&](int slot, int16_t pos) {
+        if (word_id.empty()) return;
+        const auto &form = history_english_name_forms_[word_id][pos];
+        if (!form.empty()) art_form_readings_[form].push_back({word_id, pos, slot});
+    };
     std::string raw_line;
     while (std::getline(input, raw_line)) {
         if (!raw_line.empty() && raw_line.back() == '\r') raw_line.pop_back();
@@ -7967,10 +8005,12 @@ bool Overlay::load_procedural_name_grammar() {
         }
         if (auto parsed = parse_forms(line, "[ADJ:")) {
             begin_definition(Definition::adjective, std::move(*parsed));
+            art_reading(2, 2); // A1 and A2 share one pool.
             continue;
         }
         if (auto parsed = parse_forms(line, "[VERB:")) {
             begin_definition(Definition::verb, std::move(*parsed));
+            art_reading(6, 8); // Q does not require STANDARD_VERB.
             continue;
         }
         if (auto parsed = parse_forms(line, "[PREFIX:")) {
@@ -7985,6 +8025,12 @@ bool Overlay::load_procedural_name_grammar() {
         }
 
         if (definition == Definition::noun) {
+            if (line == "[THE_NOUN_SING]") art_reading(5, 0);
+            else if (line == "[THE_NOUN_PLUR]") art_reading(5, 1);
+            else if (line == "[THE_COMPOUND_NOUN_SING]") art_reading(4, 0);
+            else if (line == "[THE_COMPOUND_NOUN_PLUR]") art_reading(4, 1);
+            else if (line == "[OF_NOUN_SING]") art_reading(6, 0);
+            else if (line == "[OF_NOUN_PLUR]") art_reading(6, 1);
             if (line == "[FRONT_COMPOUND_NOUN_SING]")
                 mark_form(0, kNameFrontNoun);
             else if (line == "[FRONT_COMPOUND_NOUN_PLUR]")
@@ -7994,11 +8040,22 @@ bool Overlay::load_procedural_name_grammar() {
             else if (line == "[REAR_COMPOUND_NOUN_PLUR]")
                 mark_form(1, kNameRearNoun);
         } else if (definition == Definition::adjective) {
+            constexpr std::string_view distance = "[ADJ_DIST:";
+            if (!word_id.empty() && line.starts_with(distance) && line.ends_with(']')) {
+                const auto form = art_form_readings_.find(history_english_name_forms_[word_id][2]);
+                if (form != art_form_readings_.end())
+                    for (auto &entry : form->second)
+                        if (entry.slot == 2 && entry.word == word_id)
+                            entry.adjective_distance = parse_int(
+                                line.substr(distance.size(), line.size() - distance.size() - 1), -1);
+            }
+            if (line == "[THE_COMPOUND_ADJ]") art_reading(4, 2);
             if (line == "[FRONT_COMPOUND_ADJ]")
                 mark_form(0, kNameFrontAdjective);
             else if (line == "[REAR_COMPOUND_ADJ]")
                 mark_form(0, kNameRearAdjective);
         } else if (definition == Definition::prefix) {
+            if (line == "[THE_COMPOUND_PREFIX]") art_reading(4, 3);
             if (line == "[FRONT_COMPOUND_PREFIX]")
                 mark_form(0, kNameFrontPrefix);
         } else if (definition == Definition::verb &&
@@ -8052,6 +8109,8 @@ bool Overlay::load_procedural_terms() {
         log_line("ERROR", "Cannot load site name imagery relations");
     if (!load_tavern_food_heads())
         log_line("ERROR", "Cannot load tavern food head meanings");
+    if (!load_art_form_heads())
+        log_line("ERROR", "Cannot load art-form-name-heads.tsv");
     if (!load_library_name_terms())
         log_line("ERROR", "Cannot load library-name-terms.tsv");
     auto titles = std::make_shared<BookTitleCatalog>();
@@ -9010,13 +9069,17 @@ static bool is_character_knowledge_discipline(std::string_view source) {
     return std::find(subjects.begin(), subjects.end(), folded) != subjects.end();
 }
 
-static bool is_character_knowledge_subject(std::string_view source) {
-    if (is_character_knowledge_discipline(source)) return true;
+static int character_knowledge_name_type(std::string_view source) {
     static constexpr auto forms = std::to_array<std::string_view>({
         "poetic form", "musical form", "dance form",
     });
     const std::string folded = lower(std::string(source));
-    return std::find(forms.begin(), forms.end(), folded) != forms.end();
+    const auto found = std::find(forms.begin(), forms.end(), folded);
+    return found == forms.end() ? -1 : 44 + int(found - forms.begin());
+}
+
+static bool is_character_knowledge_subject(std::string_view source) {
+    return is_character_knowledge_discipline(source) || character_knowledge_name_type(source) >= 0;
 }
 
 static int32_t written_work_type(std::string_view source) {
@@ -9066,7 +9129,12 @@ static bool has_written_work_form_example(std::string_view source) {
     return source.find('.', at + marker.size()) != std::string_view::npos;
 }
 
-static bool is_written_work_genre_intro(std::string_view source) {
+static bool is_written_work_genre_intro(std::string_view source, int32_t *genre = nullptr) {
+    const auto accepted = [&](std::string_view kind) {
+        const int32_t type = written_work_type(kind);
+        if (genre) *genre = type;
+        return kind.empty() || type >= 0;
+    };
     const size_t author = source.find(", authored by ");
     // Untitled works have no book-name field. Identify their native opening
     // separately so "untitled" is not mistaken for part of the work kind.
@@ -9078,7 +9146,7 @@ static bool is_written_work_genre_intro(std::string_view source) {
         const auto kind = source.substr(untitled.size(), end - untitled.size());
         // The native 26-way genre switch has an empty-label default.
         // Its title/author and the complete work body are still emitted.
-        return kind.empty() || is_written_work_genre(kind);
+        return accepted(kind);
     }
     // The native author lookup is optional. A missing figure still produces
     // the complete title/kind sentence, with exactly the same 26 kind values.
@@ -9090,11 +9158,35 @@ static bool is_written_work_genre_intro(std::string_view source) {
                 identity + article.size() > end) continue;
             const auto kind = source.substr(identity + article.size(),
                 end - identity - article.size());
-            if (kind.empty() || is_written_work_genre(kind)) return true;
+            if (accepted(kind)) return true;
         }
         if (author != std::string_view::npos) break;
     }
     return false;
+}
+
+// The item writer puts the genre BEFORE an optional entitled/author
+// clause. The proper title is opaque, including occurrences of "is a".
+static int32_t written_work_intro_form_type(std::string_view source) {
+    source = trim_view(source);
+    constexpr std::string_view pages = "The written portion consists of a ";
+    constexpr std::string_view item = "Written on the item is ";
+    if (source.starts_with(pages)) {
+        source.remove_prefix(pages.size());
+        const auto at = source.find(" page ");
+        if (at == source.npos) return 0;
+        source.remove_prefix(at + 6);
+    } else if (source.starts_with(item)) {
+        source.remove_prefix(item.size());
+        if (source.starts_with("a ")) source.remove_prefix(2);
+        else if (source.starts_with("an ")) source.remove_prefix(3);
+    } else {
+        int32_t genre = -1;
+        return is_written_work_genre_intro(source, &genre) ? art_form_type_for_work(genre) : 0;
+    }
+    if (source.starts_with("untitled ")) source.remove_prefix(9);
+    const auto end = std::min({source.find(" entitled "), source.find(", authored by "), source.find('.')});
+    return art_form_type_for_work(written_work_type(source.substr(0, end)));
 }
 
 static bool is_written_work_description(std::string_view source) {
@@ -9114,6 +9206,8 @@ static bool is_native_musical_description(std::string_view source) {
 }
 
 static bool is_native_knowledge_description(std::string_view source) {
+    if (source.starts_with("[C:7:0:1]") || source.starts_with("[C:6:0:1]"))
+        source.remove_prefix(std::string_view("[C:7:0:1]").size());
     return is_written_work_description(source) ||
         source.find(" poetic ") != std::string_view::npos ||
         is_native_musical_description(source) ||
@@ -11156,6 +11250,8 @@ static std::optional<std::string> reconstruct_site_english_name(
 #include "library_names.inc"
 #include "site_names.inc"
 #include "river_names.inc"
+#include "art_form_heads.inc"
+#include "art_form_names.inc"
 #include "volcano_names.inc"
 #include "volcano_name_matching.inc"
 #include "civilization_name_terms.inc"
@@ -16510,10 +16606,8 @@ static std::optional<std::string_view> character_preference_likes_body(
     return std::nullopt;
 }
 
-// Knowledge renders the same name on its own, in a sentence, and after a
-// cross-reference. Some dance branches print a form name and a stored work
-// title with identical surrounding text. Give the complete title the same
-// reading in each position; the caller supplies its role and punctuation.
+// The performance preference refers to a work. The separate words, sound
+// and sight preferences name forms and never enter the title grammar.
 std::optional<std::string> Overlay::translate_creative_title(std::string_view raw) const {
     raw = trim_view(raw);
     if (raw.empty()) return std::nullopt;
@@ -16534,6 +16628,17 @@ std::optional<std::string> Overlay::translate_creative_title(std::string_view ra
     return translate_procedural_fragment(title, false, false, {},
         ProceduralFragmentContext::generated_name);
 }
+
+// LikePoeticForm / LikeMusicalForm / LikeDanceForm each own a generated
+// language_name. The order is shared by the native preference dispatcher.
+struct ArtFormPreference {
+    std::string_view prefix, suffix;
+};
+static constexpr std::array<ArtFormPreference, 3> art_form_preferences{{
+    {"the words of ", "的辞句"},
+    {"the sound of ", "的声韵"},
+    {"the sight of ", "的舞姿"},
+}};
 
 std::optional<std::string> Overlay::translate_character_preference_term(
         std::string_view raw_term, bool form_title) const {
@@ -16794,15 +16899,6 @@ std::optional<std::string> Overlay::translate_character_preference_term(
 
     if (form_title) return translate_cultural_title(raw_term);
 
-    static constexpr std::array<std::pair<std::string_view,
-                                           std::string_view>, 4>
-        cultural_prefixes = {{
-            {"the sound of ", "的声韵"},
-            {"the words of ", "的辞句"},
-            {"the sight of ", "的舞姿"},
-            {"the performance of ", "的演出"},
-        }};
-
     auto translate_term = [&](std::string_view raw)
             -> std::optional<std::string> {
         const std::string source = trim(std::string(raw));
@@ -16815,23 +16911,32 @@ std::optional<std::string> Overlay::translate_character_preference_term(
         if (source == "the sound of") return "未命名乐曲的声韵";
         if (source == "the sight of") return "未命名舞蹈的舞姿";
 
+        for (size_t i = 0; i < art_form_preferences.size(); ++i) {
+            const auto &[prefix, suffix] = art_form_preferences[i];
+            if (!source.starts_with(prefix)) continue;
+            const auto field = std::string_view(source).substr(prefix.size());
+            if (character_preference_boundary(field, ",") != std::string_view::npos ||
+                character_preference_boundary(field, " and ") != std::string_view::npos)
+                return std::nullopt;
+            return "“" + translate_art_form_name(field, 44 + int(i)) + "”" + std::string(suffix);
+        }
+
         if (const auto current = current_term(source)) return current;
         if (const auto found = preference_terms.find(source);
             found != preference_terms.end()) {
             return std::string(found->second);
         }
 
-        for (const auto &[prefix, suffix] : cultural_prefixes) {
-            if (!source.starts_with(prefix) || source.size() <= prefix.size())
-                continue;
-            const auto field = std::string_view(source).substr(prefix.size());
+        constexpr std::string_view performance = "the performance of ";
+        if (source.starts_with(performance)) {
+            const auto field = std::string_view(source).substr(performance.size());
             if (auto title = translate_known_book_title(field))
-                return "《" + *title + "》" + std::string(suffix);
+                return "《" + *title + "》的演出";
             // In a preference list the following "and ..." may begin the
             // next preference. Keep the existing title boundary constraint.
             if (const auto parsed = translate_cultural_title(field)) {
                 const auto title = translate_creative_title(field);
-                return "《" + title.value_or(*parsed) + "》" + std::string(suffix);
+                return "《" + title.value_or(*parsed) + "》的演出";
             }
             return std::nullopt;
         }
@@ -16917,7 +17022,7 @@ std::optional<std::string> Overlay::translate_character_preference_term(
 
 std::optional<PersonalityParagraphTranslation>
 Overlay::translate_character_preference_paragraph(
-        std::string_view paragraph) const {
+        std::string_view paragraph, const NativeFormDescription *preferences) const {
     std::string normalized;
     bool pending_space = false;
     for (size_t at = 0; at < paragraph.size(); ++at) {
@@ -17040,8 +17145,34 @@ Overlay::translate_character_preference_paragraph(
         return std::move(suffixes.front());
     };
 
+    // Keep bindings attached to their original occurrences. The list parser
+    // tries several segmentations, so consuming IDs in callback order would
+    // swap two same-spelled preferences or bind a later item to an earlier one.
+    struct FormSpan { std::string_view field; const NativeFormReference *ref; };
+    std::vector<FormSpan> forms;
+    if (likes && preferences) {
+        size_t cursor = 0;
+        for (const auto &ref : preferences->references) {
+            if (!ref.name || ref.name_type < 44 || ref.name_type > 46) continue;
+            const auto name = reconstruct_site_english_name(*ref.name);
+            if (!name) continue;
+            const auto &role = art_form_preferences[ref.name_type - 44];
+            const auto field = std::string(role.prefix) + *name;
+            const auto at = character_preference_boundary(*likes, field, cursor);
+            if (at == likes->npos) { forms.clear(); break; }
+            cursor = at + field.size();
+            forms.push_back({likes->substr(at, field.size()), &ref});
+        }
+    }
     auto translate_liked_item = [&](std::string_view item)
             -> std::optional<std::string> {
+        for (const auto &[field, ref] : forms) {
+            if (item.data() != field.data() || item.size() != field.size()) continue;
+            const auto &role = art_form_preferences[ref->name_type - 44];
+            const auto name = translate_art_form_name(field.substr(role.prefix.size()),
+                ref->name_type, ref->name.get());
+            return "“" + name + "”" + std::string(role.suffix);
+        }
         static constexpr std::string_view reason_opening = "for their";
         auto reason_source = character_preference_body(item, reason_opening);
         size_t at = 0;
@@ -17123,7 +17254,8 @@ Overlay::translate_character_preference_paragraph(
 // Chapter ordinals and their complete historical references share the scoped
 // work-sentence grammar used by written-item descriptions.
 std::optional<std::string> Overlay::translate_written_work_paragraph(
-        std::string_view raw_paragraph, bool opens_with_work_title, int32_t opening_work_id) const {
+        std::string_view raw_paragraph, bool opens_with_work_title, int32_t opening_work_id,
+        const NativeFormDescription *form) const {
     std::vector<size_t> origins;
     const bool preserve_spacing = raw_paragraph.find('`') != std::string_view::npos ||
         raw_paragraph.find("  ") != std::string_view::npos;
@@ -17131,13 +17263,16 @@ std::optional<std::string> Overlay::translate_written_work_paragraph(
     if (!is_written_work_description(source)) return std::nullopt;
     const uint64_t source_context = native_identity_translation_context();
     const std::string cache_key = std::to_string(source_context) + ":" +
+        (form ? std::to_string(form->name_type) + "/" + std::to_string(form->form_id) + "/" +
+            std::to_string(form->work_id) + ":" : "") +
         std::to_string(opening_work_id) + (opens_with_work_title ? "T\x1f" : "\x1f") +
         (preserve_spacing ? std::string(raw_paragraph) : source);
     const auto cached = std::find_if(written_work_paragraph_cache_.begin(),
         written_work_paragraph_cache_.end(), [&](const auto &entry) {
             return entry.first == cache_key;
         });
-    if (cached != written_work_paragraph_cache_.end()) {
+    const bool cacheable = !form || ((!form->name || form->form_id >= 0) && form->references.empty());
+    if (cacheable && cached != written_work_paragraph_cache_.end()) {
         written_work_paragraph_cache_.splice(written_work_paragraph_cache_.begin(),
             written_work_paragraph_cache_, cached);
         return written_work_paragraph_cache_.front().second;
@@ -17159,6 +17294,7 @@ std::optional<std::string> Overlay::translate_written_work_paragraph(
                 (at + 1 == source.size() || source[at + 1] == ' '))
                 sentence_ends.push_back(at + 1);
         }
+        int32_t opening_type = 0;
         size_t cursor = 0;
         size_t boundary = 0;
         while (cursor < source.size()) {
@@ -17179,11 +17315,27 @@ std::optional<std::string> Overlay::translate_written_work_paragraph(
                 const bool form_pronoun = form_example && sentence.starts_with(work_form_pronoun) &&
                     !(cursor == 0 && opens_with_work_title);
                 if (cursor == 0 && form_example && !form_pronoun) {
-                    target = translate_announcement_combat(original, "work-form-opening", opening_work_id);
+                    target = translate_announcement_combat(original, "work-form-opening", opening_work_id, form);
+                } else if (form_pronoun && sentence.ends_with('.') && sentence.size() > work_form_pronoun.size() + 1) {
+                    // A work's own genre establishes the form kind; its
+                    // subject or lyrics may refer to entirely different forms.
+                    const auto name = sentence.substr(work_form_pronoun.size(),
+                        sentence.size() - work_form_pronoun.size() - 1);
+                    if (name == "poetry" || name == "musical composition" || name == "choreography") {
+                        if (auto predicate = translate_announcement_combat(name, "work-form-predicate"))
+                            target = "这部作品" + *predicate + "。";
+                    } else {
+                        const auto spelling = origins.empty() ? name : raw_paragraph.substr(
+                            origins[cursor + work_form_pronoun.size()], origins[end - 2] + 1 -
+                            origins[cursor + work_form_pronoun.size()]);
+                        const auto title = translate_art_form_name(spelling,
+                            form && form->name_type ? form->name_type : opening_type, form ? form->name.get() : nullptr);
+                        target = "这部作品采用“" + title + "”这一形式。";
+                    }
                 } else if (written_work_content_sentence_start(sentence)) {
                     // general_ref +0x90 can supply lists, events, art forms
                     // or empty fields. Resolve it before generic name rules.
-                    target = translate_announcement_combat(original, "work-sentence");
+                    target = translate_announcement_combat(original, "work-sentence", -1, form);
                 } else {
                     for (int index : matching_legends_rules(sentence)) {
                         const Rule &rule = rules_[static_cast<size_t>(index)];
@@ -17192,9 +17344,12 @@ std::optional<std::string> Overlay::translate_written_work_paragraph(
                         target = translate_legends_nested(rule, original, 0, cursor == 0 ? opening_work_id : -1);
                         if (target) break;
                     }
-                    if (!target) target = translate_announcement_combat(original, "work-sentence");
+                    if (!target) target = translate_announcement_combat(original, "work-sentence", -1, form);
                 }
                 if (target) {
+                    if (!cursor || sentence.starts_with("Written on the item is ") ||
+                            sentence.starts_with("The written portion consists of "))
+                        opening_type = written_work_intro_form_type(sentence);
                     output += *target;
                     cursor = end;
                     ++boundary;
@@ -17215,7 +17370,7 @@ std::optional<std::string> Overlay::translate_written_work_paragraph(
         if (!work.owns_budget()) throw;
         return std::nullopt;
     }
-    if (source_context == native_identity_translation_context()) {
+    if (cacheable && source_context == native_identity_translation_context()) {
         written_work_paragraph_cache_.emplace_front(cache_key, result);
         if (written_work_paragraph_cache_.size() > 64)
             written_work_paragraph_cache_.pop_back();
@@ -17293,7 +17448,8 @@ static TranslationResult cache_native_display_translation(Cache &cache, size_t &
 
 const NativeKnowledgeLayout &Overlay::prepare_native_knowledge_layout(
         const std::string &source, int width, bool personality, bool health, bool thoughts,
-        bool overview_footer, int32_t opening_work_id, bool opens_with_work_title) const {
+        bool overview_footer, int32_t opening_work_id, bool opens_with_work_title,
+        const std::shared_ptr<const NativeFormDescription> &form) const {
     // Documents share the native UI size with buttons, labels and popups.
     // Grow the line box around the ink; never resize the font to fit a page.
     const int nominal_font_pixels = unified_font_pixels();
@@ -17311,6 +17467,7 @@ const NativeKnowledgeLayout &Overlay::prepare_native_knowledge_layout(
                 layout.width == width && layout.personality == personality &&
                 layout.health == health && layout.thoughts == thoughts &&
                 layout.overview_footer == overview_footer &&
+                layout.form == form &&
                 layout.opening_work_id == opening_work_id &&
                 layout.opens_with_work_title == opens_with_work_title &&
                 layout.tile_x == gps_->tile_pixel_x && layout.tile_y == gps_->tile_pixel_y &&
@@ -17332,6 +17489,7 @@ const NativeKnowledgeLayout &Overlay::prepare_native_knowledge_layout(
         next.health = health;
         next.thoughts = thoughts;
         next.overview_footer = overview_footer;
+        next.form = form;
         next.opening_work_id = opening_work_id;
         next.opens_with_work_title = opens_with_work_title;
         next.tile_x = gps_->tile_pixel_x;
@@ -17465,7 +17623,7 @@ const NativeKnowledgeLayout &Overlay::prepare_native_knowledge_layout(
                     // Preferences has its own native sentence/list boundaries.
                     // A period inside a RAW field or generated form name must
                     // never send this document through the facet splitter.
-                    auto translated = translate_character_preference_paragraph(part);
+                    auto translated = translate_character_preference_paragraph(part, form.get());
                     if (!translated || translated->translated_sentence_count < 1)
                         translated = translate_personality_facet_paragraph(part);
                     if (translated && translated->translated_sentence_count > 0) {
@@ -17646,10 +17804,12 @@ const NativeKnowledgeLayout &Overlay::prepare_native_knowledge_layout(
                 // A selected recitation puts the bound work before [B].
                 // Keep all of the form's own subsequent chapters together.
                 size_t first_chapter = 0, source_offset = 0;
-                if (opening_work_id >= 0 && paragraphs.size() > 1) {
+                if (paragraphs.size() > 1 && is_written_work_description(paragraphs.front())) {
                     const auto &opening = paragraphs.front();
+                    NativeFormDescription poetic;
+                    poetic.name_type = 44;
                     if (auto target = translate_written_work_paragraph(
-                            opening, opens_with_work_title, opening_work_id)) {
+                            opening, opens_with_work_title, opening_work_id, form ? form.get() : &poetic)) {
                         targets.push_back(*target);
                         document_result->append(TranslationResult::translated(
                             opening, *target, "written work"));
@@ -17662,7 +17822,11 @@ const NativeKnowledgeLayout &Overlay::prepare_native_knowledge_layout(
                     if (!chapters.empty()) chapters += "[B]";
                     chapters += paragraphs[chapter];
                 }
-                auto translated = translate_poetic_form_description_result(chapters);
+                // A text-only poetry cache key cannot identify a selected
+                // form. The bound layout above already owns this snapshot.
+                auto translated = form && form->name_type == 44
+                    ? translate_poetic_form_description_uncached_result(chapters, true, form->name.get())
+                    : translate_poetic_form_description_result(chapters);
                 if (!translated.usable()) translated = preserve_native_translation(
                     whole.substr(source_offset), "poetry");
                 targets.push_back(translated.target);
@@ -17676,20 +17840,21 @@ const NativeKnowledgeLayout &Overlay::prepare_native_knowledge_layout(
                     TranslationResult translated;
                     try {
                         if (music_document)
-                            translated = translate_musical_form_paragraph_result(part);
+                            translated = translate_musical_form_paragraph_result(part, true, form.get());
                         else if (auto target = translate_written_work_paragraph(part,
                                 source_offset == 0 && opens_with_work_title,
-                                source_offset == 0 ? opening_work_id : -1))
+                                source_offset == 0 ? opening_work_id : -1,
+                                source_offset == 0 || (form && !form->references.empty()) ? form.get() : nullptr))
                             translated = TranslationResult::translated(part, *target, "written work");
                         if (!translated.usable()) {
-                            auto dance = translate_dance_form_paragraph_result(part, false);
+                            auto dance = translate_dance_form_paragraph_result(part, false, form.get());
                             auto music = dance.usable() ? TranslationResult{} :
-                                translate_musical_form_paragraph_result(part, false);
+                                translate_musical_form_paragraph_result(part, false, form.get());
                             if (dance.usable()) translated = std::move(dance);
                             else if (music.usable()) translated = std::move(music);
                             else {
-                                dance = translate_dance_form_paragraph_result(part);
-                                music = translate_musical_form_paragraph_result(part);
+                                dance = translate_dance_form_paragraph_result(part, true, form.get());
+                                music = translate_musical_form_paragraph_result(part, true, form.get());
                                 const auto has_translation = [](const TranslationResult &candidate) {
                                     return std::any_of(candidate.fragments.begin(), candidate.fragments.end(),
                                         [](const TranslationFragment &fragment) {
@@ -17899,7 +18064,8 @@ const NativeKnowledgeLayout &Overlay::prepare_native_knowledge_layout(
 }
 
 int Overlay::native_knowledge_required_rows(const std::string &source, int width,
-        bool personality, bool health, bool thoughts) const {
+        bool personality, bool health, bool thoughts, int32_t opening_work_id,
+        const std::shared_ptr<const NativeFormDescription> &form) const {
     TranslationStateScope translation_scope;
     if (!config_.enabled || !face_ || !gps_ || width <= 0 || width > 768 ||
         gps_->tile_pixel_x <= 0 || gps_->tile_pixel_y <= 0) return 0;
@@ -17907,7 +18073,8 @@ int Overlay::native_knowledge_required_rows(const std::string &source, int width
     // words that could also occur in unrelated character-sheet prose.
     if (!personality && !health && !thoughts &&
         !is_native_knowledge_description(source)) return 0;
-    const auto &layout = prepare_native_knowledge_layout(source, width, personality, health, thoughts);
+    const auto &layout = prepare_native_knowledge_layout(source, width, personality, health, thoughts,
+        false, opening_work_id, false, form);
     return static_cast<int>((static_cast<int64_t>(layout.lines.size()) *
         layout.line_height_pixels + gps_->tile_pixel_y - 1) / gps_->tile_pixel_y);
 }
@@ -18311,7 +18478,7 @@ std::vector<Match> Overlay::resolve_native_knowledge_matches(
         *layout_source, width, document.personality, document.health, document.thoughts,
         document.overview_footer, document.performance_work_id,
         document.performance_choice_type == 14 || document.performance_choice_type == 16 ||
-        document.performance_choice_type == 19);
+        document.performance_choice_type == 19, document.form);
     if (layout.lines.empty()) return result;
 
     int display_height = height;
@@ -20626,6 +20793,7 @@ std::vector<Match> Overlay::find_native_matches(int only_y,
             SDL_Rect bounds;
             int title_y;
             ChoiceKind kind;
+            int form_type = 0;
         };
         std::vector<ChoicePanel> choice_panels;
         std::shared_ptr<const ConversationChoices> native_conversation_choices;
@@ -20634,7 +20802,7 @@ std::vector<Match> Overlay::find_native_matches(int only_y,
             native_conversation_choices = conversation_choices_;
         }
         const auto add_choice_panel = [&](int y, int x, int length, ChoiceKind kind,
-                                          bool keyword_anchor = false) {
+                                          bool keyword_anchor = false, int form_type = 0) {
             const auto panel = native_panel_interior(borders, *gps_,
                 x, x + length, y, occluding_frame);
             if (!panel) return;
@@ -20642,11 +20810,12 @@ std::vector<Match> Overlay::find_native_matches(int only_y,
                 if (existing.bounds.x == panel->x && existing.bounds.y == panel->y &&
                     existing.bounds.w == panel->w && existing.bounds.h == panel->h) {
                     if (kind == ChoiceKind::Conversation) existing.kind = kind;
+                    if (form_type) existing.form_type = form_type;
                     if (!keyword_anchor) existing.title_y = std::max(existing.title_y, y);
                     return;
                 }
             }
-            choice_panels.push_back({*panel, keyword_anchor ? panel->y - 1 : y, kind});
+            choice_panels.push_back({*panel, keyword_anchor ? panel->y - 1 : y, kind, form_type});
         };
         for (int y = 0; y < gps_->dimy; ++y) {
             // Item actions and performances use different native headings,
@@ -20683,13 +20852,13 @@ std::vector<Match> Overlay::find_native_matches(int only_y,
                     // their choices are independent shortcut captions without
                     // conversation keyword records. Use the complete action
                     // caption path, including native clipped-name recovery.
-                    const bool standalone_choices =
-                        prompt == "Select memorized content or a form of prose." ||
-                        prompt == "Choose a poetic form for the composition." ||
-                        prompt == "Choose a dance form for the choreography." ||
-                        prompt == "Choose a musical form for the composition.";
+                    const int form_type = prompt == "Choose a poetic form for the composition." ? 44 :
+                        prompt == "Choose a musical form for the composition." ? 45 :
+                        prompt == "Choose a dance form for the choreography." ? 46 : 0;
+                    const bool standalone_choices = form_type ||
+                        prompt == "Select memorized content or a form of prose.";
                     add_choice_panel(y, static_cast<int>(x), static_cast<int>(prompt.size()),
-                        standalone_choices ? ChoiceKind::Action : ChoiceKind::Conversation);
+                        standalone_choices ? ChoiceKind::Action : ChoiceKind::Conversation, false, form_type);
                     break;
                 }
             }
@@ -21615,6 +21784,7 @@ std::vector<Match> Overlay::find_native_matches(int only_y,
                 std::vector<int> target_colors;
                 std::optional<std::string> target;
                 std::optional<NativePerformanceChoice> native_choice;
+                bool ambiguous_choice = false;
                 if (!native_site) {
                     bool top = false;
                     cell_at(first, y, &top);
@@ -21633,19 +21803,23 @@ std::vector<Match> Overlay::find_native_matches(int only_y,
                             continue;
                         if (native_choice && *native_choice != *draw.performance_choice) {
                             native_choice.reset();
+                            ambiguous_choice = true;
                             break;
                         }
                         native_choice = draw.performance_choice;
                     }
                 }
-                if (complete_caption &&
+                if (complete_caption && !ambiguous_choice &&
                         (!translation_source.ends_with("...") || native_choice)) {
-                    if (native_site) {
+                    if (native_site || (choice_panel.form_type && !native_choice)) {
                         // Use the shared native pronunciation vocabulary for
                         // every generated origin, without treating English
                         // homonyms as actions or requiring a personal name.
-                        target = translate_procedural_fragment(
-                            normalize_utterance(translation_source), true);
+                        if (native_site)
+                            target = translate_procedural_fragment(
+                                normalize_utterance(translation_source), true);
+                        else
+                            target = translate_art_form_name(translation_source, choice_panel.form_type);
                         if (target) {
                             // The shared fitter takes one color per Unicode
                             // codepoint, not per byte of the UTF-8 translation.

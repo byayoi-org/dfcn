@@ -1495,6 +1495,17 @@ std::optional<std::string> Overlay::translate_dfhack_output_rows(
     if (selected && !ambiguous) {
         std::vector<std::optional<std::string>> resolved(selected_captures.size());
         for (size_t at = 0; at < selected_captures.size(); ++at) {
+            constexpr std::string_view likes = "Likes ", suffix = ": {s}";
+            std::string_view pattern = selected->source;
+            if (at == 0 && pattern.starts_with(likes) && pattern.ends_with(suffix)) {
+                pattern.remove_prefix(likes.size());
+                pattern.remove_suffix(suffix.size());
+                const int type = character_knowledge_name_type(pattern);
+                if (type >= 0) {
+                    resolved[at] = translate_art_form_name(selected_captures[at], type);
+                    continue;
+                }
+            }
             if (const auto catalog = g_dfhack_output_snapshot.load(std::memory_order_acquire)) {
                 resolved[at] = translate_dfhack_human_capture(*catalog, *selected, at,
                     selected_captures[at], false);

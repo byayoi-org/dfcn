@@ -226,7 +226,8 @@ static std::shared_ptr<AnnouncementLiteralSource> announcement_literal_source(
 }
 
 std::optional<std::string> Overlay::translate_announcement_combat(
-        std::string_view raw_source, std::string_view initial_scope, int32_t opening_work_id) const {
+        std::string_view raw_source, std::string_view initial_scope, int32_t opening_work_id,
+        const NativeFormDescription *work_form) const {
     TranslationWorkScope budget;
     // A complete native constructor has already proved this unit boundary.
     // Keep the same unit policy as a field inside its sentence; the ordinary
@@ -306,6 +307,16 @@ std::optional<std::string> Overlay::translate_announcement_combat(
         key.append(reinterpret_cast<const char *>(&input), sizeof(input));
     };
     value(domain, owner); value(domain, resources); value(domain, opening_work_id);
+    value(domain, work_form ? work_form->name_type : 0);
+    value(domain, work_form ? work_form->form_id : -1);
+    value(domain, work_form ? work_form->work_id : -1);
+    value(domain, work_form ? work_form->references.size() : size_t{0});
+    if (work_form) {
+        for (const auto &ref : work_form->references) {
+            value(domain, ref.name_type);
+            value(domain, ref.form_id);
+        }
+    }
     std::string chart_key = domain;
     value(chart_key, raw_source.size()); chart_key.append(raw_source);
     std::string active_key = "announcement-combat\x1f";
@@ -629,10 +640,40 @@ std::optional<std::string> Overlay::translate_announcement_combat(
             return finish(translation_complete_with_native_nicknames(result, input)
                 ? std::move(result) : std::nullopt);
         }
-        if (scope == "$art-form" || scope == "$memorial-form" || scope == "$work-title") {
-            auto result = scope == "$work-title"
-                ? translate_legends_book(input, 0, begin == 0 ? opening_work_id : -1)
-                : translate_creative_title(input);
+        if (work_form && initial_scope == "memory-performance-core" &&
+                (scope == "memory-poem" || scope == "memory-performance-work")) {
+            if ((scope == "memory-poem") != (work_form->name_type == 44)) return finish(std::nullopt);
+            if (work_form->work_id >= 0) {
+                if (normalize_utterance(work_form->work_title) != input) return finish(std::nullopt);
+                const auto title = translate_legends_book(original, 0, work_form->work_id);
+                return finish("《" + title.value_or(native_text_to_utf8(original)) + "》");
+            }
+            if (!work_form->name ||
+                    reconstruct_site_english_name(*work_form->name) != input) return finish(std::nullopt);
+            const auto title = translate_art_form_name(original, work_form->name_type, work_form->name.get());
+            return finish("“" + title + "”");
+        }
+        if (scope == "$art-form") {
+            // The work-form opening owns its referenced form only. General
+            // references use the kind established by their own rule below.
+            if (input == "poetry" || input == "musical composition" || input == "choreography")
+                return finish(std::nullopt); // The missing-form literals own these.
+            return finish(translate_art_form_name(original, work_form ? work_form->name_type : 0,
+                work_form ? work_form->name.get() : nullptr));
+        }
+        if (scope == "$memorial-form") {
+            // This is a last alternative after ordinary liked objects. The
+            // inscription itself supplies no category or object identifier.
+            auto result = translate_art_form_name(original, 0);
+            if (result == native_text_to_utf8(original) && !generated_title_shape(input))
+                return finish(std::nullopt);
+            return finish(std::move(result));
+        }
+        if (scope == "$work-title") {
+            if (work_form && begin == 0 && !work_form->work_title.empty() &&
+                    normalize_utterance(work_form->work_title) != input) return finish(std::nullopt);
+            auto result = translate_legends_book(original, 0, begin == 0 ? opening_work_id : -1);
+            if (!result && initial_scope == "work-form-opening") return finish(native_text_to_utf8(original));
             return finish(translation_complete_with_native_nicknames(result, input)
                 ? std::move(result) : std::nullopt);
         }
@@ -1291,7 +1332,10 @@ std::optional<std::string> Overlay::translate_announcement_combat(
             translate_complete_announcement(input, source_colors, target_colors, false, -1, &result);
             return finish(result.strict_target());
         }
-        if (scope == "work-reference") {
+        const bool explicit_form = scope == "work-reference" &&
+            (input.ends_with(" as a poetic form") || input.ends_with(" as a musical form") ||
+             input.ends_with(" as a dance form"));
+        if (scope == "work-reference" && !explicit_form) {
             // general_ref's event display field owns its whole native title,
             // including the place/date. Resolve it before table alternatives
             // such as the {item} {book} can split "the authoring of ..." or
@@ -1320,6 +1364,7 @@ std::optional<std::string> Overlay::translate_announcement_combat(
         const auto &syntax = announcement_combat_syntax_.at(std::string(scope));
         for (int index : candidates(scope, input)) {
             const auto &rule = entries->second[static_cast<size_t>(index)].second;
+            if (explicit_form && !rule.source.ends_with(" form")) continue;
             translation_work_step();
             if (rule.template_kinds.empty()) {
                 if (input.size() == rule.source.size() &&
@@ -1392,7 +1437,47 @@ std::optional<std::string> Overlay::translate_announcement_combat(
                             // before opening speculative item/name fields.
                             auto suffix = match(field + 1, end + following.size());
                             if (!suffix.matched) continue;
-                            if (!recursive_tail) result = resolve(scopes[field], value);
+                            if (scope == "work-reference" && scopes[field] == "$art-form") {
+                                // The three general_ref productions share
+                                // the field label, but not its name space.
+                                const int type = rule.source == "{s} as a poetic form" ? 44 :
+                                    rule.source == "{s} as a musical form" ? 45 :
+                                    rule.source == "{s} as a dance form" ? 46 : 0;
+                                // A provisional list span must not absorb
+                                // another reference as an unknown name.
+                                if (value.find(" as a ") != std::string_view::npos ||
+                                        value.find(',') != std::string_view::npos ||
+                                        value.find(" and ") != std::string_view::npos) continue;
+                                const auto field_at = input_begin + at;
+                                const auto raw = std::string_view(chart->text->raw).substr(origins[field_at],
+                                    origins[input_begin + end - 1] + 1 - origins[field_at]);
+                                if (work_form) {
+                                    // The reference's suffix identifies its kind.
+                                    // Never borrow the enclosing work's own form.
+                                    for (const auto &reference : work_form->references) {
+                                        if (reference.name_type != type || !reference.name) continue;
+                                        const auto spelling = reconstruct_site_english_name(*reference.name);
+                                        if (!spelling || spelling->size() != value.size() ||
+                                                !template_literal_at(value, 0, *spelling, true)) continue;
+                                        auto translated = translate_art_form_name(raw, type, reference.name.get());
+                                        if (result && *result != translated) {
+                                            result = native_text_to_utf8(raw);
+                                            break;
+                                        }
+                                        result = std::move(translated);
+                                    }
+                                }
+                                if (!result) result = translate_art_form_name(raw, type);
+                            } else if (scopes[field] == "$book" &&
+                                    (scope == "memory-poem" || scope == "memory-performance-work")) {
+                                // A recollection may give a work or a form.
+                                // Without that distinction the recursive
+                                // book parser cannot safely own the field.
+                                // A matching book in the world does not
+                                // establish that this was a written work.
+                                if (generated_title_shape(value) || translate_known_book_title(value))
+                                    result = native_text_to_utf8(original);
+                            } else if (!recursive_tail) result = resolve(scopes[field], value);
                             if (result) return complete(SemanticMatch{
                                 true, input_begin + end, std::move(result),
                                 std::make_shared<const SemanticMatch>(std::move(suffix))});

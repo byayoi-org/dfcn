@@ -80,7 +80,7 @@ static void recover_overview_selection(NativeOverviewSelection &selection,
         uintptr_t incident = 0, performance = 0;
         int32_t type = -1;
         if (!overview_incident(fields[4], incident, performance) ||
-                !native_history_copy(performance, type) || type != 0) continue;
+                !native_history_copy(performance, type) || type < 0 || type > 3) continue;
         NativeHistoryPageString output;
         g_native_overview_event_original(reinterpret_cast<void *>(selection.unit), nullptr,
             &output.value, fields[3], fields[4], fields[5]);
@@ -185,6 +185,31 @@ static void capture_overview_performance_fields(NativeOverviewPerformance &out,
             }
         }
     }
+    if (out.type >= 1 && out.type <= 3) {
+        // reference-memory-source.asm 66dfa3, 66e24f, 66e622:
+        // +20 names an improvised form. Only its -1 sentinel allows
+        // +24 to supply a written title; that title's form is not shown.
+        auto &subject = out.performance_subject;
+        subject.name_type = 43 + out.type;
+        if (out.reference >= 0) {
+            subject.form_id = out.reference;
+            subject.name = capture_performance_form_name(base,
+                native_performance_form_by_id(subject.name_type, subject.form_id));
+            if (!subject.name) return;
+            out.title = reconstruct_site_english_name(*subject.name).value_or("");
+        } else if (out.reference == -1 &&
+                native_history_copy(performance + 0x24, subject.work_id) && subject.work_id >= 0) {
+            native_performance_quoted_work(subject.work_id, subject.work_title);
+            out.title = subject.work_title;
+        }
+        if (!out.title.empty() && core.size() >= out.title.size()) {
+            const auto at = core.find(out.title);
+            out.complete = at != core.npos && (at == 0 || core[at - 1] == ' ') &&
+                (at + out.title.size() == core.size() ||
+                    core.substr(at + out.title.size()) == (out.type == 1 ? " was recited" : " was performed"));
+        }
+        return;
+    }
     capture_overview_story(out, viewer);
     if (out.title.empty()) return;
     if (out.performing || !out.has_role) {
@@ -249,10 +274,11 @@ static std::shared_ptr<const NativeOverviewPerformance> bind_overview_performanc
         captured->unit_id = id;
         captured->incident_id = selection.incident_id;
         captured->sentence = selection.sentence;
-        if (native_history_copy(performance, captured->type) && captured->type == 0) {
+        if (native_history_copy(performance, captured->type) &&
+                captured->type >= 0 && captured->type <= 3) {
             if (!selection.ambiguous)
                 capture_overview_performance_fields(*captured, incident, performance);
-            selection.performance = std::move(captured);
+            if (!captured->type || captured->complete) selection.performance = std::move(captured);
         }
     }
     std::lock_guard<std::mutex> lock(g_native_overview_event_mutex);

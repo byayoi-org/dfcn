@@ -44,11 +44,12 @@
                     type == 4 ? NativeHistoryObjectKind::Music : NativeHistoryObjectKind::Dance, data);
                 if (!work) return std::nullopt;
                 feature = work->empty() ? term(type == 3 ? "a poetry recital" : type == 4 ? "a concert" : "a dance") :
-                    apply(type == 3 ? "a recital of {b}" : "a performance of {b}", {*work});
+                    apply(type == 3 ? "Native history form recital {s}" :
+                        "Native history form performance {s}", {*work});
                 // d3c3d5 emits the introduction before attempting the dance
                 // ID lookup. A missing non-sentinel ID retains both words.
                 if (type == 5 && data != -1 && work->empty() && feature)
-                    feature = apply("a performance of {b}", {*feature});
+                    feature = apply("a performance of a dance", {});
             } else if (type == 10) {
                 if (data == -1) feature = term("images");
                 else {

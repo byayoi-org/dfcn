@@ -6,7 +6,7 @@ std::optional<std::string> Overlay::translate_overview_performance(
     origins.clear();
     const auto &performance = *draw.performance;
     if (performance.sheet != draw.owner || performance.unit_id != g_native_character_active_id ||
-            performance.type != 0 || performance.incident_id < 0 || !performance.complete ||
+            performance.type < 0 || performance.type > 3 || performance.incident_id < 0 || !performance.complete ||
             draw.source.size() < performance.sentence.size() + 2) return std::nullopt;
 
     const auto resources = RULESETS.resource_revision();
@@ -32,8 +32,20 @@ std::optional<std::string> Overlay::translate_overview_performance(
         return std::nullopt;
     };
 
-    std::optional<std::string> story;
-    if (performance.story) {
+    std::optional<std::string> story, core;
+    if (performance.type != 0) {
+        // Resolve the role/verb with the shared memory grammar. Restrict
+        // the final leaf to this incident's owned form or written title.
+        auto source = std::string_view(performance.sentence);
+        source.remove_suffix(1);
+        if (performance.venue) {
+            const auto venue = reconstruct_site_english_name(performance.venue->name);
+            if (!venue || !source.ends_with(" at " + *venue)) return std::nullopt;
+            source.remove_suffix(4 + venue->size());
+        }
+        core = translate_announcement_combat(source, "memory-performance-core", -1,
+            &performance.performance_subject);
+    } else if (performance.story) {
         if (const auto pieces = translate_history_event(*performance.story, false)) {
             story.emplace();
             for (const auto &part : *pieces) *story += part.target;
@@ -45,9 +57,10 @@ std::optional<std::string> Overlay::translate_overview_performance(
         // entire input is the isolated return value of the identified event.
         story = translate_legends_event(performance.title, 0, false);
     }
-    if (!story || story->empty()) return std::nullopt;
-    std::optional<std::string> core;
-    if (performance.performing) {
+    if (performance.type != 0) {
+        if (!core) return std::nullopt;
+    } else if (!story || story->empty()) return std::nullopt;
+    else if (performance.performing) {
         core = render("memory-performance-core", "memory-story", "I told the story of {s}", {*story});
     } else if (!performance.has_role) {
         core = render("memory-performance-core", "memory-story", performance.witnessed

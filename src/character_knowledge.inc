@@ -7,9 +7,9 @@ static KnowledgeTitleSites native_knowledge_title_sites() {
 }
 #endif
 
-// Knowledge is a sequence of complete title/kind records. The kind selects
-// the short academic topic vocabulary or the generated book/art title grammar;
-// claim the complete record before ordinary word rules can split its fields.
+// Claim complete knowledge records before ordinary word rules can split them.
+// A draw's own form/work wins; a visible kind can still select the right
+// grammar when only the rendered title is available.
 void Overlay::append_character_knowledge_matches(std::vector<std::string> &rows,
         std::vector<Match> &matches, int only_y,
         const unsigned char *screen_override) const {
@@ -85,6 +85,7 @@ void Overlay::append_character_knowledge_matches(std::vector<std::string> &rows,
     struct NativeTitle {
         LogicalTextField visible;
         std::string complete;
+        std::shared_ptr<const NativeHistorySubject> subject;
     };
     std::vector<std::optional<NativeTitle>> native_titles(bottom);
 #ifdef _WIN32
@@ -98,7 +99,8 @@ void Overlay::append_character_knowledge_matches(std::vector<std::string> &rows,
                     draw.source.size() > static_cast<size_t>(right - draw.x) ||
                     context[draw.y].compare(draw.x, draw.source.size(), draw.source) != 0) continue;
             native_titles[draw.y] = NativeTitle{{draw.x,
-                draw.x + static_cast<int>(draw.source.size()), draw.source}, draw.complete_source};
+                draw.x + static_cast<int>(draw.source.size()), draw.source}, draw.complete_source,
+                draw.character_knowledge};
             const auto *flags = top ? gps_->screentexpos_top_flag : gps_->screentexpos_flag;
             const size_t ink = draw.source.find_first_not_of(' ');
             if (!flags || ink == std::string::npos) continue;
@@ -175,15 +177,16 @@ void Overlay::append_character_knowledge_matches(std::vector<std::string> &rows,
 
     const auto captures = captured_clipped_captions();
     for (int y = tab_y + 1; y < bottom; ++y) {
-        const auto kind = logical_field(y);
-        if (!kind || kind->y != y || !is_character_knowledge_kind(kind->source))
-            continue;
-        const auto title = logical_field(kind->y - 1);
-        if (!title || title->y + title->height != kind->y) continue;
-        // Reviewed knowledge subjects may contain punctuation. Preserve their
-        // complete literals before resolving generated BOOK_ART/name grammar.
+        const auto title = logical_field(y);
+        if (!title || title->y != y) continue;
+        const auto &draw = native_titles[y];
+        const auto *subject = draw ? draw->subject.get() : nullptr;
+        auto kind = logical_field(y + title->height);
+        if (kind && (kind->y != y + title->height || native_titles[kind->y] ||
+                !is_character_knowledge_kind(kind->source))) kind.reset();
+        // The last visible title may have its kind below the viewport.
+        if (!subject && !kind) continue;
         std::string complete = title->source;
-        const auto &draw = native_titles[title->y];
         if (draw && !draw->complete.empty() && draw->complete != title->source) {
             complete = draw->complete;
         } else if (complete.size() <= 3 || complete.ends_with("...")) {
@@ -205,25 +208,39 @@ void Overlay::append_character_knowledge_matches(std::vector<std::string> &rows,
         // The list capitalizes the first letter. Bind the folded full title
         // before any global literal or generated-name fallback can turn
         // Biography/Diseases into a name, or Rainfall into a compound surname.
-        const bool topic_kind = is_character_knowledge_discipline(kind->source);
-        const int32_t work_type = written_work_type(kind->source);
-        auto title_target = topic_kind
-            ? RULESETS.compose_bound_rule("::activities::topic", lower(complete))
-            : work_type >= 0 ? translate_legends_book(complete, 0, -1, work_type)
-            : translate_creative_title(complete);
-        const bool subject_kind = is_character_knowledge_subject(kind->source);
-        auto kind_target = subject_kind ? exact_literal_translation(kind->source)
-            : translate_legends_description_term(lower(kind->source));
-        if (!kind_target) kind_target = subject_kind
-            ? translate_legends_description_term(lower(kind->source))
-            : exact_literal_translation(kind->source);
-        if (!kind_target && topic_kind)
-            kind_target = translate_legends_term(lower(kind->source));
+        const auto kind_text = kind ? std::string_view(kind->source) : std::string_view{};
+        const bool topic_kind = is_character_knowledge_discipline(kind_text);
+        const int form_type = subject ? subject->name.type : character_knowledge_name_type(kind_text);
+        std::optional<std::string> title_target, kind_target;
+        if (subject && subject->kind == NativeHistoryObjectKind::WrittenContent) {
+            title_target = subject->raw_title.empty() ? exact_literal_translation("Untitled") :
+                translate_legends_book(subject->raw_title, 0, subject->id, subject->native_type);
+        } else if (form_type >= 0) {
+            // Even an unresolved form owns its entire name. Never retry "of"
+            // as an independent book title or borrow a same-spelled work.
+            auto name = translate_art_form_name(complete, form_type,
+                subject ? &subject->name : nullptr);
+            if (name != native_text_to_utf8(complete)) title_target = std::move(name);
+        } else if (topic_kind) {
+            title_target = RULESETS.compose_bound_rule("::activities::topic", lower(complete));
+        } else {
+            title_target = translate_legends_book(complete, 0, -1, written_work_type(kind_text));
+        }
+        if (kind) {
+            const bool subject_kind = is_character_knowledge_subject(kind->source);
+            kind_target = subject_kind ? exact_literal_translation(kind->source)
+                : translate_legends_description_term(lower(kind->source));
+            if (!kind_target) kind_target = subject_kind
+                ? translate_legends_description_term(lower(kind->source))
+                : exact_literal_translation(kind->source);
+            if (!kind_target && topic_kind)
+                kind_target = translate_legends_term(lower(kind->source));
+        }
         const bool title_unknown = !title_target || title_target->empty();
         const bool kind_unknown = !kind_target || kind_target->empty();
         if (title_unknown) title_target = native_text_to_utf8(complete);
-        if (kind_unknown) kind_target = cp437_to_utf8(kind->source);
-        const int column = std::min(title->x, kind->x);
+        if (kind && kind_unknown) kind_target = cp437_to_utf8(kind->source);
+        const int column = kind ? std::min(title->x, kind->x) : title->x;
         const auto claim = [&](const Field &field, int rule,
                 const std::string &target, bool unknown) {
             bool representative = false;
@@ -272,7 +289,7 @@ void Overlay::append_character_knowledge_matches(std::vector<std::string> &rows,
             }
         };
         claim(*title, kCharacterKnowledgeTitleRule, *title_target, title_unknown);
-        claim(*kind, kCharacterKnowledgeKindRule, *kind_target, kind_unknown);
-        y += kind->height - 1;
+        if (kind) claim(*kind, kCharacterKnowledgeKindRule, *kind_target, kind_unknown);
+        y += title->height + (kind ? kind->height : 0) - 1;
     }
 }

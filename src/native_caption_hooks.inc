@@ -2750,6 +2750,8 @@ static bool native_character_header_activity_source(const NativeString *source,
 #endif
 }
 
+#include "native_character_knowledge.inc"
+
 // The component's native producer already establishes ownership. Retain only
 // its submitted text and the exact interval written by this addst; no map,
 // widget-tree, button-skin or other page discovery belongs in this path.
@@ -2815,6 +2817,7 @@ static void capture_native_owned_caption(graphicst *graphics,
             }
             if constexpr (Character) {
 #ifdef _WIN32
+                row.character_knowledge = native_knowledge_title_subject(row.address, native_caller);
                 if (!top_layer)
                     row.character_inventory = native_character_inventory_caption(
                         *graphics, row.address, native_caller);

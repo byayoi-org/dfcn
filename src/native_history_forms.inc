@@ -44,6 +44,83 @@ static bool native_history_form_reference(NativeHistoryEventData &event,
     return true;
 }
 
+// A number of producers (learning, teaching, inscriptions and descriptions)
+// submit a complete form name, but no ID. Keep *positions*, not object
+// pointers or a translation keyed by spelling. A hit must be read back from
+// this world's vector. Neither a creator nor a work can be inferred this way.
+static std::vector<NativeHistoryName> native_art_form_readings(
+        std::string_view spelling, int name_type) {
+    dfhack_require_world_read();
+    const auto base = native_history_profile_base();
+    const auto world_at = native_history_global(0x24ebb58);
+    uintptr_t world = 0;
+    if (!base || !world_at || !native_history_copy(world_at, world) || !world) return {};
+    struct Index {
+        std::array<uintptr_t, 5> stamp{};
+        size_t next = 0;
+        std::unordered_multimap<std::string, size_t> positions;
+    };
+    auto &indices = reloadable_thread_state<std::array<Index, 3>, struct NativeArtFormIndexTag>();
+    std::vector<NativeHistoryName> result;
+    for (int type = 44; type <= 46; ++type) {
+        if (name_type && type != name_type) continue;
+        auto &index = indices[type - 44];
+        const auto address = type == 44 ? native_history_global(0x24e7ec8) :
+            type == 45 ? native_history_global(0x24e7ef8) : native_history_global(0x24e7f28);
+        NativeBorrowedVector<uintptr_t> forms;
+        if (!native_history_read_vector(address, forms)) return {};
+        if (!forms.size()) { index = {}; continue; }
+        const auto stamp = [&]() {
+            return std::array<uintptr_t, 5>{world, reinterpret_cast<uintptr_t>(forms.begin),
+                reinterpret_cast<uintptr_t>(forms.end), native_history_vector_at(forms, 0),
+                native_history_vector_at(forms, forms.size() - 1)};
+        };
+        const auto current = stamp();
+        if (current != index.stamp) {
+            index = {};
+            index.stamp = current;
+        }
+        const auto read = [&](size_t pos, NativeHistoryName &name) {
+            const auto form = native_history_vector_at(forms, pos);
+            return form && form <= UINTPTR_MAX - 8 && capture_native_history_name(base, form + 8, name);
+        };
+        const auto key = [&](const NativeHistoryName &name) {
+            if (!name.has_name || name.type != type) return std::string{};
+            return lower(normalize_utterance(reconstruct_site_english_name(name).value_or("")));
+        };
+        // Build lazily, preserving progress when a native publication has
+        // to yield. Never return a candidate from an incomplete search.
+        while (index.next < forms.size()) {
+            if ((index.next & 31) == 0) {
+                translation_work_step();
+                if (g_native_announcement_log_native_capture_deadline &&
+                        std::chrono::steady_clock::now() >= *g_native_announcement_log_native_capture_deadline)
+                    throw NativeAnnouncementLogNativeCapturePending{};
+            }
+            NativeHistoryName name;
+            if (!read(index.next, name)) return {};
+            auto english = key(name);
+            if (!english.empty()) index.positions.emplace(std::move(english), index.next);
+            ++index.next;
+        }
+        const auto range = index.positions.equal_range(std::string(spelling));
+        for (auto it = range.first; it != range.second; ++it) {
+            NativeHistoryName name;
+            if (!read(it->second, name) || key(name) != spelling) {
+                index = {};
+                return {};
+            }
+            result.push_back(std::move(name));
+        }
+        if (!native_history_copy(world_at, world) || !native_history_read_vector(address, forms) ||
+                forms.size() != index.next || stamp() != current) {
+            index = {};
+            return {};
+        }
+    }
+    return result;
+}
+
 // narrative.lua sends df2utf(wc.title) through ascii.fold and then
 // removes non-ASCII bytes. Keep that lossy spelling confined to the complete
 // title of a work actually present in this world, never to personal names.

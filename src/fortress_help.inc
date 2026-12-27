@@ -347,6 +347,10 @@ std::optional<std::string> Overlay::translate_help_paragraph_uncached(
                         }
                         break;
                     case 'e':
+                        if (const int form = announcement_art_form_type(rule.source)) {
+                            translated = translate_art_form_name(captures[i], form);
+                            break;
+                        }
                         if (visitor_overview_capture(rule, i)) {
                             translated = translate_ui_catalog_capture(rule, i, captures[i]);
                             break;

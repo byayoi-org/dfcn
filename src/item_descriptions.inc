@@ -880,6 +880,7 @@ std::optional<std::string> Overlay::translate_item_description_source(
             begin = stop + 1;
         }
     }
+    int32_t preceding_form_type = 0;
     auto sentence = [&](std::string_view value) -> std::optional<std::string> {
         // An empty vector writes just the opening, without a terminating
         // period. A following wear/contamination sentence starts immediately.
@@ -1025,9 +1026,8 @@ std::optional<std::string> Overlay::translate_item_description_source(
                     case 'n': return written_work_author_rule(rule)
                         ? translate_written_author(part) : translate_legends_actor(part);
                     case 'p':
-                        return written_work_form_rule(rule)
-                            ? translate_creative_title(part)
-                            : translate_legends_place(part);
+                        if (written_work_form_rule(rule)) return translate_art_form_name(part, preceding_form_type);
+                        return translate_legends_place(part);
                     case 's': return translate_legends_term(part, true);
                     case 'q': return translate_legends_color(part);
                     case 't': return translate_legends_anatomy(part);
@@ -1120,6 +1120,8 @@ std::optional<std::string> Overlay::translate_item_description_source(
             }
             const auto part = trim_view(std::string_view(source).substr(
                 begin, sentence_ends[selected] - begin));
+            preceding_form_type = part.starts_with("Written on the item is ") ||
+                part.starts_with("The written portion consists of ") ? written_work_intro_form_type(part) : 0;
             if (translated) {
                 output += *translated;
                 translated_any = true;

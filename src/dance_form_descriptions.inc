@@ -11,10 +11,12 @@ std::optional<std::string> Overlay::translate_dance_form_paragraph(
 }
 
 TranslationResult Overlay::translate_dance_form_paragraph_result(
-        std::string_view raw_paragraph, bool display) const {
+        std::string_view raw_paragraph, bool display, const NativeFormDescription *form,
+        const ActivityDanceLinks *links) const {
+    if (form && form->name_type != 46) return {};
     if (display) {
         try {
-            auto full = translate_dance_form_paragraph_result(raw_paragraph, false);
+            auto full = translate_dance_form_paragraph_result(raw_paragraph, false, form, links);
             if (full.usable()) {
                 full.policy = TranslationPolicy::Display;
                 return full;
@@ -714,14 +716,9 @@ TranslationResult Overlay::translate_dance_form_paragraph_result(
             const auto type = translate_dance_type(raw_type);
             if (!type) return std::nullopt;
 
-            std::optional<std::string> title;
-            if (!raw_title.empty()) {
-                title = translate_creative_title(raw_title);
-                if (!title) return std::nullopt;
-            }
-            std::string result = title
-                ? "“" + *title + "”是一种" + *type
-                : "这是一种" + *type;
+            std::string result = raw_title.empty() ? "这是一种" + *type
+                : "“" + translate_art_form_name(raw_title, 46, form ? form->name.get() : nullptr) +
+                  "”是一种" + *type;
             if (provenance) {
                 const auto raw_reference = trim_view(std::string_view(sentence).substr(
                     provenance_at + provenance->marker.size()));
@@ -789,10 +786,18 @@ TranslationResult Overlay::translate_dance_form_paragraph_result(
                 {"as the dancer acts out", "舞者"},
                 {"as the dancers act out", "舞者们"},
             });
-            auto next_actor = [&](std::string_view value) {
+            auto next_actor = [&](std::string_view value, std::string_view owned_title) {
+                // The name of an actual written work is one opaque field.
+                // Even a literal actor marker can occur inside that title.
+                if (!owned_title.empty()) {
+                    const auto title = normalize_form_description(owned_title).text;
+                    if (value == title) return value.npos;
+                    if (value.starts_with(title) && value.size() > title.size() &&
+                            value[title.size()] == ' ') return title.size();
+                }
                 size_t next = std::string_view::npos;
                 for (const auto &[marker, actor] : actors) {
-                    if (value.starts_with(marker)) return size_t{0};
+                    if (value == marker || value.starts_with(std::string(marker) + " ")) return size_t{0};
                     const size_t at = value.find(" " + std::string(marker));
                     if (at != std::string_view::npos &&
                         (next == std::string_view::npos || at < next)) next = at;
@@ -802,36 +807,45 @@ TranslationResult Overlay::translate_dance_form_paragraph_result(
             constexpr std::string_view composition_prefix = "a composition of";
             std::string_view tail(sentence);
             std::vector<std::string> clauses;
+            bool music_subject = false;
             if (tail.starts_with(accompaniment_prefix)) {
                 tail = trim_view(tail.substr(accompaniment_prefix.size()));
-                const size_t actor_at = next_actor(tail);
+                const size_t actor_at = next_actor(tail, form ? std::string_view(form->music_title) :
+                    links ? links->music_work : std::string_view{});
                 const std::string_view raw_music = trim_view(tail.substr(0, actor_at));
                 std::string_view music = raw_music;
-                std::string accompaniment;
-                bool composition = false;
-                bool any_composition = false;
-                if (music.starts_with(composition_prefix)) {
-                    composition = true;
-                    music = trim_view(music.substr(composition_prefix.size()));
-                } else if (music.starts_with("any composition of")) {
-                    composition = any_composition = true;
-                    music = trim_view(music.substr(18));
-                }
-                if (music.empty()) {
-                    accompaniment = composition ? "体式未注明的乐曲" : "题名未注明的乐曲";
+                music_subject = form && form->acts_out_music &&
+                    (form->poem_work_id >= 0 || form->poem_form_id >= 0);
+                // A non-composed musical form has no composition prefix.
+                // Only the independent written_content route names a piece.
+                constexpr std::string_view any_prefix = "any composition of";
+                const bool named_work = (form && form->music_work_id >= 0) ||
+                    (links && !links->music_work.empty() && music == links->music_work);
+                const bool any = !named_work && (music == any_prefix || music.starts_with("any composition of "));
+                const bool composition = any || (!named_work &&
+                    (music == composition_prefix || music.starts_with("a composition of ")));
+                if (composition)
+                    music = trim_view(music.substr(any ? any_prefix.size() : composition_prefix.size()));
+                if (music.empty())
+                    clauses.push_back(composition ? "伴奏乐曲的形式未注明" : "伴奏未注明");
+                else if (named_work) {
+                    const auto work = translate_legends_book(music, 0, form ? form->music_work_id : -1, 12);
+                    clauses.push_back("以《" + work.value_or(native_text_to_utf8(music)) + "》伴奏");
+                } else if (composition || (form && form->music_form_id >= 0) ||
+                        (links && links->music_work.empty() && links->music_form == music)) {
+                    const auto name = translate_art_form_name(music, 45, form ? form->music.get() : nullptr);
+                    if (any) clauses.push_back("可任选一首按“" + name + "”这一形式创作的乐曲伴奏");
+                    else if (composition) clauses.push_back("伴奏采用一首按“" + name + "”这一形式创作的乐曲");
+                    else clauses.push_back("按“" + name + "”这一形式伴奏");
                 } else {
-                    const auto translated = composition ? translate_creative_title(music)
-                        : translate_legends_book(music, 0, -1, 12);
-                    if (!translated) return std::nullopt;
-                    accompaniment = composition
-                        ? "按“" + *translated + "”曲式谱写的" +
-                            (any_composition ? "任意乐曲" : "乐曲")
-                        : "“" + *translated + "”";
+                    // The unmarked spelling alone cannot distinguish a work
+                    // from an improvised form. Do not reinterpret it as a book.
+                    clauses.push_back("以“" + native_text_to_utf8(music) + "”伴奏");
                 }
-                clauses.push_back("以" + accompaniment + "伴舞");
                 tail = actor_at == std::string_view::npos
                     ? std::string_view{} : trim_view(tail.substr(actor_at));
             }
+            const auto *subject_links = sentence.starts_with(accompaniment_prefix) ? links : nullptr;
             while (!tail.empty()) {
                 std::string_view actor;
                 for (const auto &[marker, chinese] : actors) {
@@ -841,36 +855,44 @@ TranslationResult Overlay::translate_dance_form_paragraph_result(
                     break;
                 }
                 if (actor.empty()) return std::nullopt;
-                const size_t next = next_actor(tail);
+                const size_t next = next_actor(tail, music_subject ? std::string_view(form->poem_title) :
+                    subject_links ? subject_links->poem_work : std::string_view{});
                 std::string_view acted = trim_view(tail.substr(0, next));
                 tail = next == std::string_view::npos
                     ? std::string_view{} : trim_view(tail.substr(next));
-                std::string kind;
-                if (acted.starts_with("the story of")) {
-                    acted = trim_view(acted.substr(12));
-                    kind = "的故事";
-                } else if (acted.starts_with(composition_prefix)) {
-                    acted = trim_view(acted.substr(composition_prefix.size()));
-                    kind = "的作品";
-                }
+                const bool poem_work = (music_subject && form->poem_work_id >= 0) ||
+                    (subject_links && !subject_links->poem_work.empty() && subject_links->poem_work == acted);
+                const bool any = !poem_work &&
+                    (acted == "any composition of" || acted.starts_with("any composition of "));
+                const bool composition = any || (!poem_work &&
+                    (acted == composition_prefix || acted.starts_with("a composition of ")));
+                if (composition) acted = trim_view(acted.substr(any ?
+                    std::string_view("any composition of").size() : composition_prefix.size()));
                 std::string enacted;
                 if (acted.empty()) {
                     enacted = "未注明的内容";
-                } else {
-                    // The story branch names a figure; a bare field can
-                    // also be a history event's own description (+0xd8).
-                    std::optional<std::string> work;
-                    if (kind == "的故事") work = translate_announcement_combat(acted, "$historical-actor");
+                } else if (poem_work) {
+                    const auto work = translate_legends_book(acted, 0, form ? form->poem_work_id : -1, 7);
+                    enacted = "《" + work.value_or(native_text_to_utf8(acted)) + "》";
+                } else if (composition || (music_subject && form->poem_form_id >= 0) ||
+                        (subject_links && subject_links->poem_work.empty() && subject_links->poetic_form == acted)) {
+                    const auto title = translate_art_form_name(acted, 44, music_subject ? form->poetry.get() : nullptr);
+                    enacted = (any ? "任意一首按“" : "按“") + title + "”这一形式创作的诗篇";
+                } else if (acted.starts_with("the story of")) {
+                    const auto figure = trim_view(acted.substr(12));
+                    if (figure.empty()) enacted = "未注明的故事";
                     else {
-                        if (kind.empty()) work = translate_legends_event(acted, 0, false);
-                        if (!work && kind.empty()) work = translate_known_book_title(acted);
-                        if (!work) work = translate_creative_title(acted);
-                        if (!work) work = translate_reference(acted);
+                        const auto who = translate_announcement_combat(figure, "$historical-actor");
+                        if (!who) return std::nullopt;
+                        enacted = "“" + *who + "”的故事";
                     }
-                    if (!work) return std::nullopt;
-                    enacted = "“" + *work + "”" + kind;
+                } else {
+                    const auto event = translate_legends_event(acted, 0, false);
+                    enacted = "“" + event.value_or(native_text_to_utf8(acted)) + "”";
                 }
                 clauses.push_back(std::string(actor) + "用动作演绎" + enacted);
+                music_subject = false;
+                subject_links = nullptr; // a second actor belongs to the dance's event/figure
             }
             if (clauses.empty()) return std::nullopt;
             return join_chinese(clauses, "，");

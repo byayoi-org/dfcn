@@ -93,6 +93,8 @@ NativeAnnouncementLogTranslator Overlay::make_native_announcement_log_translator
     ANNOUNCEMENT_COPY_RESOURCE(site_name_decisions_);
     ANNOUNCEMENT_COPY_RESOURCE(site_name_imagery_);
     ANNOUNCEMENT_COPY_RESOURCE(tavern_food_heads_);
+    ANNOUNCEMENT_COPY_RESOURCE(art_form_heads_);
+    ANNOUNCEMENT_COPY_RESOURCE(art_form_readings_);
     ANNOUNCEMENT_COPY_RESOURCE(library_name_terms_);
     ANNOUNCEMENT_COPY_RESOURCE(civilization_name_terms_);
     ANNOUNCEMENT_COPY_RESOURCE(civilization_name_modifiers_);

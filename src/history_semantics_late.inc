@@ -55,7 +55,15 @@ case 93: { // written_content_composed
     // Keep author, place and work in one predicate, with every link retained.
     std::string key = location ? "{p} was created in {p} by {n}" : "{p} was created by {n}";
     bool title_field = true;
-    if (event.native_type == 93) {
+    if (event.native_type != 93) {
+        // A missing record supplied a generic noun, which takes no quotes.
+        // The name of a real form is quoted, never set as a book title.
+        const auto entry = std::find_if(event.subjects.begin(), event.subjects.end(),
+            [&](const auto &value) { return value.kind == kind && value.id == form_id; });
+        if (entry != event.subjects.end() && entry->name.has_name)
+            key = location ? "Native history form {s} created in {p} by {n}" :
+                "Native history form {s} created by {n}";
+    } else {
         const auto entry = std::find_if(event.subjects.begin(), event.subjects.end(),
             [&](const auto &value) { return value.kind == kind && value.id == form_id; });
         if (entry == event.subjects.end()) return std::nullopt;
@@ -95,6 +103,7 @@ case 93: { // written_content_composed
     auto creation = apply(key, fields);
     if (!creation) return std::nullopt;
     join(result, *creation);
+    if (event.fields.contains("native_story_title")) return result;
     if (!glorifying_work) append_clause(result, context->first);
     if (!prayed_before_writing) append_clause(result, context->second);
     translated = true;

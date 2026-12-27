@@ -157,7 +157,7 @@ struct SiteReferenceIdentity;
 struct NativeAnnouncementLogReferenceRequest {
     enum class Kind : uint8_t {
         Entity, Site, Unit, EntityId,
-        RawCreatureLabels, RawCreatureAdjectives, InstrumentNames, Artifact, Book
+        RawCreatureLabels, RawCreatureAdjectives, InstrumentNames, Artifact, Book, ArtForm
     };
     Kind kind = Kind::Entity;
     std::string source;
@@ -165,6 +165,7 @@ struct NativeAnnouncementLogReferenceRequest {
     int16_t entity_type = -1;
     int32_t entity_id = -1;
     int32_t work_id = -1, work_type = -1;
+    int32_t form_type = 0;
     bool book_ascii = false, known_book_only = false;
     std::shared_ptr<const NativeUnitIdentity> unit;
     std::string unit_key;
@@ -176,6 +177,7 @@ struct NativeAnnouncementLogReferenceRequest {
         append(kind); append(source.size()); result.append(source);
         append(polity_role); append(government_field); append(english_field); append(entity_type);
         append(entity_id);
+        if (kind == Kind::ArtForm) append(form_type);
         if (kind == Kind::Book) {
             append(work_id); append(work_type); append(book_ascii); append(known_book_only);
         }

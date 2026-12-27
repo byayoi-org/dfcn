@@ -292,6 +292,7 @@ public:
         optional(input.performance_choice, [&](const auto &choice) {
             value(choice.type); value(choice.id); value(choice.unnamed);
             value(bool(choice.story_event));
+            optional(choice.form_name, [&](const auto &form) { name(form); });
             text(choice.source); text(choice.species);
         });
         optional(input.picture_frame, [&](const auto &frame) {
@@ -327,6 +328,12 @@ public:
         value(input.character_relation_right);
         optional(input.character_inventory, [&](const auto &caption) {
             value(caption.field); rect(caption.box); address(caption.record); value(caption.unit_id);
+        });
+        optional(input.character_knowledge, [&](const auto &subject) {
+            value(subject.kind); value(subject.id);
+            if (subject.kind == NativeHistoryObjectKind::WrittenContent) {
+                value(subject.native_type); text(subject.raw_title);
+            } else name(subject.name);
         });
         optional(input.caravan_entity_name, [&](const auto &entity) { name(entity); });
         value(input.location_picker_field);
@@ -769,6 +776,21 @@ public:
         text(input->source); value(input->width); value(input->personality);
         value(input->health); value(input->thoughts); value(input->overview_footer);
         value(input->foreground);
+        value(input->character_knowledge_bound);
+        value(input->performance_choice_type); value(input->performance_work_id);
+        optional(input->form, [&](const auto &form) {
+            value(form.name_type); value(form.form_id); value(form.work_id); text(form.work_title);
+            value(form.music_work_id); value(form.poem_work_id); value(form.acts_out_music);
+            value(form.music_form_id); value(form.poem_form_id);
+            text(form.music_title); text(form.poem_title);
+            optional(form.name, [&](const auto &field) { name(field); });
+            optional(form.music, [&](const auto &field) { name(field); });
+            optional(form.poetry, [&](const auto &field) { name(field); });
+            range(form.references, [&](const auto &reference) {
+                value(reference.name_type); value(reference.form_id);
+                optional(reference.name, [&](const auto &field) { name(field); });
+            });
+        });
         range(input->rows, [&](const auto &line) { text(line); });
         range(input->row_addresses, [&](auto address) { value(address); });
         range(input->box_boundaries, [&](const auto &boundary) {

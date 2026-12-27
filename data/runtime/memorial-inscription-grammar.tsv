@@ -54,7 +54,7 @@ memorial-clause	The color {s} made her happy	{s1}令她快乐	$memorial-preferen
 memorial-clause	The color {s} made it happy	{s1}令它快乐	$memorial-preference	cc4306..cc5278; preference 7 neutral
 memorial-liked-value	{s}	{s1}	$memorial-material	cc4492..cc47ca
 memorial-liked-value	{s}	{s1}	$memorial-preference	cc4306..cc5278
-memorial-liked-value	{s}	《{s1}》	$memorial-form	cc4306..cc5278; named poetic/musical/dance forms
+memorial-liked-value	{s}	“{s1}”	$memorial-form	cc4306..cc5278; named poetic/musical/dance forms
 memorial-death	Died peacefully	安详离世		cc5278 cause 0
 memorial-death	Starved to death	饥饿而死		cc5278 causes 1/23/24
 memorial-death	Died of thirst	渴死		cc5278 cause 2

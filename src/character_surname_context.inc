@@ -407,7 +407,9 @@ Part surname_context_combine(const Part &left, const Part &right, bool entity = 
         return unlicensed();
     const bool fixed_relation = policy == ComposePolicy::Title22z ||
         policy == ComposePolicy::AdjectiveHeadDouble;
-    const bool actor = !entity && !fixed_relation &&
+    // The direct-root retry cannot use the agent production (it always
+    // adds 者). Allow a licensed nominal relation for that WORD instead.
+    const bool actor = !entity && !fixed_relation && policy != ComposePolicy::DirectHead &&
         (surname_actor_licensed(left) || surname_actor_licensed(right));
     const auto compose = [&](const Part &a, const Part &b, bool reversed) {
         const auto *ae = surname_entry(a), *be = surname_entry(b);
@@ -463,9 +465,10 @@ Part surname_context_combine(const Part &left, const Part &right, bool entity = 
                         if (entity && (!pattern.link.empty() ||
                             pattern.first_width != pattern.second_width)) continue;
                         for (const auto &x : first) for (const auto &y : second) {
-                            if (!required_head.empty() &&
-                                    (y.text != required_head || y.interpretation != "direct" ||
-                                     !rule.ending.empty())) continue;
+                            const bool direct_head = !reversed && y.interpretation == "direct" &&
+                                rule.ending.empty();
+                            if ((policy == ComposePolicy::DirectHead && !direct_head) ||
+                                (!required_head.empty() && (!direct_head || y.text != required_head))) continue;
                             // Registered bound forms and property images can
                             // coordinate in a surname. Only a genuinely
                             // restricted use blocks this construction.
@@ -533,6 +536,7 @@ Part surname_context_combine(const Part &left, const Part &right, bool entity = 
                             evidence.origin = CandidateOrigin::ClassifiedSurnameConstruction;
                             evidence.text = text;
                             evidence.left_word = x.text; evidence.right_word = y.text;
+                            if (direct_head) evidence.direct_head_begin = x.text.size() + pattern.link.size();
                             evidence.left_sense = a.surname_sense; evidence.right_sense = b.surname_sense;
                             evidence.construction = rule.id; evidence.pattern = pattern.form;
                             evidence.context_relation = rule.context_relation;
@@ -561,7 +565,8 @@ Part surname_context_combine(const Part &left, const Part &right, bool entity = 
             }
     };
     compose(left, right, false);
-    if (!actor && !fixed_relation && required_head.empty()) compose(right, left, true);
+    if (!actor && !fixed_relation && required_head.empty() && policy != ComposePolicy::DirectHead)
+        compose(right, left, true);
     if (best.known) return best;
     return unlicensed();
 }

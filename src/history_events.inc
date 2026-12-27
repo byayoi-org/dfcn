@@ -356,9 +356,12 @@ std::optional<std::vector<LegendsTextPiece>> Overlay::translate_history_event(
         }
         else if (kind == NativeHistoryObjectKind::Poem || kind == NativeHistoryObjectKind::Music ||
                 kind == NativeHistoryObjectKind::Dance) {
-            if (const auto english = reconstruct_site_english_name(found->name))
-                name = translate_creative_title(*english);
-            if (!name) name = translate_history_name(found->name);
+            const int type = kind == NativeHistoryObjectKind::Poem ? 44 :
+                kind == NativeHistoryObjectKind::Music ? 45 : 46;
+            const auto source = reconstruct_site_english_name(found->name).value_or(found->name.native_name);
+            name = translate_art_form_name(source, type, &found->name);
+            if (!source.empty() && *name == native_text_to_utf8(source))
+                name = preserve_field(source, "art-form-name");
         }
         else if (kind == NativeHistoryObjectKind::Entity && !found->name.has_name) {
             // EntityName emits no name for an existing unnamed entity. This
