@@ -10,8 +10,8 @@
     "Chinese"
   ],
   "visibility": 0,
-  "changelog": "- Windows 版恢复使用游戏自带的图形库。\n- 工坊安装时会自动备份并更新旧版引导文件。\n- 新增笼养食草动物的放牧与喂食指南。",
-  "release_tag": "v53.18-20261221",
-  "release_url": "https://github.com/byayoi-org/dfcn/releases/tag/v53.18-20261221",
+  "changelog": "- 诗歌、音乐和舞蹈形式的中文名保留原名的修饰语，并按类别选词。例如，同样以“笛”为意象，诗歌用“闻笛吟”，音乐用“横笛曲”，舞蹈用“弄笛舞”。\n- 区分艺术形式名和同名作品的标题，统一书籍与表演说明、角色回忆、公告、碑文和 DFHack 喜好信息中的译名。\n- 修复角色知识列表底部的标题因类别移出画面而漏译的问题。\n- 冒险模式下，选择表演或创作时，可以按界面显示的中文名搜索艺术形式。\n- 补全传说模式中艺术形式的创立、诗歌朗诵会、演出和比赛等历史事件的中文描述。",
+  "release_tag": "v53.18-20261227",
+  "release_url": "https://github.com/byayoi-org/dfcn/releases/tag/v53.18-20261227",
   "github_url": "https://github.com/byayoi-org/dfcn"
 }
