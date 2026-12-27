@@ -3,7 +3,7 @@
 DFCN 是 Byayoi 同人社区的《Dwarf Fortress（矮人要塞）》汉化作品，结合社区译文与本地修订，翻译游戏界面、人物信息、物品描述和传说故事，支持简体中文与台湾正体中文。
 
 [b]适配 Windows x64 的 Dwarf Fortress Steam 版与官网免费版 53.18 / 53.17 / 53.16。[/b]
-当前工坊版本 [b]53.18-20261227[/b]（2026-12-27）。
+当前工坊版本 [b]53.18-20261227.2[/b]（2026-12-27）。
 按 [b]Shift+F1[/b] 打开汉化设置。更新内容见 CHANGELOG.txt。
 
 [url=https://github.com/byayoi-org/dfcn]GitHub 项目主页[/url]

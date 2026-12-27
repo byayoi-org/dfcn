@@ -10,8 +10,8 @@
     "Chinese"
   ],
   "visibility": 0,
-  "changelog": "- 诗歌、音乐和舞蹈形式的中文名保留原名的修饰语，并按类别选词。例如，同样以“笛”为意象，诗歌用“闻笛吟”，音乐用“横笛曲”，舞蹈用“弄笛舞”。\n- 区分艺术形式名和同名作品的标题，统一书籍与表演说明、角色回忆、公告、碑文和 DFHack 喜好信息中的译名。\n- 修复角色知识列表底部的标题因类别移出画面而漏译的问题。\n- 冒险模式下，选择表演或创作时，可以按界面显示的中文名搜索艺术形式。\n- 补全传说模式中艺术形式的创立、诗歌朗诵会、演出和比赛等历史事件的中文描述。",
-  "release_tag": "v53.18-20261227",
-  "release_url": "https://github.com/byayoi-org/dfcn/releases/tag/v53.18-20261227",
+  "changelog": "- 优化要塞地图的中文显示。在主地图上，绘制当前画面时可提前准备下一帧；拖动、缩放或切换界面时会丢弃过期画面。\n- 修复 DFHack 窗口切换时可能残留上一窗口译文的问题。英文模式下或暂时没有译文时，保留当前窗口的原文，避免内容消失。\n- 调整 Shift+F1 汉化设置菜单。在较矮的窗口中，按钮会共用边框，为已安装的扩展选项留出空间。\n- 在 Shift+F1 菜单中新增“火焰图采集”开关，默认关闭。开启后可在游戏目录的 dfcn-flamegraphs 文件夹中查看各线程耗时和慢帧详情。慢帧阈值默认为 50 毫秒，可通过 dfcn_config.ini 中的 flamegraph_slow_ms 调整。",
+  "release_tag": "v53.18-20261227.2",
+  "release_url": "https://github.com/byayoi-org/dfcn/releases/tag/v53.18-20261227.2",
   "github_url": "https://github.com/byayoi-org/dfcn"
 }
