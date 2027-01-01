@@ -1,0 +1,11 @@
+executable=Dwarf Fortress.exe
+distribution=Steam Windows x64
+sha256=c96dc70f29d7dbeca8956694c94a59cb82606cb651b33ed235b6145fe4141deb
+image_base=0x140000000
+address_format=Preferred-image VA, ranges are half-open [start, end).
+decompiler=Ghidra x86:LE:64:default:windows (C pseudocode; inferred types and arguments)
+disassembly=GNU objdump x86-64 Intel syntax (annotated imports and selected globals)
+function_bounds=PE x64 unwind entries with chained ranges, or leaf instruction boundaries.
+excerpt_bounds=C excerpts use the enclosing function range; assembly uses exact instruction ranges.
+dispatch_format=Index and target locations are VA. The target table stores 32-bit RVA values.
+unit_context_slot=0x680 bytes (unit pointer + 0x678 bytes of context)

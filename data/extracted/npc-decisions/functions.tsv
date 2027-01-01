@@ -1,0 +1,87 @@
+file	function_or_branch	start_va	end_va_exclusive	kind
+simulation.c	Fortress tick and periodic job assignment	0x1408cf2e0	0x1408d5330	Ghidra excerpt (parent range)
+simulation.c	Fortress unit batch call	0x1408cf2e0	0x1408d5330	Ghidra excerpt (parent range)
+simulation.c	Adventure unit batch	0x141501f70	0x14150251c	Ghidra decompilation
+simulation.c	Adventure unit context consumer	0x141522e10	0x141523088	Ghidra decompilation
+simulation.asm	MULTITHREADING setting, bit 20	0x1407a1368	0x1407a13b0	assembly range
+simulation.asm	Fortress mode string reference	0x1408cf34c	0x1408cf35c	assembly range
+simulation.asm	Advance year tick modulo 403200	0x1408d1d0d	0x1408d1d37	assembly range
+simulation.asm	Job applications at tick % 100 == 35	0x1408d2382	0x1408d23be	assembly range
+simulation.asm	Fortress unit batch with world	0x1408d2adf	0x1408d2aeb	assembly range
+simulation.asm	Adventure mode string reference	0x14080b832	0x14080b839	assembly range
+simulation.asm	Adventure unit batch	0x14080f721	0x14080f726	assembly range
+simulation.asm	Adventure perception and ordered consumption	0x141502284	0x1415022c9	assembly range
+simulation.asm	Adventure serial path	0x1415024c6	0x1415024f4	assembly range
+unit-batch.c	Fortress unit preparation, perception and ordered decision calls	0x140dc1390	0x140dc1b1e	Ghidra decompilation
+unit-batch.c	Unit context block construction	0x141416830	0x141416972	Ghidra decompilation
+unit-batch.asm	Counters, flags, context blocks and threading switch	0x140dc15bd	0x140dc1666	assembly range
+unit-batch.asm	Filter, partition and prepare active units	0x140dc1743	0x140dc1981	assembly range
+unit-batch.asm	Parallel batch, consume 0x680-byte slots, or serial traversal	0x140dc19b9	0x140dc1b1e	assembly range
+unit-batch.asm	Build active unit context blocks of 200 pointers	0x141416886	0x14141695b	assembly range
+thread-pool.c	Parallel perception work scheduling and join	0x140dea6d0	0x140dea82f	Ghidra decompilation
+thread-pool.c	Atomic chunk allocation	0x140deab00	0x140deab72	Ghidra decompilation
+thread-pool.c	Perception kernel invocation and result slots	0x140dea870	0x140dea92c	Ghidra decompilation
+thread-pool.asm	Split, submit, participate, wait or run serially	0x140dea6d0	0x140dea82f	assembly range
+thread-pool.asm	One range of units and perception output slots	0x140dea870	0x140dea92c	assembly range
+thread-pool.asm	Atomic chunk allocation and output offset	0x140deab00	0x140deab72	assembly range
+thread-pool.asm	Thread pool callback	0x140deab80	0x140deab92	assembly range
+perception.c	Per-unit perception and detected-unit list	0x141502590	0x141504b3c	Ghidra decompilation
+perception.c	Consumer of the detected-unit array and count	0x141505c00	0x14150bb54	Ghidra excerpt (parent range)
+perception.asm	Copy last spotted IDs and clear count	0x141502758	0x1415027d8	assembly range
+perception.asm	Iterate context blocks, exclude self, compare unit references	0x141502b1c	0x141502c7a	assembly range
+perception.asm	Range gates, line of sight, candidate limits and previous IDs	0x141502e65	0x1415031a5	assembly range
+perception.asm	Random branch, store detected IDs and result pointers	0x141503869	0x14150390e	assembly range
+perception.asm	Conditional per-unit try_lock and unlock	0x141503e5b	0x141503edc	assembly range
+perception.asm	Consumer reads count and candidate pointers	0x141506107	0x14150614c	assembly range
+unit-decision.c	Fortress per-unit decision and action progression	0x140dc26b0	0x140dc2d9c	Ghidra decompilation
+unit-decision.c	Shared scoped-record append	0x140287830	0x1402878f6	Ghidra decompilation
+unit-decision.c	PERFORM_JOB with strength 85	0x1402282e0	0x14022f520	Ghidra excerpt (parent range)
+unit-decision.c	PERFORM_JOB with strength 40	0x1402282e0	0x14022f520	Ghidra excerpt (parent range)
+unit-decision.c	Conflict action dispatch	0x141511390	0x14151da58	Ghidra excerpt (parent range)
+unit-decision.c	PERFORM_JOB dispatch	0x141511390	0x14151da58	Ghidra excerpt (parent range)
+unit-decision.c	Queued action traversal and dispatch	0x141523150	0x141527c18	Ghidra excerpt (parent range)
+unit-decision.asm	Append scoped record under the shared mutex	0x140287830	0x1402878f6	assembly range
+unit-decision.asm	Consume perception and select an action	0x140dc26b0	0x140dc27e1	assembly range
+unit-decision.asm	Advance action queue, invalidate actions or release scoped record	0x140dc2cc6	0x140dc2d5c	assembly range
+unit-decision.asm	Current job to PERFORM_JOB, strength 85	0x14022a4f0	0x14022a50f	assembly range
+unit-decision.asm	Current job to PERFORM_JOB, strength 40	0x14022ced6	0x14022cef5	assembly range
+unit-decision.asm	Action dispatch using an image-relative table	0x141511390	0x1415113ef	assembly range
+unit-decision.asm	PERFORM_JOB branch	0x141515839	0x141515884	assembly range
+unit-decision.asm	Conflict action branch	0x141515b74	0x141515ba2	assembly range
+unit-decision.asm	Queued unit actions, type dispatch and timer	0x141523198	0x141523225	assembly range
+job-applications.c	Initialize three candidate slots per worker	0x140d28670	0x140d30e87	Ghidra excerpt (parent range)
+job-applications.c	Reset shared heap and eligible posting counts	0x140d28670	0x140d30e87	Ghidra excerpt (parent range)
+job-applications.c	GatherPlants eligibility and ranking; update rough application count	0x140d28670	0x140d30e87	Ghidra excerpt (parent range)
+job-applications.c	Submit candidates and consume the top application	0x140d28670	0x140d30e87	Ghidra excerpt (parent range)
+job-applications.c	GatherPlants worker assignment and destination	0x140d28670	0x140d30e87	Ghidra excerpt (parent range)
+job-applications.c	Posting invalidation and heap removal	0x140d28670	0x140d30e87	Ghidra excerpt (parent range)
+job-applications.c	Horizontal distance plus vertical difference	0x140a01b40	0x140a01b8c	Ghidra decompilation
+job-applications.c	Application heap insertion	0x140d1d050	0x140d1d0bd	Ghidra decompilation
+job-applications.c	Application heap removal	0x140d1d0c0	0x140d1d180	Ghidra decompilation
+job-applications.c	Worker reference and current_job assignment	0x141344970	0x141344ecd	Ghidra excerpt (parent range)
+job-applications.asm	Candidate slots, worker bound and resetting posting counts	0x140d289bd	0x140d28ae3	assembly range
+job-applications.asm	Job switch and GatherPlants eligibility, scoring and top three	0x140d28b86	0x140d28f64	assembly range
+job-applications.asm	Horizontal distance truncated plus absolute Z difference	0x140a01b40	0x140a01b8c	assembly range
+job-applications.asm	Enqueue applications, read heap root and dispatch job type	0x140d28fb0	0x140d290f7	assembly range
+job-applications.asm	Shared application heap insertion	0x140d1d050	0x140d1d0bd	assembly range
+job-applications.asm	Shared application heap removal	0x140d1d0c0	0x140d1d180	assembly range
+job-applications.asm	GatherPlants assignment and GatherPlant destination	0x140d2d607	0x140d2d89a	assembly range
+job-applications.asm	Worker reference and current_job write	0x141344e83	0x141344e9e	assembly range
+job-applications.asm	Invalidate posting, clear job and advance heap	0x140d305d4	0x140d30606	assembly range
+combat.c	CombatSeekAmmo and nested action dispatch	0x14151ff10	0x141522e02	Ghidra excerpt (parent range)
+combat.c	ArcherReposition choice, route and movement action	0x14151ff10	0x141522e02	Ghidra excerpt (parent range)
+combat.c	Bounded random choice	0x1400734f0	0x140073543	Ghidra decompilation
+combat.asm	CombatSeekAmmo cooldown and nested PICK_UP_EQUIPMENT	0x14152131a	0x1415213b4	assembly range
+combat.asm	Choose repositioning tile, update target and call route function	0x1415217b0	0x14152184d	assembly range
+combat.asm	Bounded random choice	0x1400734f0	0x140073543	assembly range
+combat.asm	Random stream cursor write	0x140ed1e00	0x140ed1e13	assembly range
+pathfinding.c	Connectivity lookup with conditional reindex	0x14010c740	0x14010c7f9	Ghidra decompilation
+pathfinding.c	Connectivity reindex markers	0x141059c50	0x14105adeb	Ghidra excerpt (parent range)
+pathfinding.c	Destination and route reset for unit and mount	0x140074e30	0x140075019	Ghidra decompilation
+pathfinding.c	Route arrays, destination and world pathfinder call	0x1413d5650	0x1413d6629	Ghidra excerpt (parent range)
+pathfinding.c	Shared search state initialization	0x140dc57f0	0x140dc7418	Ghidra excerpt (parent range)
+pathfinding.asm	Connectivity lookup with conditional reindex	0x14010c740	0x14010c7f9	assembly range
+pathfinding.asm	Reindex flag, next_levelmap and pathstart	0x141059c50	0x141059cc5	assembly range
+pathfinding.asm	Destination and path resets for a unit and its mount	0x140074e30	0x140075019	assembly range
+pathfinding.asm	Route query on world	0x1413d59c3	0x1413d5a01	assembly range
+pathfinding.asm	World search markers, origin, destination and distances	0x140dc59ea	0x140dc5b12	assembly range
