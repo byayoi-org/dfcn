@@ -7480,6 +7480,8 @@ Announcement combat merchant-hawk-origin [merchant-genuine-item,merchant-advert-
 Announcement combat rumor-bandit-subject [conversation-conflict-entity]: A bandit gang calling itself {s}, led by ,	一伙自称{s1}、由未具名者率领的土匪	l
 Announcement combat rumor-event [$travel-site]: A bandit gang calling itself has been harassing people over in {s}.	有伙土匪自称未具名势力，一直在{s1}那边骚扰百姓。	l
 Announcement combat rumor-event []: A great monster from the underground is said to have emerged from the darkness.	据说，一只地下巨怪已经从黑暗中现身。	l
+Announcement combat sentence [$combat-item,$combat-item]: {s} is already loaded with {s} and you prepared to shoot.	{s1}已装好{s2}，你准备开火。	l
+Announcement combat sentence [combat-projectile,$attack-creature-role,$combat-item]: You shoot {s} at {s} from {s}.	你用{s3}向{s2}射出{s1}。	l
 Announcement combat sentence [diplomacy-group]: {s} accepts our tribute, but there is ill-will between our peoples.	{s1}接受我们的贡品，可双方百姓却互有敌意。	l
 Announcement combat sentence [speech-service-person]: I have no master, but {s} sometimes has need for my services.	我没有主人，但{s1}有时需要我效劳。	l
 Announcement combat sentence [unit,owned-object,owned-object]: {s} struggle in vain against the grip of {s} on {s}.	{s1}试图挣脱{s2}对{s3}的抓握，却徒劳无功。	l
@@ -8184,6 +8186,7 @@ Announcement combat rumor-event []: Body corrupted beyond reckoning, he assumes 
 Announcement combat rumor-event []: Body corrupted beyond reckoning, it assumes a beastly form to terrorize us.	它的身体已经彻底腐化，还会变成野兽来吓唬我们。	l
 Announcement combat rumor-event [rumor-bandit-subject,rumor-bandit-location]: {s} has been harassing people {s}	{s1}一直{s2}骚扰百姓。	l
 Announcement combat rumor-event [rumor-person,$travel-site]: I hear that {s} waited out an insurrection in {s}.	听说{s1}在{s2}按兵不动，一直等到叛乱平息。	l
+Announcement combat sentence [$combat-item,$combat-item]: You finish loading {s} into {s} and prepare to shoot.	你把{s1}装入{s2}，准备开火。	l
 Announcement combat sentence [speech-person]: [{s} looks around nervously and leans forward, speaking quietly.]	【{s1}紧张地四下张望，探过身来压低了声音。】	l
 Announcement combat site-rumor-event [site-rumor-artifact,site-rumor-building]: {s} was known to be in {s} in .	当时已知{s1}位于未具名地点的{s2}。	l
 Announcement combat spoken-sentence [speech-place,speech-journey-purpose]: I'm returning to my home in {s} {s}.	我正返回{s1}的家{s2}。	l
@@ -9231,6 +9234,7 @@ Announcement combat sentence [unit,owned-object,owned-object]: {s} releases the 
 Announcement combat sentence [unit,owned-object,owned-object]: {s} releases the joint lock of {s} on {s}.	{s1}解除了{s2}对{s3}的关节锁技。	l
 Announcement combat spoken-sentence []: [ is overcome for a moment.] No... I don't want to talk about it.	【对方一时情绪难抑。】不……我不想谈这件事。	l
 Announcement combat spoken-sentence [boast-victim,boast-slain-clause]: I am the extinguisher of {s}, {s}!	终结{s1}生命的正是我，{s2}！	l
+Announcement combat spoken-sentence [work-ordinal,speech-race-profession]: This is my {s} year as an {s}.	这是我当{s2}的第{s1}年。	l
 Announcement combat visitor-statement [visitor-statement-subject,visitor-statement-emotion]: {s} are {s}.	{s1}{s2}。	l
 Announcement combat visitor-statement [visitor-statement-subject,visitor-statement-emotion]: {s} was {s}.	{s1}曾{s2}。	l
 Announcement combat visitor-statement [visitor-statement-subject,visitor-statement-object]: {s} burn {s}.	{s1}焚烧{s2}。	l
@@ -9409,6 +9413,7 @@ Announcement combat rumor-event [rumor-time,rumor-person,$travel-site]: {s}, {s}
 Announcement combat sentence [speech-place,speech-journey-purpose]: I'm returning to my home in {s} {s}.	我正返回{s1}的家{s2}。	l
 Announcement combat sentence [speech-place,speech-place,$book]: I'm traveling to {s} in {s} to view {s}.	我正在前往{s2}的{s1}瞻仰{s3}。	l
 Announcement combat sentence [speech-sphere]: There is also the natural issue of their oneness with {s}.	他们与{s1}融为一体，这当然也是个问题。	l
+Announcement combat sentence [unit,$combat-item,$combat-item]: You prepare to shoot {s} with {s} in {s}.	你准备朝{s1}发射装在{s3}里的{s2}。	l
 Announcement combat sentence [unit,owned-object,owned-object]: {s} loosens the choke hold of {s} on {s}.	{s1}松开了{s2}对{s3}的勒颈控制。	l
 Announcement combat sentence [unit,owned-object,owned-object]: {s} loosens the joint lock of {s} on {s}.	{s1}松开了{s2}对{s3}的关节锁技。	l
 Announcement combat sentence [unit,owned-object,owned-object]: {s} release the choke hold of {s} on {s}.	{s1}解除了{s2}对{s3}的勒颈控制。	l
@@ -9421,6 +9426,7 @@ Announcement combat spoken-sentence []: Their strength has been challenged, and 
 Announcement combat spoken-sentence []: They consider you an infamous villain among those opposing them.	他们把你视为反对者中臭名昭著的恶人。	l
 Announcement combat spoken-sentence [dialogue-family,speech-person,biography-office]: My {s} {s} is {s}.	我的{s1}{s2}担任{s3}。	l
 Announcement combat spoken-sentence [speech-person]: Behold, mortal. I am {s}. I know why you have come.	看吧，凡人。我是{s1}。我知道你为何而来。	l
+Announcement combat spoken-sentence [work-ordinal,speech-race-profession]: This is my {s} year as a {s}.	这是我当{s2}的第{s1}年。	l
 Announcement combat travel-drive-main [$name,$travel-site]: You have been ordered to drive {s} from {s}.	你奉命将{s1}赶出{s2}。	l
 Announcement combat visitor-statement [visitor-statement-subject,visitor-statement-emotion]: {s} am {s}.	{s1}{s2}。	l
 Announcement combat visitor-statement [visitor-statement-subject,visitor-statement-emotion]: {s} is {s}.	{s1}{s2}。	l
@@ -10705,6 +10711,7 @@ Announcement combat negotiation-response []: negotiated with empathy in turn but
 Announcement combat rumor-event []: A ferocious unnatural beast has become the bane of our people.	一头凶猛的异兽成了我们族人的大患。	l
 Announcement combat rumor-event [speech-person]: Seek this place if you wish to confront {s} the .	想对付{s1}，就去找这个地方。	l
 Announcement combat sentence [boast-victim,boast-slain-clause]: I am the extinguisher of {s}, {s}!	终结{s1}生命的正是我，{s2}！	l
+Announcement combat sentence [combat-projectile,unit,$combat-item]: You shoot {s} at {s} from {s}.	你用{s3}向{s2}射出{s1}。	l
 Announcement combat sentence [unit,owned-object,owned-object]: {s} adjusts the grip of {s} on {s}.	{s1}调整了{s2}对{s3}的抓握。	l
 Announcement combat sentence [unit,owned-object,owned-object]: {s} break the grip of {s} from {s}!	{s1}挣脱了{s2}对{s3}的抓握！	l
 Announcement combat sentence [unit,owned-object,owned-object]: {s} release the grip of {s} on {s}.	{s1}解除了{s2}对{s3}的抓握。	l
@@ -13016,6 +13023,7 @@ Announcement combat rumor-event []: A great beast threatens to bring ruin upon o
 Announcement combat rumor-event []: Particular outlaws have been causing us much hardship.	有些亡命之徒害得我们吃尽苦头。	l
 Announcement combat rumor-event [rumor-person,rumor-position]: {s} became {s}, replacing .	{s1}取代未具名者，成为了{s2}。	l
 Announcement combat rumor-event [rumor-time,rumor-person]: {s}, was kidnapped from by {s}.	{s1}，{s2}从未具名地点绑走了未具名者。	l
+Announcement combat sentence [$combat-item,$combat-item]: You prepare to shoot {s} in {s}.	你准备发射装在{s2}里的{s1}。	l
 Announcement combat sentence [$name,description-building]: Search first in {s}, {s} there.	先在那里的{s2}{s1}找找。	l
 Announcement combat sentence []: I have no master, but sometimes has need for my services.	我没有主人，但未具名者有时需要我效劳。	l
 Announcement combat sentence []: You have discovered an expansive cavern deep underground.	你发现了地底深处的一片广阔洞穴。	l
@@ -13316,6 +13324,7 @@ Announcement combat rumor-identity [speech-person,rumor-identity-descriptor]: {s
 Announcement combat sentence [$digits,$buildingplan-item]: Work order queued for {s} {s}.	已下达生产订单：{s1} 件{s2}。	l
 Announcement combat sentence [$name,description-building]: Search first in {s}, {s} here.	先在这里的{s2}{s1}找找。	l
 Announcement combat sentence [boast-victim,boast-slain-clause]: I am the foe of {s}, {s}!	我就是{s1}的敌人，{s2}！	l
+Announcement combat sentence [combat-projectile]: The {s} has lodged firmly in the wound!	{s1}牢牢嵌在了伤口中！	l
 Announcement combat sentence [dialogue-family-indef,speech-person]: I have {s} named {s}.	我有{s1}，名叫{s2}。	l
 Announcement combat sentence [speech-place,$date]: I started my pilgrimage in {s} in {s}.	我于{s2}在{s1}开始朝圣。	l
 Announcement combat sentence [speech-place,speech-journey-purpose]: I'm going to {s} {s}.	我正前往{s1}{s2}。	l
@@ -14295,9 +14304,12 @@ Announcement combat sentence [$item,merchant-address]: Excellent {s} right there
 Announcement combat sentence [$item,merchant-address]: Fantastic {s} right there, {s}.	{s2}，就那里的绝妙的{s1}。	l
 Announcement combat sentence [$item,merchant-town]: {s} were tanned right here in {s}.	{s1}就是在{s2}鞣制的。	l
 Announcement combat sentence []: That's such a fantastic idea. I can't wait to be off!	这个主意太棒了。我等不及要出发了！	l
+Announcement combat sentence [combat-creature]: An injured {s} has sprung from ambush!	一只受伤的{s1}从埋伏中跳了出来！	l
+Announcement combat sentence [combat-projectile,$combat-item]: You shoot {s} from {s}.	你用{s2}射出{s1}。	l
 Announcement combat sentence [dialogue-object]: Perhaps you'd be willing to trade {s}?	你愿不愿意拿{s1}来交换？	l
 Announcement combat sentence [speech-place,speech-place]: I'm traveling to {s} in {s}.	我正在前往{s2}的{s1}。	l
 Announcement combat sentence [trade-places]: The villages {s} utilize the market here.	{s1}这些村庄都来这里赶集。	l
+Announcement combat sentence [unit,combat-projectile]: {s} pulls out and releases {s}.	{s1}拔出并松开了{s2}。	l
 Announcement combat sentence [unit,owned-object,owned-object]: {s} catch {s} with {s}!	{s1}用{s3}抓住了{s2}！	l
 Announcement combat sentence [unit,owned-object,owned-object]: {s} locks {s} with {s}!	{s1}用{s3}锁住{s2}！	l
 Announcement combat site-rumor-event [site-rumor-person]: the army of {s} marched on .	{s1}的军队向未具名地点进军了。	l
@@ -14650,6 +14662,8 @@ Announcement combat sentence [dialogue-query-person]: What can you tell me about
 Announcement combat sentence [guard-building,$distance]: There are guards in {s} {s}.	{s2}的{s1}里有卫兵。	l
 Announcement combat sentence [speech-person]: {s}. How do you like the sound of that?	{s1}。你觉得这个名字怎么样？	l
 Announcement combat sentence [threat-name,threat-crimes]: Knowing no mercy, {s} {s} !	{s1}毫不留情，{s2}！	l
+Announcement combat sentence [unit,combat-creature]: {s} have transformed into a {s}!	{s1}变成了{s2}！	l
+Announcement combat sentence [unit,combat-projectile]: {s} pulls on the embedded {s}.	{s1}拉扯着嵌入体内的{s2}。	l
 Announcement combat sentence [unit,owned-object,owned-object]: {s} lock {s} with {s}!	{s1}用{s3}锁住{s2}！	l
 Announcement combat sentence [unit]: {s} are propelled away by the force of the blow!	{s1}被这一击打飞了！	l
 Announcement combat speech-architecture-justification []: can allow one to experience	能让人感受到	l
@@ -15018,6 +15032,8 @@ Announcement combat sentence [shot,equipment]: {s} but the shot is blocked with 
 Announcement combat sentence [speech-place,$book]: I'm traveling to {s} to view {s}.	我正在前往{s1}瞻仰{s2}。	l
 Announcement combat sentence [threat-name,threat-crimes]: Knowing no mercy, {s} {s}!	{s1}毫不留情，{s2}！	l
 Announcement combat sentence [threat-possessive]: [ pauses to regain {s} composure.]	【{s1}稍作停顿，努力恢复镇定。】	l
+Announcement combat sentence [unit,combat-creature]: {s} has transformed into a {s}!	{s1}变成了{s2}！	l
+Announcement combat sentence [unit,combat-projectile]: {s} pull on the embedded {s}.	{s1}拉扯着嵌入体内的{s2}。	l
 Announcement combat sentence [unit]: {s} is propelled away by the force of the blow!	{s1}被这一击打飞了！	l
 Announcement combat site-rumor-event [$name]: an insurrection against {s} began in .	未具名地点发生了反抗{s1}的叛乱。	l
 Announcement combat site-rumor-event [$travel-site,$name]: {s} was conquered by {s}.	{s1}被{s2}征服了。	l
@@ -15397,6 +15413,7 @@ Announcement combat sentence [$item,merchant-town]: {s} were cut right here in {
 Announcement combat sentence [dialogue-family,speech-person]: My {s} was named {s}.	我已故的{s1}名叫{s2}。	l
 Announcement combat sentence [diplomacy-cause]: The trouble started because of {s}.	最初是因为{s1}，才起了冲突。	l
 Announcement combat sentence [speech-person]: The seat of {s} is also located here.	{s1}的统治中心也在这里。	l
+Announcement combat sentence [unit,combat-projectile]: {s} pulls out and drops {s}.	{s1}拔出并丢下了{s2}。	l
 Announcement combat spoken-sentence [$item,merchant-address]: Great {s} there, {s}.	{s2}，那里的很棒的{s1}。	l
 Announcement combat spoken-sentence []: Are you looking forward to the performance?	你期待这场表演吗？	l
 Announcement combat spoken-sentence []: Don't bother trying to play on my emotions.	别费心利用我的感情。	l
@@ -16591,6 +16608,7 @@ Announcement combat sentence []: The trouble started because of a dispute over .
 Announcement combat sentence []: The wilds are turning on us! Curse these lands!	荒野生物反过来攻击我们了！诅咒这片土地！	l
 Announcement combat sentence []: You have found a curious underground structure.	你发现了一座奇特的地下建筑。	l
 Announcement combat sentence [boast-slain-clause]: I am the vanquisher of , {s}!	战胜对方的正是我，{s1}！	l
+Announcement combat sentence [combat-creature]: There is a {s} hidden away here.	这里藏着一只{s1}。	l
 Announcement combat sentence [unit,actor,equipment]: {s} bat {s} aside with {s}!	{s1}用{s3}将{s2}拨到了一旁！	l
 Announcement combat sentence [unit,owner]: {s} scrambles out of {s} flight path!	{s1}连滚带爬地避开了{s2}飞行路线！	l
 Announcement combat sentence [unit]: {s} slams into an obstacle and blows apart!	{s1}猛撞在障碍物上，四分五裂了！	l
@@ -16955,6 +16973,9 @@ Announcement combat sentence [boast-slain-clause]: I am the conqueror of , {s}!	
 Announcement combat sentence [boast-slain-clause]: I am the strangler of , {s}!	绞杀对方的正是我，{s1}！	l
 Announcement combat sentence [head,equipment]: {s}, but it is deflected by {s}!	{s1}，却被{s2}挡开了！	l
 Announcement combat sentence [threat-fiend,threat-killing]: This {s} fiend {s}!	这个{s1}恶徒{s2}！	l
+Announcement combat sentence [unit,combat-projectile]: {s} tries to remove {s}.	{s1}试图取出{s2}。	l
+Announcement combat sentence [unit,material]: {s} are caught in a burst of {s}!	{s1}被困在了喷发的{s2}中！	l
+Announcement combat sentence [unit,material]: {s} are caught in a cloud of {s}!	{s1}被{s2}云笼罩了！	l
 Announcement combat sentence [unit,owned-object]: {s} latches on firmly to {s}!	{s1}牢牢抓住了{s2}！	l
 Announcement combat sentence [unit,owner]: {s} scramble out of {s} flight path!	{s1}连滚带爬地避开了{s2}飞行路线！	l
 Announcement combat sentence [unit]: {s} slam into an obstacle and blows apart!	{s1}猛撞在障碍物上，四分五裂了！	l
@@ -17335,6 +17356,8 @@ Announcement combat sentence []: Thief! Protect the hoard from skulking filth!	�
 Announcement combat sentence [boast-raw-victim]: It is I that felled {s} the .	正是我击倒了{s1}。	l
 Announcement combat sentence [boast-slain-clause]: I am the murderer of , {s}!	谋杀对方的正是我，{s1}！	l
 Announcement combat sentence [head]: {s}, but the attack passes right through!	{s1}，但攻击直接穿了过去！	l
+Announcement combat sentence [unit,material]: {s} is caught in a burst of {s}!	{s1}被困在了喷发的{s2}中！	l
+Announcement combat sentence [unit,material]: {s} is caught in a cloud of {s}!	{s1}被{s2}云笼罩了！	l
 Announcement combat sentence [unit]: {s} has become entangled in a hidden web!	{s1}被隐藏的蛛网缠住了！	l
 Announcement combat sentence [unit]: {s} slam into an obstacle and blow apart!	{s1}猛撞在障碍物上，四分五裂了！	l
 Announcement combat site-rumor [site-rumor-date,site-rumor-event]: In {s}, {s}	在{s1}，{s2}	l
@@ -17741,9 +17764,10 @@ Announcement combat quest-sentence [$office]: requires it to be a proper {s}.	�
 Announcement combat rumor-event [$book,$name]: I hear that {s} is in {s} in .	听说{s1}在{s2}的未具名地点里。	l
 Announcement combat rumor-event []: Seek this place if you wish to confront .	想对付这个身份不明的恶徒，就去找这个地方。	l
 Announcement combat rumor-event [rumor-identity]: This insidious evil is {s}.	这个阴险的恶徒就是{s1}。	l
+Announcement combat sentence [$combat-item]: {s} shudders and begins to move!	{s1}颤动了一下，开始活动！	l
+Announcement combat sentence [$combat-item]: {s} shudders and begins to move.	{s1}颤动了一下，开始活动。	l
 Announcement combat sentence [$distance]: There is a long-ranging patrol {s}.	有一支远程巡逻队在{s1}。	l
 Announcement combat sentence [$item,merchant-address]: Decent {s} there, {s}.	{s2}，那里的不错的{s1}。	l
-Announcement combat sentence [$item]: The {s} has lodged firmly in the wound!	{s1}牢牢嵌在了伤口中！	l
 Announcement combat sentence [$term]: You have struck {s}! Praise the miners!	你挖到了{s1}！赞美矿工们！	l
 Announcement combat sentence [$unit,$unit]: {s} charges at {s} from the side!	{s1}从侧面冲向{s2}！	l
 Announcement combat sentence [$unit]: {s} is aware of her surroundings again.	{s1}重新感知到了周围的环境。	l
@@ -17752,12 +17776,14 @@ Announcement combat sentence [$unit]: {s} is aware of its surroundings again.	{s
 Announcement combat sentence []: How I long for some excitement in my life...	我真想让日子过得刺激些……	l
 Announcement combat sentence [boast-slain-clause]: I am the crusher of , {s}!	碾碎对方的正是我，{s1}！	l
 Announcement combat sentence [boast-slain-clause]: I am the nemesis of , {s}!	我就是对方的宿敌，{s1}！	l
+Announcement combat sentence [combat-creature]: A {s} has sprung from ambush!	一只{s1}从埋伏中跳了出来！	l
 Announcement combat sentence [dialogue-query-person]: Please guide me to {s}.	请带我去找{s1}。	l
 Announcement combat sentence [dialogue-query-person]: You should talk to {s}.	你应该找{s1}谈谈。	l
 Announcement combat sentence [memory-person,memory-person]: {s} attacked {s}.	{s1}攻击了{s2}。	l
 Announcement combat sentence [memory-person]: {s} escalated a conflict with .	{s1}升级了与未具名者的冲突。	l
 Announcement combat sentence [speech-place]: I'm returning to my home in {s}.	我正返回{s1}的家。	l
 Announcement combat sentence [unit,actor,equipment]: {s} blocks {s} with {s}!	{s1}用{s3}挡住了{s2}！	l
+Announcement combat sentence [unit,combat-projectile]: {s} try to remove {s}.	{s1}试图取出{s2}。	l
 Announcement combat sentence [unit,owned-object]: {s} latch on firmly to {s}!	{s1}牢牢抓住了{s2}！	l
 Announcement combat speech-devotional-topic [speech-sphere]: the theme of {s}	{s1}这一主题	l
 Announcement combat spoken-greeting [speech-sphere]: Life is, in a word, {s}.	一言以蔽之，生命就是{s1}。	l
@@ -18204,7 +18230,6 @@ Announcement combat rumor-bandit-location []: right here on the streets of !	在
 Announcement combat rumor-event []: A force of evil has arisen in the world.	一股邪恶势力已在世间崛起。	l
 Announcement combat rumor-event []: I hear that crushed an insurrection in .	听说未具名者镇压了未具名地点的叛乱。	l
 Announcement combat sentence [$item,merchant-address]: Great {s} there, {s}.	{s2}，那里的很棒的{s1}。	l
-Announcement combat sentence [$term]: An injured {s} has sprung from ambush!	一只受伤的{s1}从埋伏中跳了出来！	l
 Announcement combat sentence []: I cannot, for I am on an important journey.	不行，我此行有要事在身。	l
 Announcement combat sentence []: Nothing beats the open road. Let us be off!	再没有什么比在路上更痛快了。出发吧！	l
 Announcement combat sentence [boast-slain-clause]: I am the killer of , {s}!	杀死对方的正是我，{s1}！	l
@@ -18216,8 +18241,6 @@ Announcement combat sentence [memory-person]: escalated a conflict with {s}.	未
 Announcement combat sentence [memory-person]: {s} demanded submission from .	{s1}要求未具名者臣服。	l
 Announcement combat sentence [speech-place]: Can you tell me the way to {s}?	你能告诉我去{s1}的路吗？	l
 Announcement combat sentence [speech-place]: I'm preparing to travel to {s}.	我正准备前往{s1}。	l
-Announcement combat sentence [unit,$term]: {s} are caught in a burst of {s}!	{s1}被困在了喷发的{s2}中！	l
-Announcement combat sentence [unit,$term]: {s} are caught in a cloud of {s}!	{s1}被{s2}云笼罩了！	l
 Announcement combat sentence [unit,actor,equipment]: {s} block {s} with {s}!	{s1}用{s3}挡住了{s2}！	l
 Announcement combat sentence [unit,owner]: {s} jumps out of {s} flight path!	{s1}跳开，避过了{s2}飞行路线！	l
 Announcement combat sentence [unit,owner]: {s} rolls out of {s} flight path!	{s1}翻滚着避开了{s2}飞行路线！	l
@@ -18624,6 +18647,8 @@ Announcement combat negotiation-opening []: make conversation to set a mood	通�
 Announcement combat negotiation-response []: negotiated and had the mastery	展开谈判，并占据了上风	l
 Announcement combat quest-destination [conversation-conflict-place]: in {s}	{s1}（建筑未记载）	l
 Announcement combat rumor-event []: I hear that lost after an insurrection.	听说未具名者在一场叛乱后失去了未具名地点。	l
+Announcement combat sentence [$combat-item]: {s} shudder and begin to move!	{s1}颤动了一下，开始活动！	l
+Announcement combat sentence [$combat-item]: {s} shudder and begin to move.	{s1}颤动了一下，开始活动。	l
 Announcement combat sentence [$item,merchant-address]: Good {s} there, {s}.	{s2}，那里的优质的{s1}。	l
 Announcement combat sentence [$name]: I rule {s} from this capital as well.	我也在这座首都统治着{s1}。	l
 Announcement combat sentence [$unit,$unit]: {s} charges at {s} from behind!	{s1}从背后冲向{s2}！	l
@@ -18638,9 +18663,6 @@ Announcement combat sentence [diplomacy-groups]: {s} are vying for control.	{s1}
 Announcement combat sentence [memory-person]: demanded submission from {s}.	未具名者要求{s1}臣服。	l
 Announcement combat sentence [threat-fiend]: This {s} fiend even murdered !	这个{s1}恶徒甚至杀害了某个人！	l
 Announcement combat sentence [unit,$item]: {s} scrambles away from the {s}!	{s1}连滚带爬地躲开了{s2}！	l
-Announcement combat sentence [unit,$term]: {s} have transformed into a {s}!	{s1}变成了{s2}！	l
-Announcement combat sentence [unit,$term]: {s} is caught in a burst of {s}!	{s1}被困在了喷发的{s2}中！	l
-Announcement combat sentence [unit,$term]: {s} is caught in a cloud of {s}!	{s1}被{s2}云笼罩了！	l
 Announcement combat sentence [unit,owner]: {s} jump out of {s} flight path!	{s1}跳开，避过了{s2}飞行路线！	l
 Announcement combat sentence [unit,owner]: {s} roll out of {s} flight path!	{s1}翻滚着避开了{s2}飞行路线！	l
 Announcement combat sentence [unit]: {s} are having more trouble breathing!	{s1}呼吸更加困难了！	l
@@ -19093,9 +19115,7 @@ Announcement combat sentence [boast-victim]: I am the vanquisher of {s}, !	战�
 Announcement combat sentence [dialogue-family,$name]: My {s} lives in {s}.	我的{s1}未具名者住在{s2}。	l
 Announcement combat sentence [head]: {s}, but the attack is deflected by !	{s1}，但攻击被挡开了！	l
 Announcement combat sentence [speech-person,biography-office]: {s} is {s}.	{s1}是{s2}。	l
-Announcement combat sentence [unit,$item]: {s} pulls out and releases {s}.	{s1}拔出并松开了{s2}。	l
 Announcement combat sentence [unit,$item]: {s} scramble away from the {s}!	{s1}连滚带爬地躲开了{s2}！	l
-Announcement combat sentence [unit,$term]: {s} has transformed into a {s}!	{s1}变成了{s2}！	l
 Announcement combat sentence [unit,material]: {s} breathes a cloud of {s}!	{s1}喷出一团{s2}云雾！	l
 Announcement combat sentence [unit-list]: {s} are stunned by divine power!	{s1}被神力震慑了！	l
 Announcement combat sentence [unit]: {s} is having more trouble breathing!	{s1}呼吸更加困难了！	l
@@ -19124,6 +19144,7 @@ Announcement combat spoken-sentence [dialogue-family]: It was also my {s}.	它�
 Announcement combat spoken-sentence [dialogue-family]: She is also my {s}.	她也是我的{s1}。	l
 Announcement combat spoken-sentence [memory-person,memory-death]: {s} {s}.	{s1}{s2}。	l
 Announcement combat spoken-sentence [rumor-time,dialogue-battle]: {s} {s}.	{s1}，{s2}。	l
+Announcement combat spoken-sentence [speech-race-profession]: I am an {s}.	我是一名{s1}。	l
 Announcement combat spoken-sentence [threat-name]: Knowing no mercy, {s} !	{s1}毫不留情地作恶，具体罪行不明！	l
 Announcement combat strange-mood [$mood-unit]: {s} is taken by a fey mood!	{s1}陷入了古怪心境！	l
 Announcement combat threat-crimes [threat-crime,threat-crime]: {s} and {s}	{s1}，还{s2}	l
@@ -19553,12 +19574,12 @@ Announcement combat sentence [boast-victim]: I am the conqueror of {s}, !	我就
 Announcement combat sentence [boast-victim]: I am the strangler of {s}, !	绞杀{s1}的正是我！	l
 Announcement combat sentence [fluid,fluid]: {s} is injected into the {s}!	{s1}被注入了{s2}！	l
 Announcement combat sentence [shot,shot-result]: {s} but the shot is {s}!	{s1}，但射来的攻击被{s2}！	l
-Announcement combat sentence [unit,$item]: {s} pulls on the embedded {s}.	{s1}拉扯着嵌入体内的{s2}。	l
 Announcement combat sentence [unit,material]: {s} breathe a cloud of {s}!	{s1}喷出一团{s2}云雾！	l
 Announcement combat sentence [unit,material]: {s} breathes a glob of {s}!	{s1}喷出一团{s2}！	l
 Announcement combat sentence [unit-list]: {s} is stunned by divine power!	{s1}被神力震慑了！	l
 Announcement combat sentence [unit]: {s} are caught in a cloud of flames!	{s1}被火焰云吞没了！	l
 Announcement combat sentence [unit]: {s} is stumbling around obliviously!	{s1}浑浑噩噩地四处踉跄！	l
+Announcement combat speech-race-profession [speech-race,$office]: {s} {s}	{s1}{s2}	l
 Announcement combat spoken-sentence [$distance]: There are guards in {s}.	{s1}有卫兵。	l
 Announcement combat spoken-sentence [$item]: Might I interest you in {s}?	我能让你对{s1}感兴趣吗？	l
 Announcement combat spoken-sentence []: Can you manage a troupe so large?	这么大的剧团，你管得过来吗？	l
@@ -19585,6 +19606,7 @@ Announcement combat spoken-sentence [dialogue-query-person]: {s} is dead.	{s1}�
 Announcement combat spoken-sentence [diplomacy-group]: {s} is unknown us.	{s1}不为我们所知。	l
 Announcement combat spoken-sentence [merchant-hawk]: {s}! Limited supply!	{s1}！数量有限！	l
 Announcement combat spoken-sentence [speech-place]: I'm traveling to {s}.	我正在前往{s1}。	l
+Announcement combat spoken-sentence [speech-race-profession]: I am a {s}.	我是一名{s1}。	l
 Announcement combat spoken-sentence [speech-service-person]: I serve {s}.	我为{s1}效力。	l
 Announcement combat strange-mood []: has begun a mysterious construction!	动手制作起了什么神秘的东西！	l
 Announcement combat threat-crimes [threat-crime,threat-crimes]: {s} , {s}	{s1}、{s2}	l
@@ -20023,7 +20045,6 @@ Announcement combat sentence []: You tangle together and tumble forward!	你们�
 Announcement combat sentence [boast-victim]: I am the murderer of {s}, !	谋杀{s1}的正是我！	l
 Announcement combat sentence [boast-victim]: I am the vanquisher of {s}!	战胜{s1}的正是我！	l
 Announcement combat sentence [speech-place,$date]: I visited {s} in {s}.	我于{s2}到访了{s1}。	l
-Announcement combat sentence [unit,$item]: {s} pull on the embedded {s}.	{s1}拉扯着嵌入体内的{s2}。	l
 Announcement combat sentence [unit,material]: {s} breathe a glob of {s}!	{s1}喷出一团{s2}！	l
 Announcement combat sentence [unit]: {s} are caught in a burst of steam!	{s1}被喷涌的蒸汽笼罩了！	l
 Announcement combat sentence [unit]: {s} are struck by a ball of flames!	{s1}被一团火球击中了！	l
@@ -20478,7 +20499,6 @@ Announcement combat sentence [boast-victim]: I am the strangler of {s}!	绞杀{s
 Announcement combat sentence [fluid,$body]: {s} splatters over the {s}!	{s1}飞溅在{s2}上！	l
 Announcement combat sentence [rumor-time,dialogue-battle]: {s} {s} in .	{s1}，在某处，{s2}。	l
 Announcement combat sentence [unit,$item]: {s} jumps away from the {s}!	{s1}跳开躲过了{s2}！	l
-Announcement combat sentence [unit,$item]: {s} pulls out and drops {s}.	{s1}拔出并丢下了{s2}。	l
 Announcement combat sentence [unit,$item]: {s} rolls away from the {s}!	{s1}翻滚躲开了{s2}！	l
 Announcement combat sentence [unit,actor]: {s} bats {s} out of the air!	{s1}将{s2}从空中击落了！	l
 Announcement combat sentence [unit,actor]: {s} scrambles away from {s}!	{s1}连滚带爬地躲开了{s2}！	l
@@ -20990,7 +21010,6 @@ Announcement combat sentence [$item,merchant-address]: Great {s}, {s}.	{s2}，�
 Announcement combat sentence [$item,merchant-origin]: {s} is from {s}.	{s1}来自{s2}。	l
 Announcement combat sentence [$name,$creature]: {s} is a group of {s}.	{s1}是一个由{s2}组成的势力。	l
 Announcement combat sentence [$number]: No fewer than {s} groups fled.	至少有{s1}个势力逃走了。	l
-Announcement combat sentence [$term]: There is a {s} hidden away here.	这里藏着一只{s1}。	l
 Announcement combat sentence [$unit,$speech-person]: {s} STRANGUS {s}!	{s1} 斯特朗古斯 {s2}！	l
 Announcement combat sentence [$unit]: You charge at {s} from the side!	你从侧面冲向{s1}！	l
 Announcement combat sentence [$unit]: {s} has left the martial trance.	{s1}脱离了战斗专注状态。	l
@@ -22557,6 +22576,7 @@ Announcement combat conversation-choice-place []: an unknown region	未知区域
 Announcement combat conversation-choice-role [$journal-office]: {s}	{s1}	l
 Announcement combat conversation-conflict-context [rumor-time]: {s}	{s1}	l
 Announcement combat conversation-conflict-place []: an unknown site	未知地点	l
+Announcement combat creature-action []: shudders and begins to move	抖了一下，开始活动	l
 Announcement combat dialogue-family-indef [dialogue-family]: an {s}	一位{s1}	l
 Announcement combat dialogue-judgement-predicate []: a close friend	亲密的朋友	l
 Announcement combat dialogue-judgement-predicate []: a great dancer	卓越的舞者	l
@@ -22601,7 +22621,6 @@ Announcement combat noble-arrival-role [$attack-creature-role]: {s}	{s1}	l
 Announcement combat quest-sentence []: Last I saw, it was held by .	我最后见到它时，它由身份未记载的人保管。	l
 Announcement combat quest-sentence []: requires it to be a proper .	有人需要它，才能名副其实地担任这一职位。	l
 Announcement combat rumor-event []: I hear that has been conquered.	听说未具名地点已经被征服了。	l
-Announcement combat sentence [$term]: A {s} has sprung from ambush!	一只{s1}从埋伏中跳了出来！	l
 Announcement combat sentence [$term]: {s} toppled by battering ram.	{s1}被攻城锤撞倒了。	l
 Announcement combat sentence [$unit,$speech-person]: {s} AUGIS {s}!	{s1} 奥吉斯 {s2}！	l
 Announcement combat sentence [$unit]: {s} vomits into the sea foam.	{s1}吐进了海沫里。	l
@@ -22622,7 +22641,6 @@ Announcement combat sentence [memory-person,memory-death]: {s} {s}.	{s1}{s2}。	
 Announcement combat sentence [rumor-time,dialogue-battle]: {s} {s}.	{s1}，{s2}。	l
 Announcement combat sentence [threat-name]: Knowing no mercy, {s} !	{s1}毫不留情地作恶，具体罪行不明！	l
 Announcement combat sentence [unit,$description]: {s} has come! {s}	{s1}来了！{s2}	l
-Announcement combat sentence [unit,$item]: {s} tries to remove {s}.	{s1}试图取出{s2}。	l
 Announcement combat sentence [unit,$term]: {s} skip across the {s}!	{s1}在{s2}表面弹跳着掠过！	l
 Announcement combat sentence [unit,actor]: {s} jumps away from {s}!	{s1}跳开，避过了{s2}！	l
 Announcement combat sentence [unit,actor]: {s} rolls away from {s}!	{s1}翻滚躲开了{s2}！	l
@@ -23740,6 +23758,7 @@ Announcement combat conversation-choice-occupation []: performers	艺人	l
 Announcement combat conversation-choice-place []: an unknown site	未知地点	l
 Announcement combat conversation-conflict-group []: the forces of	未具名势力的部队	l
 Announcement combat conversation-conflict-place []: the magma sea	岩浆海	l
+Announcement combat creature-action []: shudder and begin to move	抖了一下，开始活动	l
 Announcement combat damage-list [damage,damage-list]: {s} and {s}	{s1}，并{s2}	l
 Announcement combat dialogue-battle [dialogue-battle-deaths]: {s}	{s1}	l
 Announcement combat dialogue-judgement [$book]: brought back {s}.	未具名者曾带回{s1}。	l
@@ -23799,7 +23818,6 @@ Announcement combat sentence []: Tavern keeper! Uhh... nevermind.	酒馆老板�
 Announcement combat sentence []: The trouble started because of .	冲突起因不详。	l
 Announcement combat sentence [boast-victim]: I am the foe of {s}!	我就是{s1}的敌人！	l
 Announcement combat sentence [shot]: {s} but the shot is blocked!	{s1}，但射来的攻击被挡住了！	l
-Announcement combat sentence [unit,$item]: {s} try to remove {s}.	{s1}试图取出{s2}。	l
 Announcement combat sentence [unit]: {s} have been stunned again!	{s1}又被击晕了！	l
 Announcement combat sentence [unit]: {s} is caught in dragonfire!	{s1}被龙焰吞没了！	l
 Announcement combat sentence [unit]: {s} is caught up in the web!	{s1}被蛛网缠住了！	l
@@ -24971,6 +24989,7 @@ Announcement combat spoken-sentence []: Of course. My pleasure.	当然，我很�
 Announcement combat spoken-sentence []: Please guide me to you.	请带我去找你。	l
 Announcement combat spoken-sentence []: Take me away from here.	带我离开这里吧。	l
 Announcement combat spoken-sentence []: Welcome home, my child.	欢迎回家，我的孩子。	l
+Announcement combat spoken-sentence [speech-cardinal]: I'm {s}!	我{s1}岁了！	l
 Announcement combat spoken-sentence [speech-room]: This is {s}.	这里是{s1}。	l
 Announcement combat strange-mood []: has gone stark raving mad!	彻底疯了！	l
 Announcement combat strange-mood []: is stricken by melancholy!	陷入了忧郁！	l
@@ -26420,6 +26439,8 @@ Announcement combat sentence [head,body-result]: {s} and {s}!	{s1}，{s2}！	l
 Announcement combat sentence [head,damage-list]: {s} and {s}!	{s1}，并{s2}！	l
 Announcement combat sentence [unit,$item]: {s} spits out {s}.	{s1}吐出了{s2}。	l
 Announcement combat sentence [unit,actor]: {s} bat {s} aside!	{s1}将{s2}拨到了一旁！	l
+Announcement combat sentence [unit,creature-action]: {s} {s}!	{s1}{s2}！	l
+Announcement combat sentence [unit,creature-action]: {s} {s}.	{s1}{s2}。	l
 Announcement combat sentence [unit,unit]: {s} slams into {s}!	{s1}猛撞上了{s2}！	l
 Announcement combat sentence [unit]: {s} feel even more sick!	{s1}觉得更恶心了！	l
 Announcement combat sentence [unit]: {s} have become enraged!	{s1}暴怒了！	l
@@ -29742,6 +29763,7 @@ Announcement combat agreement-goals []: initiate sabotage	展开破坏行动	l
 Announcement combat agreement-title-core []: concocted by	策划的阴谋	l
 Announcement combat assault [actor,unit]: {s} attacks {s}	{s1}攻击{s2}	l
 Announcement combat attack-commander [attack-leader]: {s}	{s1}	l
+Announcement combat combat-projectile [$combat-item]: {s}	{s1}	l
 Announcement combat conversation-choice-item [$book]: {s}	{s1}	l
 Announcement combat conversation-choice-item [$item]: {s}	{s1}	l
 Announcement combat damage [layer]: breaking away the {s}	使{s1}断落	l
@@ -30829,6 +30851,8 @@ Announcement combat sentence []: I am the strangler of !	绞杀对方的正是�
 Announcement combat sentence []: It is a gelding strike!	这一击造成了阉割！	l
 Announcement combat sentence []: Take me away from here.	带我离开这里吧。	l
 Announcement combat sentence [actor,unit]: {s} miss {s}!	{s1}未能击中{s2}！	l
+Announcement combat sentence [creature-action]: You {s}!	你{s1}！	l
+Announcement combat sentence [creature-action]: You {s}.	你{s1}。	l
 Announcement combat sentence [owned-layer]: {s} regrows!	{s1}重新长出来了！	l
 Announcement combat shot [actor,unit]: {s} strike at {s}	{s1}袭向{s2}	l
 Announcement combat speech-sphere []: some vague concept	某种模糊的概念	l
@@ -34580,6 +34604,7 @@ Visitor overview purpose: seeking work as a performer	寻找表演者的工作	h
 We should all be so lucky as to truly master a skill.	但愿我们都能有幸真正精通一门技艺。	hPD
 With singular purpose it seeks to destroy the living.	它一心要毁灭生者。	h
 Workshop recipe: format at least available thread/dye	可用线材／染料：至少{d}	l
+Workshop recipe: reaction product HONEYCOMB_PRESS_MAT	蜂蜜	l
 Workshop recipe: state extract-bearing small creature	含可提取物	l
 Writing materials include paper and parchment sheets.	书写材料包括纸张和兽皮纸。	hP
 Written on the item is an untitled , authored by {n}.	物品上写有{n1}撰写的无题作品，类型未注明。	ht
@@ -35316,6 +35341,8 @@ Announcement combat adventure-announcement []: Uh...	呃……	l
 Announcement combat adventure-announcement []: What?	什么？	l
 Announcement combat agreement-crime []: embezzlement	挪用资金	l
 Announcement combat attack [attack]: {s} from behind	从背后{s1}	l
+Announcement combat combat-creature [$creature]: {s}	{s1}	l
+Announcement combat combat-tissue []: cheek whiskers	颊须	l
 Announcement combat combat-tissue []: gizzard tissue	砂囊组织	l
 Announcement combat combat-tissue []: nervous tissue	神经组织	l
 Announcement combat combat-tissue []: stomach tissue	胃组织	l
@@ -36639,6 +36666,7 @@ Announcement combat adventure-announcement []: Huh?	嗯？	l
 Announcement combat adventure-announcement []: Who?	谁？	l
 Announcement combat artifact-recipient [$name]: {s}	{s1}	l
 Announcement combat combat-tissue []: cheek whisker	颊须	l
+Announcement combat combat-tissue []: chin whiskers	下颌须	l
 Announcement combat combat-tissue []: kidney tissue	肾组织	l
 Announcement combat combat-tissue []: spleen tissue	脾组织	l
 Announcement combat conversation-choice-role []: of	某项职位	l
@@ -37947,6 +37975,7 @@ Announcement combat attack-site-kind []: labyrinth	迷宫	l
 Announcement combat attack-site-kind []: monastery	修道院	l
 Announcement combat boast-raw-victim []: something	某人	l
 Announcement combat boast-victim [$name]: , of {s}	任职于{s1}的那人	l
+Announcement combat combat-projectile [$item]: {s}	{s1}	l
 Announcement combat combat-tissue []: brain tissue	脑组织	l
 Announcement combat combat-tissue []: chin whisker	下颌须	l
 Announcement combat combat-tissue []: heart tissue	心脏组织	l
@@ -37996,6 +38025,8 @@ Announcement combat sentence [merchant-hawk]: {s}!	{s1}！	l
 Announcement combat sentence [unit]: {s} has come!	{s1}来了！	l
 Announcement combat sentence [unit]: {s} pass out.	{s1}昏过去了。	l
 Announcement combat site-rumor-date [$digits]: {s}	第{s1}年	l
+Announcement combat speech-cardinal [$digits]: {s}	{s1}	l
+Announcement combat speech-cardinal [$number]: {s}	{s1}	l
 Announcement combat speech-first-name []: nameless	无名	l
 Announcement combat spoken-sentence []: Greetings.	你好。	l
 Announcement combat spoken-sentence []: Of course.	当然。	l
@@ -38517,6 +38548,7 @@ Water might need to be pumped out or carried away.	可能需要把水抽出或�
 We must be ready to sacrifice when the time comes.	到了需要的时候，我们必须甘愿牺牲。	hPD
 We need to find a better way than those of before.	我们需要找到比前人更好的办法。	hPD
 Workshop mood sketch: pictures of stacked leather.	画着堆叠的皮革。	l
+Workshop recipe: reaction product PRESS_LIQUID_MAT	压榨液	l
 Written on the item is an untitled , authored by .	物品上写有无题作品，类型及作者姓名未注明。	h
 You already know the will of {p}. Let a week pass.	你已经知晓{p1}的意志。等上一周。	hPt
 You are a newly-minted {s} of the great {n} in {n}	你是一名新晋的{s}，隶属于伟大的{n}，居住在{n}	atl
@@ -39944,6 +39976,7 @@ This work of art is a {i} and was crafted in {p}.	这件艺术品是{i1}，在�
 Victory was spread among {c} winners in the wilds	在荒野中，共有{c1}名参赛者共同获得了胜利	ht
 Why wasn't {p}, a jealous deity, consulted first?	为什么没有先向善妒的神祇{p1}问卜？	hPt
 With them come monstrous siege engineers and {s}!	可怕的攻城巨兽和{s1}也随军而来！	hPt
+Workshop recipe: reaction product PRESS_PAPER_MAT	纸张	l
 Workshop recipe: state powder grinding receptacle	用于盛装待磨粉末	l
 You are not yielded. Click to yield to opponents.	你目前未投降。点击向对手投降。	hj
 You artfully deliver a lucid and powerful sermon.	你布道技巧高明，讲得条理清晰、铿锵有力。	hP
@@ -40855,6 +40888,7 @@ Announcement combat ability []: Summon nightmare	召唤梦魇	l
 Announcement combat agreement-core []: concocted	策划了……	l
 Announcement combat agreement-party [$name]: {s}	{s1}	l
 Announcement combat agreement-party-list []: and	和	l
+Announcement combat combat-creature [$term]: {s}	{s1}	l
 Announcement combat combat-tissue []: eye tissue	眼部组织	l
 Announcement combat conversation-choice []: Give	赠送宠物	l
 Announcement combat dialogue-battle []: attacked	未具名者袭击了未具名者	l
@@ -42488,6 +42522,7 @@ Announcement combat attack-site-kind []: hamlet	村庄	l
 Announcement combat attack-site-kind []: shrine	圣地	l
 Announcement combat attack-verb []: snatches at	扑抓	l
 Announcement combat combat-tissue []: cartilage	软骨	l
+Announcement combat combat-tissue []: eyelashes	睫毛	l
 Announcement combat combat-tissue []: moustache	八字胡	l
 Announcement combat combat-tissue []: sideburns	鬓角	l
 Announcement combat combat-tissue []: silk wool	丝毛	l
@@ -44136,6 +44171,9 @@ Announcement combat attack-site-kind []: tower	高塔	l
 Announcement combat attack-site-kind []: vault	秘库	l
 Announcement combat combat-tissue [$term]: {s}	{s1}	l
 Announcement combat combat-tissue []: amethyst	紫水晶	l
+Announcement combat combat-tissue []: feathers	羽毛	l
+Announcement combat creature-action []: clicks	发出咔嗒声	l
+Announcement combat creature-action []: grunts	哼了一声	l
 Announcement combat damage-verb []: fracturing	折断	l
 Announcement combat damage-verb []: shattering	击碎	l
 Announcement combat dialogue-battle []: I slew	我杀死了未具名者	l
@@ -46049,6 +46087,9 @@ Announcement combat attack-verb []: snatch at	扑抓	l
 Announcement combat combat-tissue []: eyebrow	眉毛	l
 Announcement combat combat-tissue []: eyelash	睫毛	l
 Announcement combat combat-tissue []: feather	羽毛	l
+Announcement combat combat-tissue []: muscles	肌肉	l
+Announcement combat creature-action []: click	发出咔嗒声	l
+Announcement combat creature-action []: grunt	哼了一声	l
 Announcement combat damage-list [damage]: {s}	{s1}	l
 Announcement combat defense-adverb []: deftly	熟练地	l
 Announcement combat defense-adverb []: easily	轻易	l
@@ -48094,6 +48135,7 @@ Announcement combat combat-tissue []: chitin	甲壳	l
 Announcement combat combat-tissue []: flames	火焰	l
 Announcement combat combat-tissue []: gabbro	辉长岩	l
 Announcement combat combat-tissue []: muscle	肌肉	l
+Announcement combat combat-tissue []: scales	鳞片	l
 Announcement combat combat-tissue []: sponge	海绵	l
 Announcement combat combat-tissue []: tissue	组织	l
 Announcement combat damage-verb []: bruising	挫伤	l
@@ -49490,6 +49532,8 @@ Workshop mood sketch: pictures of skeletons.	画着骷髅。	l
 Workshop recipe: format available thread/dye	可用线材／染料：{d}	l
 Workshop recipe: format body substance state	由{s}构成	l
 Workshop recipe: format state reaction class	属于{s}反应类别	l
+Workshop recipe: reaction class PAPER_SLURRY	纸浆	l
+Workshop recipe: reaction product RENDER_MAT	炼制油脂	l
 Workshop recipe: state extract-bearing plant	含可提取物	l
 Workshop recipe: state processable (to vial)	可加工并装入小瓶	l
 You can't compose because you can't breathe.	你无法呼吸，不能创作。	hP
@@ -52347,6 +52391,10 @@ Workshop mood sketch: pictures of cut gems.	画着切割宝石。	l
 Workshop recipe: format available cloth/dye	可用布料／染料：{d}	l
 Workshop recipe: kind extract-bearing plant	植物	l
 Workshop recipe: powder grinding receptacle	粉末研磨容器	l
+Workshop recipe: reaction class PAPER_PLANT	造纸植物	l
+Workshop recipe: reaction product DRINK_MAT	饮品	l
+Workshop recipe: reaction product FIRED_MAT	烧制品	l
+Workshop recipe: reaction product GLAZE_MAT	釉料	l
 Workshop recipe: state extract-bearing fish	含可提取物	l
 World site action: No civilized inhabitants	无政权居民	hi
 Written on the item is an {s} entitled {b}.	物品上写有{s1}《{b1}》。	ht
@@ -55968,6 +56016,8 @@ Workshop recipe: format material body part	由{s}构成的身体部位	l
 Workshop recipe: format quantity with unit	{d}{u}{s}	l
 Workshop recipe: kind extract-bearing fish	鱼	l
 Workshop recipe: memorial not memorialized	未被铭记	l
+Workshop recipe: reaction product BAG_ITEM	袋装物	l
+Workshop recipe: reaction product SOAP_MAT	肥皂	l
 Workshop recipe: state heavy object hauler	用于搬运重物	l
 Workshop recipe: state meat-carving holder	用于切肉时承托	l
 Workshop recipe: state parchment-producing	可制作兽皮纸	l
@@ -60373,6 +60423,7 @@ Workshop mood material: stone... rock..."	石材……岩石……	l
 Workshop mood sketch: pictures of shells.	画着甲壳。	l
 Workshop recipe: body capability tannable	生皮	l
 Workshop recipe: format state -containing	装有{s}	l
+Workshop recipe: reaction class CAN_GLAZE	可上釉材料	l
 Workshop recipe: state offering placement	用于摆放供品	l
 Workshop recipe: state plaster-containing	装有石膏	l
 Workshop task choice: suffix (opens menu)	（打开菜单）	l
@@ -75915,6 +75966,7 @@ Workshop recipe: format slabs engraved	已雕刻{d}块石碑	l
 Workshop recipe: format state -bearing	含{s}	l
 Workshop recipe: material paper-slurry	纸浆	l
 Workshop recipe: memorial memorialized	已铭记	l
+Workshop recipe: reaction class TALLOW	动物油脂	l
 Workshop recipe: state bag-processable	可加工并装袋	l
 Workshop recipe: state games of chance	用于博戏	l
 Workshop recipe: state melt-designated	已指定熔化	l
@@ -92336,6 +92388,8 @@ Workshop recipe: kind deep material	深层材料	l
 Workshop recipe: kind finished good	成品	l
 Workshop recipe: material hair/wool	毛发或羊毛	l
 Workshop recipe: offering placement	供品摆放用具	l
+Workshop recipe: reaction class FAT	脂肪	l
+Workshop recipe: reaction class WAX	蜡	l
 Workshop recipe: state food storage	用于储存食物	l
 Workshop recipe: state glass-making	可制作玻璃	l
 Workshop recipe: state liquid scoop	用于舀取液体	l

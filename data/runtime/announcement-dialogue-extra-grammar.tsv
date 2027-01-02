@@ -378,6 +378,15 @@ spoken-greeting	I am {s}. Can I be of some help?	我是{s1}。需要帮忙吗？
 spoken-greeting	I am {s}. How can I be of service?	我是{s1}。有什么可以为你效劳？	speech-person	ELF 1048a40 ->203d220 set 0x3b ->10338c0; elf-text-sets.tsv GREET_REPLY_AFTER_HERO alternative 2
 spoken-greeting	Hello, {s}. I am {s}.	你好，{s1}。我是{s2}。	speech-race,speech-person	ELF 104b1f5 ->203d220 set 8 ->10338c0 AUDIENCE:RACE/SPEAKER:TRANS_NAME; elf-text-sets.tsv GREET_REPLY_DIFF_LANGUAGE
 spoken-greeting	I'm a true {s} of {s}.	我才是{s2}的真正{s1}。	speech-race-profession,$name	ELF 104a842..104a9eb: profession call b6c100 at 104a8ce, entity call a278f0 at 104a971; PE 132e0c0 complete race/profession caption
+# vanilla_text/objects: the age uses NUMBER; years of service use ORDINAL.
+speech-cardinal	{s}	{s1}	$number	text_child_age_proclamation.txt CONTEXT:NUMBER
+speech-cardinal	{s}	{s1}	$digits	text_child_age_proclamation.txt CONTEXT:NUMBER
+speech-race-profession	{s} {s}	{s1}{s2}	speech-race,$office	text_current_profession_no_year.txt CONTEXT:UNIT_NAME
+spoken-sentence	I'm {s}!	我{s1}岁了！	speech-cardinal	text_child_age_proclamation.txt
+spoken-sentence	I am a {s}.	我是一名{s1}。	speech-race-profession	text_current_profession_no_year.txt
+spoken-sentence	I am an {s}.	我是一名{s1}。	speech-race-profession	text_current_profession_no_year.txt article
+spoken-sentence	This is my {s} year as a {s}.	这是我当{s2}的第{s1}年。	work-ordinal,speech-race-profession	text_current_profession_year.txt
+spoken-sentence	This is my {s} year as an {s}.	这是我当{s2}的第{s1}年。	work-ordinal,speech-race-profession	text_current_profession_year.txt article
 speech-race-profession	{s}	{s1}	$office	PE reference 132e0c0 / classic 1329030; complete race plus profession/title through the existing profession parser
 speech-race-profession	{s}	{s1}	$creature	PE reference 132e0c0 / classic 1329030; complete caste branch when no separate profession is appended
 spoken-greeting	[{s} is dumbstruck for a moment.]	【{s1}一时惊得说不出话来。】	speech-person	ELF 104c9bd..104ca32: opening bracket, EnglishName 12bfe90 at 104c9fe, suffix 104ca19 and closing bracket

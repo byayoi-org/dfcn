@@ -154,6 +154,22 @@ Workshop recipe: state grown	生长而成	l
 # Unknown RAW class identifiers are emitted verbatim before a space; unknown
 # product identifiers precede -producing. Their typed lookup scopes are
 # reaction class / reaction product, preserving the identifier's case.
+# Raw identifiers shared with vanilla_reactions/objects/reaction_other.txt.
+Workshop recipe: reaction class CAN_GLAZE	可上釉材料	l
+Workshop recipe: reaction class PAPER_SLURRY	纸浆	l
+Workshop recipe: reaction class PAPER_PLANT	造纸植物	l
+Workshop recipe: reaction class FAT	脂肪	l
+Workshop recipe: reaction class TALLOW	动物油脂	l
+Workshop recipe: reaction class WAX	蜡	l
+Workshop recipe: reaction product BAG_ITEM	袋装物	l
+Workshop recipe: reaction product DRINK_MAT	饮品	l
+Workshop recipe: reaction product FIRED_MAT	烧制品	l
+Workshop recipe: reaction product GLAZE_MAT	釉料	l
+Workshop recipe: reaction product HONEYCOMB_PRESS_MAT	蜂蜜	l
+Workshop recipe: reaction product PRESS_LIQUID_MAT	压榨液	l
+Workshop recipe: reaction product PRESS_PAPER_MAT	纸张	l
+Workshop recipe: reaction product RENDER_MAT	炼制油脂	l
+Workshop recipe: reaction product SOAP_MAT	肥皂	l
 # CONTAINS appends each referenced REAGENT code (reaction_reagent + 8).
 # Both installed 53.17 editions use these five codes in their reaction RAWs.
 Workshop recipe: reagent honey	蜂蜜	l

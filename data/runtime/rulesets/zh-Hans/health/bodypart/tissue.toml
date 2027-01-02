@@ -1,0 +1,10 @@
+base = "health::bodypart::tissue"
+
+# 原版 TISSUE_NAME：只在身体组织栏使用，STP 的单复数沿用同一译名。
+[[rulesets]]
+[rulesets.rules]
+"cheek whisker" = "颊须"
+"cheek whiskers" = "颊须"
+"fluid" = "体液"
+"gizzard tissue" = "砂囊组织"
+"tissue" = "组织"

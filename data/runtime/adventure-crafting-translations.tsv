@@ -91,6 +91,8 @@ Adventure crafting format: needs nothing	需求：无。	l
 Adventure crafting format: reagent prompt	{s1}：选择{s2}（{s3}）。	l
 Adventure crafting format: remaining	{s}，还需{d}	l
 Adventure crafting format: reaction prompt	{s}。	l
+Adventure crafting reagent: plant	植物	l
+Adventure crafting reagent: scroll rollers	卷轴杆	l
 Adventure crafting reagent: log	原木	l
 Adventure crafting reagent: tool	工具	l
 Adventure crafting reagent: tool stone	制作用石块	l

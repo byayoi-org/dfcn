@@ -39,6 +39,12 @@ combat-tissue	bone	骨骼		RAW TISSUE_NAME; PE 0x1406f6b90 / 0x1406f45b0
 combat-tissue	brain tissue	脑组织		RAW TISSUE_NAME; PE 0x1406f6b90 / 0x1406f45b0
 combat-tissue	bronze	青铜		RAW TISSUE_NAME; PE 0x1406f6b90 / 0x1406f45b0
 combat-tissue	cartilage	软骨		RAW TISSUE_NAME; PE 0x1406f6b90 / 0x1406f45b0
+combat-tissue	cheek whiskers	颊须		tissue_template_default.txt TISSUE_NAME:cheek whisker:STP
+combat-tissue	chin whiskers	下颌须		tissue_template_default.txt TISSUE_NAME:chin whisker:STP
+combat-tissue	eyelashes	睫毛		RAW TISSUE_NAME:eyelash:eyelashes
+combat-tissue	feathers	羽毛		RAW TISSUE_NAME:feather:STP
+combat-tissue	muscles	肌肉		RAW TISSUE_NAME:muscle:muscles
+combat-tissue	scales	鳞片		RAW TISSUE_NAME:scale:STP
 combat-tissue	cheek whisker	颊须		RAW TISSUE_NAME; PE 0x1406f6b90 / 0x1406f45b0
 combat-tissue	chin whisker	下颌须		RAW TISSUE_NAME; PE 0x1406f6b90 / 0x1406f45b0
 combat-tissue	chitin	甲壳		RAW TISSUE_NAME; PE 0x1406f6b90 / 0x1406f45b0
@@ -273,7 +279,18 @@ sentence	It is a gelding blow!	这一击造成了阉割！		0x1400e86f9
 sentence	{s} is ripped to shreds!	{s1}被撕成了碎片！	equipment	0x1400e8fcf+0x1400e905e
 sentence	{s} breaks!	{s1}断裂了！	equipment	0x1400e8fd8+0x1400e905e
 sentence	{s} attack is interrupted!	{s1}攻击被打断了！	owner	0x1400e90f4+0x1400e917e
-sentence	The {s} has lodged firmly in the wound!	{s1}牢牢嵌在了伤口中！	$item	0x1400e929d+0x1400e92ba+0x1400e9349
+# Share the projectile slot across shooting, lodging and extraction. The shot
+# grammar describes an attack, not its ammunition. Extensions can add emissions.
+combat-projectile	{s}	{s1}	$combat-item	Native combat item caption with article and designation
+combat-projectile	{s}	{s1}	$item	Native wound and extraction item caption
+sentence	You prepare to shoot {s} in {s}.	你准备发射装在{s2}里的{s1}。	$combat-item,$combat-item	Adventure ranged attack: ammunition and weapon
+sentence	You prepare to shoot {s} with {s} in {s}.	你准备朝{s1}发射装在{s3}里的{s2}。	unit,$combat-item,$combat-item	Adventure ranged attack: target, ammunition and weapon
+sentence	You finish loading {s} into {s} and prepare to shoot.	你把{s1}装入{s2}，准备开火。	$combat-item,$combat-item	Adventure ranged attack: loading
+sentence	{s} is already loaded with {s} and you prepared to shoot.	{s1}已装好{s2}，你准备开火。	$combat-item,$combat-item	Adventure ranged attack: loaded weapon
+sentence	You shoot {s} from {s}.	你用{s2}射出{s1}。	combat-projectile,$combat-item	Adventure ranged attack: no target
+sentence	You shoot {s} at {s} from {s}.	你用{s3}向{s2}射出{s1}。	combat-projectile,unit,$combat-item	Adventure ranged attack: named unit
+sentence	You shoot {s} at {s} from {s}.	你用{s3}向{s2}射出{s1}。	combat-projectile,$attack-creature-role,$combat-item	Adventure ranged attack: target role
+sentence	The {s} has lodged firmly in the wound!	{s1}牢牢嵌在了伤口中！	combat-projectile	0x1400e929d+0x1400e92ba+0x1400e9349
 # CANLATCH includes both bite and pincer snatch: creature_standard.txt:5596 and
 # vanilla_procedural/scripts/generators/creatures/shared_info.lua:5479. These
 # follow-up records contain no attack verb, so do not invent a biting action.
@@ -514,7 +531,7 @@ sentence	{s} are caught in a burst of steam!	{s1}被喷涌的蒸汽笼罩了！	
 sentence	{s} are caught in a pool of magma!	{s1}被困在了岩浆池中！	unit	0x14134f440; branches 0x14134f9b8+0x14134fc7b+0x141350282+0x14135064f+0x141351852+0x141351859
 sentence	{s} are caught in a pool of lava!	{s1}被困在了熔岩池中！	unit	0x14134f440; branches 0x14134f9b8+0x14134fc7b+0x141350282+0x14135064f+0x141351852+0x141351859
 sentence	{s} are caught up in the web!	{s1}被蛛网缠住了！	unit	0x14134ff5d..0x141350045; 0x140aa8c30:0x140aa8e68/0x140aa9224 -> 0x140aa8ef1/0x140aa92b9; 0x140da8080 shared ordinary-web branch
-sentence	{s} are caught in a cloud of {s}!	{s1}被{s2}云笼罩了！	unit,$term	0x141350c2d..0x141350d83; material helper provides whole cloud material
+sentence	{s} are caught in a cloud of {s}!	{s1}被{s2}云笼罩了！	unit,material	0x141350c2d..0x141350d83; material helper provides whole cloud material
 sentence	{s} is caught in a lava mist!	{s1}被熔岩雾笼罩了！	unit	0x14134f440; branches 0x14134f9b8+0x14134fc7b+0x141350282+0x14135064f+0x141351852+0x141351859
 sentence	{s} is caught in dragonfire!	{s1}被龙焰吞没了！	unit	0x14134f440; branches 0x14134f9b8+0x14134fc7b+0x141350282+0x14135064f+0x141351852+0x141351859
 sentence	{s} is caught in a cloud of flames!	{s1}被火焰云吞没了！	unit	0x14134f440; branches 0x14134f9b8+0x14134fc7b+0x141350282+0x14135064f+0x141351852+0x141351859; 0x140aa7960:0x140aa81bc/0x140aa8513 -> 0x140aa823e/0x140aa8595
@@ -522,7 +539,7 @@ sentence	{s} is caught in a burst of steam!	{s1}被喷涌的蒸汽笼罩了！	u
 sentence	{s} is caught in a pool of magma!	{s1}被困在了岩浆池中！	unit	0x14134f440; branches 0x14134f9b8+0x14134fc7b+0x141350282+0x14135064f+0x141351852+0x141351859
 sentence	{s} is caught in a pool of lava!	{s1}被困在了熔岩池中！	unit	0x14134f440; branches 0x14134f9b8+0x14134fc7b+0x141350282+0x14135064f+0x141351852+0x141351859
 sentence	{s} is caught up in the web!	{s1}被蛛网缠住了！	unit	0x14134ff5d..0x141350045; 0x140aa8c30:0x140aa8e68/0x140aa9224 -> 0x140aa8ef1/0x140aa92b9; 0x140da8080 shared ordinary-web branch
-sentence	{s} is caught in a cloud of {s}!	{s1}被{s2}云笼罩了！	unit,$term	0x141350c2d..0x141350d83; material helper provides whole cloud material
+sentence	{s} is caught in a cloud of {s}!	{s1}被{s2}云笼罩了！	unit,material	0x141350c2d..0x141350d83; material helper provides whole cloud material
 sentence	{s} has entered a martial trance!	{s1}进入了战斗专注状态！	unit	0x1414e81aa+0x1414e8241; 0x1414eae5e+0x1414eaec8
 sentence	{s} is throwing a tantrum!	{s1}正在大发脾气！	unit	0x1414ea0d1+0x1414ea145
 sentence	{s} has slipped into depression...	{s1}陷入了抑郁……	unit	0x1414ea1b6+0x1414ea22a
@@ -530,8 +547,27 @@ sentence	{s} is stumbling around obliviously!	{s1}浑浑噩噩地四处踉跄！
 
 # Complete ambush, discovery, transformation, night creature/creation and secondary combat-state families.
 sentence	You have learned the power "{s}"!	你学会了能力“{s1}”！	ability	0x141353705..0x1413537b4; CE_CAN_DO_INTERACTION adventure name at +0x378
-sentence	{s} have transformed into a {s}!	{s1}变成了{s2}！	unit,$term	0x141353a3b..0x141353a80+0x14135461b/0x14135466b+0x14135471a; full caste/creature name
-sentence	{s} has transformed into a {s}!	{s1}变成了{s2}！	unit,$term	0x141353a3b..0x141353a80+0x14135461b/0x14135466b+0x14135471a; full caste/creature name
+# Creature SOUND and interaction TARGET_VERB, not standalone UI verbs.
+sentence	{s} {s}!	{s1}{s2}！	unit,creature-action	SOUND / CDI:TARGET_VERB with unit
+sentence	{s} {s}.	{s1}{s2}。	unit,creature-action	SOUND / CDI:TARGET_VERB with unit
+sentence	You {s}!	你{s1}！	creature-action	SOUND / CDI:TARGET_VERB player
+sentence	You {s}.	你{s1}。	creature-action	SOUND / CDI:TARGET_VERB player
+creature-action	click	发出咔嗒声		creature_large_temperate.txt SOUND
+creature-action	clicks	发出咔嗒声		creature_large_temperate.txt SOUND
+creature-action	grunt	哼了一声		creature_large_temperate.txt SOUND
+creature-action	grunts	哼了一声		creature_large_temperate.txt SOUND
+creature-action	shudder and begin to move	抖了一下，开始活动		interactions/disturbance.lua CDI:TARGET_VERB
+creature-action	shudders and begins to move	抖了一下，开始活动		interactions/disturbance.lua CDI:TARGET_VERB
+sentence	{s} shudders and begins to move!	{s1}颤动了一下，开始活动！	$combat-item	interactions/disturbance.lua Animate corpse
+sentence	{s} shudders and begins to move.	{s1}颤动了一下，开始活动。	$combat-item	interactions/disturbance.lua Animate corpse
+sentence	{s} shudder and begin to move!	{s1}颤动了一下，开始活动！	$combat-item	interactions/disturbance.lua Animate corpse
+sentence	{s} shudder and begin to move.	{s1}颤动了一下，开始活动。	$combat-item	interactions/disturbance.lua Animate corpse
+# Ambush and transformation use a caste or species, including generated creatures.
+combat-creature	{s}	{s1}	$creature	Native attack notices 64/65/66/147
+combat-creature	{s}	{s1}	$term	Native attack notice fallback
+
+sentence	{s} have transformed into a {s}!	{s1}变成了{s2}！	unit,combat-creature	0x141353a3b..0x141353a80+0x14135461b/0x14135466b+0x14135471a; full caste/creature name
+sentence	{s} has transformed into a {s}!	{s1}变成了{s2}！	unit,combat-creature	0x141353a3b..0x141353a80+0x14135461b/0x14135466b+0x14135471a; full caste/creature name
 sentence	Horrors! Demons in the deep!	太可怕了！深处有恶魔！		0x1413625b0..0x1413640b1; complete native static branch
 sentence	The wilds are turning on us! Curse these lands!	荒野生物反过来攻击我们了！诅咒这片土地！		0x1413625b0..0x1413640b1; complete native static branch
 sentence	Intruders! Drive them away!	有入侵者！赶走他们！		0x1413625b0..0x1413640b1; complete native static branch
@@ -547,9 +583,9 @@ sentence	{s} has come! {s}	{s1}来了！{s2}	unit,$description	0x1413627bb+0x141
 sentence	{s} was spotted sneaking around!	发现{s1}在附近鬼鬼祟祟地活动！	unit	0x141362da7+0x141362fc1
 sentence	{s} was spotted sneaking around! "You will not stand between me and {s}!"	发现{s1}在附近鬼鬼祟祟地活动！“你休想阻止我夺取{s2}！”	unit,$book	0x141362da7+0x141362e8e+0x140b94400+0x141362ec1; complete artifact identity
 sentence	{s} was spotted sneaking around! "I'll live to fight another day!"	发现{s1}在附近鬼鬼祟祟地活动！“我会活下来，改日再战！”	unit	0x141362da7+0x141362f0d
-sentence	An injured {s} has sprung from ambush!	一只受伤的{s1}从埋伏中跳了出来！	$term	0x141363c56..0x141363cfa
-sentence	A {s} has sprung from ambush!	一只{s1}从埋伏中跳了出来！	$term	0x141363d18..0x141363dbc
-sentence	There is a {s} hidden away here.	这里藏着一只{s1}。	$term	0x141363f27+0x140aa3bd0+0x141363fa1
+sentence	An injured {s} has sprung from ambush!	一只受伤的{s1}从埋伏中跳了出来！	combat-creature	0x141363c56..0x141363cfa
+sentence	A {s} has sprung from ambush!	一只{s1}从埋伏中跳了出来！	combat-creature	0x141363d18..0x141363dbc
+sentence	There is a {s} hidden away here.	这里藏着一只{s1}。	combat-creature	0x141363f27+0x140aa3bd0+0x141363fa1
 sentence	Night creatures!	夜行生物！		0x14148da20..0x14148fc08; whole static branches
 sentence	Night creature!	夜行生物！		0x14148da20..0x14148fc08; whole static branches
 sentence	Ambush!	有埋伏！		0x14148da20..0x14148fc08; whole static branches
@@ -586,15 +622,15 @@ sentence	{s} eats a {s}.	{s1}吃掉了一只{s2}。	unit,$term	0x1414f438e..0x14
 sentence	{s} has guzzled some {s}!	{s1}猛喝了些{s2}！	unit,$item	0x1414f53af..0x1414f5472; complete item phrase, native has for all persons
 sentence	{s} destroyed by battering ram.	{s1}被攻城锤摧毁了。	$term	0x1414fae12 native building description+0x1414fb01f/0x1414fb183+0x1414fb196+0x1414fb1e7
 sentence	{s} toppled by battering ram.	{s1}被攻城锤撞倒了。	$term	0x1414fae12 native building description+0x1414fb01f/0x1414fb183+0x1414fb196+0x1414fb1e7
-sentence	{s} pull on the embedded {s}.	{s1}拉扯着嵌入体内的{s2}。	unit,$item	0x140645253..0x14064543a; inline period at 0x1406452e2
-sentence	{s} pulls on the embedded {s}.	{s1}拉扯着嵌入体内的{s2}。	unit,$item	0x140645253..0x14064543a; inline period at 0x1406452e2
-sentence	{s} pulls out and drops {s}.	{s1}拔出并丢下了{s2}。	unit,$item	data/extracted/announcement-combat-native/reference-1397100.asm:0x141397273+0x1413972b5+0x141397301+0x141397327; classic-1392070.asm:0x141392070..0x141392407; native always pulls, including adventure player; unit formatter then complete item caption 0x140c65450
-sentence	{s} pulls out and releases {s}.	{s1}拔出并松开了{s2}。	unit,$item	data/extracted/announcement-combat-native/reference-1397100.asm:0x141397273+0x1413972bc+0x141397301+0x141397327; classic-1392070.asm:0x141392070..0x141392407; native always pulls, including adventure player; item predicate 0x1413610f0 selects releases instead of drops
-sentence	{s} try to remove {s}.	{s1}试图取出{s2}。	unit,$item	0x14064560f..0x1406457f8; inline period 0x14064569d
-sentence	{s} tries to remove {s}.	{s1}试图取出{s2}。	unit,$item	0x14064560f..0x1406457f8; inline period 0x14064569d
-sentence	{s} are caught in a burst of {s}!	{s1}被困在了喷发的{s2}中！	unit,$term	0x140abb9a0+0x140abbd4c..0x140abbe85; material 0x1414d1920
+sentence	{s} pull on the embedded {s}.	{s1}拉扯着嵌入体内的{s2}。	unit,combat-projectile	0x140645253..0x14064543a; inline period at 0x1406452e2
+sentence	{s} pulls on the embedded {s}.	{s1}拉扯着嵌入体内的{s2}。	unit,combat-projectile	0x140645253..0x14064543a; inline period at 0x1406452e2
+sentence	{s} pulls out and drops {s}.	{s1}拔出并丢下了{s2}。	unit,combat-projectile	data/extracted/announcement-combat-native/reference-1397100.asm:0x141397273+0x1413972b5+0x141397301+0x141397327; classic-1392070.asm:0x141392070..0x141392407; native always pulls, including adventure player; unit formatter then complete item caption 0x140c65450
+sentence	{s} pulls out and releases {s}.	{s1}拔出并松开了{s2}。	unit,combat-projectile	data/extracted/announcement-combat-native/reference-1397100.asm:0x141397273+0x1413972bc+0x141397301+0x141397327; classic-1392070.asm:0x141392070..0x141392407; native always pulls, including adventure player; item predicate 0x1413610f0 selects releases instead of drops
+sentence	{s} try to remove {s}.	{s1}试图取出{s2}。	unit,combat-projectile	0x14064560f..0x1406457f8; inline period 0x14064569d
+sentence	{s} tries to remove {s}.	{s1}试图取出{s2}。	unit,combat-projectile	0x14064560f..0x1406457f8; inline period 0x14064569d
+sentence	{s} are caught in a burst of {s}!	{s1}被困在了喷发的{s2}中！	unit,material	0x140abb9a0+0x140abbd4c..0x140abbe85; material 0x1414d1920
 sentence	{s} are struck by a ball of flames!	{s1}被一团火球击中了！	unit	0x140eb3ad0+0x140eb4349..0x140eb4468
-sentence	{s} is caught in a burst of {s}!	{s1}被困在了喷发的{s2}中！	unit,$term	0x140abb9a0+0x140abbd4c..0x140abbe85; material 0x1414d1920
+sentence	{s} is caught in a burst of {s}!	{s1}被困在了喷发的{s2}中！	unit,material	0x140abb9a0+0x140abbd4c..0x140abbe85; material 0x1414d1920
 sentence	{s} breathe a cloud of {s}!	{s1}喷出一团{s2}云雾！	unit,material	data/extracted/announcement-combat-native/reference-13c72b0.asm:0x1413c7412+0x1413c743d+0x1413c7b0e; reference-13c8f60.asm+reference-13c9ad0.asm+reference-13ca1d0.asm; native player base verb and complete material field, including unknown-material/vapor branches
 sentence	{s} breathes a cloud of {s}!	{s1}喷出一团{s2}云雾！	unit,material	data/extracted/announcement-combat-native/reference-13c72b0.asm:0x1413c7421+0x1413c743d+0x1413c7b0e; reference-13c8f60.asm+reference-13c9ad0.asm+reference-13ca1d0.asm; native nonplayer third-person verb and complete material field, including unknown-material/vapor branches
 sentence	{s} breathe a glob of {s}!	{s1}喷出一团{s2}！	unit,material	data/extracted/announcement-combat-native/reference-13c80b0.asm:0x1413c81ea+0x1413c8215+0x1413c86d1; classic-13c3020.asm:0x1413c3020..0x1413c3ec7; native player base verb and complete material field with explicit unknown-material fallback

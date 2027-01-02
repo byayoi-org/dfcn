@@ -1,6 +1,6 @@
 base = "embark_neighbors"
 
-# 键由选址面板的原生对象给出，不参与通用界面分词。
+# 原版与模组共用。键由选址面板的原生对象给出，不参与通用界面分词。
 [[rulesets]]
 name = "field"
 [rulesets.rules]

@@ -1283,7 +1283,7 @@ def parse_literal_rulesets(root: Path) -> list[Entry]:
         relative_path = path.relative_to(root).as_posix()
         if relative_path.startswith("health/appearance/") or relative_path in {
             "health/bodypart/raw_names.toml", "health/appearance.toml",
-            "health/contaminant.toml",
+            "health/bodypart/tissue.toml", "health/contaminant.toml",
             "creatures/name/raw_names.toml",
             "items/wood/raw_names.toml",
             # Grown wood resolves timber adjectives to the source plant only
@@ -1291,6 +1291,10 @@ def parse_literal_rulesets(root: Path) -> list[Entry]:
             "items/grown.toml",
             "materials/woven_plant.toml",
             "activities.toml",
+            # Neighbor keys like "one" denote travel time, not ordinary words.
+            "embark_neighbors.toml",
+            # A name head (e.g. wall, blade) is not a UI or item literal.
+            "generated_names.toml",
             # Fortress LAND_NAME denotes a title only in its typed columns.
             "fortress/status.toml",
         }:

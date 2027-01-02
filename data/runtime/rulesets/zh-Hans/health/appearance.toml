@@ -15,6 +15,9 @@ name = "noun"
 "lips" = "嘴唇"
 "lip" = "嘴唇"
 "exterior" = "体表"
+# 传奇模式直接查询 noun，和原版外貌的 raw::noun 使用相同译法。
+"flesh" = "血肉"
+"nose bridge" = "鼻梁"
 # Animal TLCM_NOUN entries retain the reviewed DFI18n creature vocabulary.
 "front paw" = "前爪"
 "front paws" = "前爪"
