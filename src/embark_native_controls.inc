@@ -15,6 +15,31 @@ void Overlay::append_native_embark_controls(uintptr_t view,
     if (!member("doing_site_finder", finder) || !member("choosing_reclaim", reclaim))
         return;
 
+    // The finder writes both columns with addst(width=0). Its label starts
+    // at right-41, the value at right-23 and the first +/- button at right-7
+    // (right-9 when the eleven-row list needs its scrollbar).
+    const auto finder_anchor = finder ? native_ui_semantic_address(0x104eb8d) : 0;
+    NativeBorrowedVector<int32_t> parameters;
+    const bool scrollbar = finder_anchor && (!member("find_param_list", parameters) ||
+        !parameters.valid() || parameters.size() > 11);
+    const auto control_width = [&](const NativeDrawnTextRow &draw) {
+        const int source_width = static_cast<int>(draw.source.size());
+        if (!finder_anchor || draw.native_caller <= finder_anchor) return source_width;
+        // Use the same relocated call-start coordinates as the overview
+        // report. Metal filters have a separate pair of writers.
+        const auto at = draw.native_caller - finder_anchor + 0x9f0d - 5;
+        int columns;
+        if (at == 0xada6 || (at >= 0xaf5d && at <= 0xb419)) {
+            columns = 18;
+        } else if ((at >= 0xadff && at <= 0xae84) || (at >= 0xb4ac && at <= 0xba65)) {
+            columns = scrollbar ? 14 : 16;
+            // The soil comparison glyph has already advanced the cursor.
+            if (at == 0xb961 || at == 0xb9ac || at == 0xb9f7) --columns;
+        } else return source_width;
+        const int right = draw.draw_clip ? draw.draw_clip->x + draw.draw_clip->w : draw.draw_dimx;
+        return std::min(columns, right - draw.x);
+    };
+
     const auto caption = [&](const NativeDrawnTextRow &draw)
             -> std::optional<std::string> {
         const auto &original = draw.complete_source.empty() ? draw.source : draw.complete_source;
@@ -144,7 +169,7 @@ void Overlay::append_native_embark_controls(uintptr_t view,
         if (!target || target->empty() || target->find_first_of("\r\n") != std::string::npos ||
                 target->find("[C:") != std::string::npos ||
                 *target == native_text_to_utf8(draw->source)) continue;
-        emit(*draw, std::move(*target), static_cast<int>(draw->source.size()), false);
+        emit(*draw, std::move(*target), control_width(*draw), false);
     }
 
     int32_t width = 0;

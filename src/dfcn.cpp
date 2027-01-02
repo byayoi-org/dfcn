@@ -19549,7 +19549,6 @@ static NativeKeybindingScope capture_native_keybinding_scope(const graphicst &gp
 #include "map_hover.inc"
 #ifdef _WIN32
 #include "embark_neighbors.inc"
-#include "embark_native_controls.inc"
 #endif
 #include "embark_site.inc"
 #ifdef _WIN32
@@ -31770,6 +31769,7 @@ static std::string normalize_arena_equipment_specification(
 
 #ifdef _WIN32
 #include "native_text_abi.h"
+#include "embark_native_controls.inc"
 #include "embark_item_list.inc"
 #endif
 
