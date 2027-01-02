@@ -65,6 +65,10 @@ std::vector<Match> Overlay::find_native_embark_site_matches(uintptr_t view, int 
         const unsigned char *screen_override) const {
     std::vector<Match> matches;
     if (!view || !gps_ || !gps_->screen) return matches;
+    uint8_t finder = 0;
+    if (!native_history_copy(native_history_object_member(view,
+            "viewscreen_choose_start_sitest", "doing_site_finder", sizeof(finder)), finder))
+        return matches;
     using Draw = NativeDrawnTextRow;
     using Field = NativeEmbarkReport::Field;
     using Neighbor = NativeEmbarkNeighbor::Field;
@@ -86,6 +90,9 @@ std::vector<Match> Overlay::find_native_embark_site_matches(uintptr_t view, int 
                     (screen_override && screen_override != draw.draw_grid) ||
                     draw.x < 0 || draw.x >= gps_->dimx || draw.y < 0 || draw.y >= gps_->dimy ||
                     draw.source.empty() || draw.source.size() > size_t(gps_->dimx - draw.x)) continue;
+            // The finder paints over the entire site card on the same grid.
+            // Its covered writes must neither mask controls nor reflow above them.
+            if (finder && (draw.embark_report || draw.embark_neighbor)) continue;
             Group group;
             if (draw.embark_neighbor) {
                 const auto &neighbor = *draw.embark_neighbor;
@@ -124,7 +131,7 @@ std::vector<Match> Overlay::find_native_embark_site_matches(uintptr_t view, int 
                 lines[{draw.y, draw.top_layer, group}].push_back(&draw);
         }
     }
-    append_native_embark_controls(view, controls, matches, only_y);
+    append_native_embark_controls(view, finder, controls, matches, only_y);
     if (left < 0 || right <= left || right > gps_->dimx) return matches;
     const auto original = [](const Draw &draw) {
         return normalize_utterance(draw.complete_source.empty() ? draw.source : draw.complete_source);

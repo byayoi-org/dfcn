@@ -1,7 +1,7 @@
 // The caller has already separated the map, ecological/neighbor writers and
 // the civilization layer. Only the chooser's own NativeString submissions
 // remain. No neighboring caption, painted glyph or panel skin owns a field.
-void Overlay::append_native_embark_controls(uintptr_t view,
+void Overlay::append_native_embark_controls(uintptr_t view, bool finder,
         const std::vector<const NativeDrawnTextRow *> &draws,
         std::vector<Match> &matches, int only_y) const {
     if (!view || draws.empty() || !gps_ || gps_->tile_pixel_x <= 0 ||
@@ -11,9 +11,8 @@ void Overlay::append_native_embark_controls(uintptr_t view,
             "viewscreen_choose_start_sitest", name, sizeof(value));
         return address && native_history_copy(address, value);
     };
-    uint8_t finder = 0, reclaim = 0;
-    if (!member("doing_site_finder", finder) || !member("choosing_reclaim", reclaim))
-        return;
+    uint8_t reclaim = 0;
+    if (!member("choosing_reclaim", reclaim)) return;
 
     // The finder writes both columns with addst(width=0). Its label starts
     // at right-41, the value at right-23 and the first +/- button at right-7

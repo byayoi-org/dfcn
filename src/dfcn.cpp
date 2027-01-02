@@ -5887,7 +5887,7 @@ private:
         const unsigned char *screen_override) const;
     void mask_native_setup_writes(const std::vector<Match> &matches,
         std::vector<uint8_t> &base, std::vector<uint8_t> &top) const;
-    void append_native_embark_controls(uintptr_t view,
+    void append_native_embark_controls(uintptr_t view, bool finder,
         const std::vector<const NativeDrawnTextRow *> &draws,
         std::vector<Match> &matches, int only_y) const;
     std::optional<std::string> translate_embark_neighbor(const NativeEmbarkNeighbor &fact) const;
