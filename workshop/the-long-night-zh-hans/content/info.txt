@@ -1,5 +1,5 @@
 [ID:dfcn_the_long_night_zh_hans]
-[NUMERIC_VERSION:1]
+[NUMERIC_VERSION:2]
 [AUTHOR:DFCN Community]
 [NAME:长夜（The Long Night）简体中文扩展包]
 [DESCRIPTION:为 Squamous 的《长夜》提供简体中文译文，涵盖传奇模式历史事件、文明与政权简介、动态聚落名与河流名、选址资源、巨构体与材料提取、嬗变程序效果、生物档案、冒险对话、武器装备、制造蓝图、动态战报、植物、职业与官职。需安装 The Long Night、DFHack 和 DFCN 汉化核心。原模组仅支持 ASCII 显示。本包由 DFCN 自动读取，无需在创建世界时启用。]
