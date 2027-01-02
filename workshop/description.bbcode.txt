@@ -3,7 +3,7 @@
 DFCN 是 Byayoi 同人社区的《Dwarf Fortress（矮人要塞）》汉化作品，结合社区译文与本地修订，翻译游戏界面、人物信息、物品描述和传说故事，支持简体中文与台湾正体中文。
 
 [b]适配 Windows x64 的 Dwarf Fortress Steam 版与官网免费版 53.18 / 53.17 / 53.16。[/b]
-当前工坊版本 [b]53.18-20261227.2[/b]（2026-12-27）。
+当前工坊版本 [b]53.18-20270102[/b]（2027-01-02）。
 按 [b]Shift+F1[/b] 打开汉化设置。更新内容见 CHANGELOG.txt。
 
 [url=https://github.com/byayoi-org/dfcn]GitHub 项目主页[/url]
@@ -28,7 +28,7 @@ DFCN 是 Byayoi 同人社区的《Dwarf Fortress（矮人要塞）》汉化作�
 
 默认显示简体中文。[b]Shift+F8[/b] 可在简体中文与台湾正体中文之间切换。正体译文使用随包提供的离线 OpenCC，采用台湾字形及常用词汇；自定义小队名称和用户输入保持原样。
 
-左右 Shift 均可，长按不会重复切换。切换时同步刷新字体与译文排版，不改变汉化开关状态；语言选择在本次运行及核心重载后保留，不写入配置文件。
+左右 Shift 均可。语言选择在本次运行及核心重载后保留，不写入配置文件。
 
 设置默认语言请修改游戏根目录的 [b]dfcn_config.ini[/b]：
 [code]language=zh-Hans[/code] 表示简体中文；[code]language=zh-Hant[/code] 表示台湾正体中文。也接受 zh-CN、zh-TW、zh-Hans-CN、zh-Hant-TW。
@@ -37,7 +37,7 @@ DFCN 是 Byayoi 同人社区的《Dwarf Fortress（矮人要塞）》汉化作�
 
 GitHub Windows 运行包 [b]DFCN-Windows-x64-minimal.zip[/b] 整包解压到游戏根目录，包括 dfhooks.dll、dfhooks_dfcn.ini 和整个 dfcn 文件夹。
 
-核心会自动识别已下载的独立汉化扩展。扩展无需加入世界模组列表，原模组按作者说明使用。
+核心自动读取独立汉化扩展，无需在创建世界时勾选。原模组按作者说明使用。
 
 [list]
 [*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3815355177]Dwarvemon 汉化数据[/url]
@@ -50,6 +50,7 @@ GitHub Windows 运行包 [b]DFCN-Windows-x64-minimal.zip[/b] 整包解压到游�
 [*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3815789902]石材着色（Stone Tint）汉化扩展[/url]
 [*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3849198491]万邦生息（Living Realms）汉化扩展[/url]
 [*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3853164969]矮人低语者（Dwarf Whisperer）汉化扩展[/url]
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3868511679]长夜（The Long Night）汉化扩展[/url]（需 DFHack，仅限 ASCII）
 [/list]
 Dwarvemon 与 Beta 各有完整译文。Entity Type 与 Entity All 翻译名称和文明配置简介，生物与物品译文由 Dwarvemon 汉化包提供。
 Real Book 汉化包翻译阅读界面、书名和书籍正文，附带性能兼容脚本，需要原模组与 DFHack。

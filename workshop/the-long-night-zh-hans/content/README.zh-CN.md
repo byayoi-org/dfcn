@@ -4,9 +4,9 @@
 
 ## 安装与移除
 
-独立包的目录结构为 `mods/dfcn_the_long_night_zh_hans/info.txt`，同级应有 `dfcn-extension.toml` 和 `dfcn/`。DFCN 会自动发现这份数据，**创建世界时不必勾选汉化包**。它不代替原模组，不改变原模组的载入顺序，也不修改存档、RAW 或 DFHack 脚本。
+通过 Steam 创意工坊订阅本扩展后，DFCN 会自动读取译文，无需复制文件。手动安装时，将独立 ZIP 中的整个 `dfcn_the_long_night_zh_hans` 文件夹解压到游戏的 `mods` 目录，确保 `info.txt`、`dfcn-extension.toml` 和 `dfcn/` 在该文件夹下。
 
-移除汉化只需移走 `dfcn_the_long_night_zh_hans` 文件夹。原模组、汉化核心及其他扩展均可保留。
+**创建世界时不必勾选汉化包**。它不代替原模组，不改变原模组的载入顺序，也不修改存档、RAW 或 DFHack 脚本。移除汉化只需取消订阅本扩展，手动安装的用户则移走上述文件夹。原模组、汉化核心及其他扩展均可保留。
 
 ## 汉化范围
 

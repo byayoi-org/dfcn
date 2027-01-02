@@ -1,0 +1,11 @@
+{
+  "appid": 975370,
+  "title": "长夜（The Long Night）简体中文扩展包",
+  "description_file": "workshop/the-long-night-zh-hans/description.bbcode.txt",
+  "content_folder": "workshop/the-long-night-zh-hans/content",
+  "preview_file": "workshop/the-long-night-zh-hans/preview.png",
+  "tags": ["mod", "translation", "Chinese"],
+  "visibility": 0,
+  "changelog": "首次发布《长夜》简体中文扩展。翻译选址资源、巨构体提取率、制造蓝图、装备与弹药、机械生命档案、嬗变程序、冒险对话、战报和传奇事件。物品名称保留型号与变体编号，方便对照制造菜单和物品栏。",
+  "required_items": [2898804695, 3811193379]
+}

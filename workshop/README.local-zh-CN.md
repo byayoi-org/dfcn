@@ -1,6 +1,6 @@
 # Mod 简体中文汉化扩展
 
-目前公开提供 10 个独立汉化数据包，需安装 [DFCN 汉化核心](https://steamcommunity.com/sharedfiles/filedetails/?id=3811193379)及对应原模组。数据由核心自动读取，无需在创建世界的模组列表中启用汉化包。
+目前公开提供 11 个独立汉化数据包，需安装 [DFCN 汉化核心](https://steamcommunity.com/sharedfiles/filedetails/?id=3811193379)及对应原模组。数据由核心自动读取，无需在创建世界的模组列表中启用汉化包。
 
 | 原模组 | 汉化数据 |
 | --- | --- |
@@ -14,6 +14,7 @@
 | [石材着色（Stone Tint）](https://steamcommunity.com/sharedfiles/filedetails/?id=3782099990) | [订阅](https://steamcommunity.com/sharedfiles/filedetails/?id=3815789902) |
 | [万邦生息（Living Realms）](https://steamcommunity.com/sharedfiles/filedetails/?id=3848401900) | [订阅](https://steamcommunity.com/sharedfiles/filedetails/?id=3849198491) |
 | [矮人低语者（Dwarf Whisperer）](https://steamcommunity.com/sharedfiles/filedetails/?id=3851402010) | [订阅](https://steamcommunity.com/sharedfiles/filedetails/?id=3853164969) |
+| [长夜（The Long Night）](https://steamcommunity.com/sharedfiles/filedetails/?id=2898804695) | [订阅](https://steamcommunity.com/sharedfiles/filedetails/?id=3868511679) |
 
 Dwarvemon 与 Dwarvemon Beta 各有完整的汉化数据。Entity Type、Entity All 提供各自模组名称与文明配置简介的翻译，生物和物品译文由 Dwarvemon 汉化数据提供。
 
@@ -25,7 +26,7 @@ Real Book 汉化包翻译阅读界面、书名、文体和生成的书籍正文�
 
 石材着色汉化包翻译地面、楼梯、斜坡和土层的着色设置、边缘模式、混色方式及命令提示。原模组需要 DFHack。[包内说明](stone-tint-zh-hans/content/README.zh-CN.md)
 
-**本地扩展：[长夜（The Long Night）](the-long-night-zh-hans/content/README.zh-CN.md)**。配合[原模组](https://steamcommunity.com/sharedfiles/filedetails/?id=2898804695)、DFHack 和 DFCN 使用，仅支持 ASCII 显示。翻译传奇模式的历史事件与文明简介、编年史政权名、动态聚落名与河流名、选址资源、巨构体提取率、嬗变程序效果、生物档案、冒险对话、带型号的装备、制造蓝图、种姓、职业及动态战报。未发布到创意工坊。
+长夜汉化包配合[原模组](https://steamcommunity.com/sharedfiles/filedetails/?id=2898804695)、DFHack 和 DFCN 使用，仅支持 ASCII 显示。翻译传奇模式的历史事件与文明简介、编年史政权名、动态聚落名与河流名、选址资源、巨构体提取率、嬗变程序效果、生物档案、冒险对话、带型号的装备、制造蓝图、种姓、职业及动态战报。[包内说明](the-long-night-zh-hans/content/README.zh-CN.md)
 
 其余 15 个汉化数据包已下架（设为私密），本地资源与源码目录保留。[mod汉化扩展数据合集](https://steamcommunity.com/sharedfiles/filedetails/?id=3815793930)也已设为私密。以下链接仅保留发布记录。
 

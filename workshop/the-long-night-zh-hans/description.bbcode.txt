@@ -1,0 +1,14 @@
+为 Squamous 的《长夜》（The Long Night）提供简体中文翻译。需要原模组、DFHack 和 DFCN 汉化核心。[b]原模组仅支持 ASCII 显示。[/b]
+
+[h2]汉化内容[/h2]
+[list]
+[*]选址与开采：查看邻近政权、地质资源和巨构体编号。物品详情和熔炼菜单会分别列出各项资源的提取率。
+[*]制造与装备：翻译蓝图、配方、武器、弹药和装甲，保留型号与变体编号，方便对照打印菜单、物品栏和战报。
+[*]生物与战斗：翻译机械生命的外形、起源和武装，说明嬗变程序的强度、作用范围与持续时间。
+[*]冒险与传奇：翻译角色出身、职业、对话与传闻，以及文明简介、聚落名、河流名和历史事件。
+[/list]
+
+[h2]使用方法[/h2]
+安装 DFHack 和 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3811193379]DFCN 汉化核心[/url]，按作者说明启用 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2898804695]The Long Night 原模组[/url]。订阅本扩展后，DFCN 会自动读取译文，[b]创建世界时无需勾选汉化包[/b]。
+
+本扩展只提供汉化数据，不包含原模组，不修改 RAW、脚本或存档。安装与玩法说明见[url=https://longnightdf.neocities.org/]《长夜》官网[/url]。

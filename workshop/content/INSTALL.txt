@@ -4,7 +4,7 @@ GitHub：https://github.com/byayoi-org/dfcn
 Releases：https://github.com/byayoi-org/dfcn/releases
 笼养食草动物的放牧与喂食指南：https://github.com/byayoi-org/dfcn/blob/main/docs/caged-grazers.zh-CN.md
 
-当前工坊版本：53.18-20261227.2（2026-12-27）。完整更新日志见本目录 CHANGELOG.txt。
+当前工坊版本：53.18-20270102（2027-01-02）。完整更新日志见本目录 CHANGELOG.txt。
 适用：Windows x64，Dwarf Fortress Steam 版与官网免费版 53.18 / 53.17 / 53.16。
 运行文件位于 DFCN/。Shift+F6 可临时停用或恢复扩展数据；Shift+F5 再次开启时重新读取核心与数据。
 首次订阅后运行 install.bat 自动安装引导；无需在创建世界时启用本工坊项目。
@@ -101,6 +101,8 @@ GitHub Releases 提供公开汉化扩展的独立 ZIP，整个 mod 文件夹解�
 石材着色（Stone Tint）简体中文扩展：https://steamcommunity.com/sharedfiles/filedetails/?id=3815789902
 万邦生息（Living Realms）简体中文扩展：https://steamcommunity.com/sharedfiles/filedetails/?id=3849198491
 矮人低语者（Dwarf Whisperer）简体中文扩展：https://steamcommunity.com/sharedfiles/filedetails/?id=3853164969
+长夜（The Long Night）简体中文扩展：https://steamcommunity.com/sharedfiles/filedetails/?id=3868511679
+需安装 The Long Night 原模组和 DFHack，原模组仅支持 ASCII 显示。
 完整扩展索引：https://github.com/byayoi-org/dfcn/blob/main/workshop/README.local-zh-CN.md
 模组名称和内容使用通用译文匹配，没有完整译文的名称及简介保留原文；用户自定义小队名称始终原样显示。
 其他汉化扩展的安装与支持范围以各自说明为准。
