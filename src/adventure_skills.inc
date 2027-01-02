@@ -109,7 +109,7 @@ void Overlay::append_adventure_skill_matches(std::vector<std::string> &rows,
             const std::string folded = lower(std::string(source));
             for (const auto rating : skill_rating_prefixes) {
                 if (!std::string_view(folded).starts_with(rating)) continue;
-                const auto title = translate_unit_profession(source.substr(rating.size()), true);
+                const auto title = translate_adventure_occupation(source.substr(rating.size()));
                 const auto rank = translate_skill_rating(rating);
                 if (title && rank) {
                     rule = kRatedSkillRule;
@@ -132,8 +132,7 @@ void Overlay::append_adventure_skill_matches(std::vector<std::string> &rows,
             // Native archetypes use the selected race/caste's profession
             // title formatter. Only this proven list may interpret a bare
             // role; comparison skills still require their complete rating.
-            if (auto target = exact_literal_translation(source)) return target;
-            return translate_unit_profession(source, true);
+            return translate_adventure_occupation(source);
         }
         return std::nullopt;
     };

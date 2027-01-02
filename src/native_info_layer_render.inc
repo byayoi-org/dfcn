@@ -111,6 +111,17 @@ static void native_info_draw(void *widget, uint32_t tick, int32_t screen_left,
         explicit WriteScope(const graphicst *graphics) { g_native_info_write_graphics = graphics; }
         ~WriteScope() { g_native_info_write_graphics = previous; }
     } writing(gps);
+#ifdef _WIN32
+    // The info page switch passes this embedded administrators object to
+    // the Nobles renderer. A later draw of the widget replaces its header.
+    g_native_info_text.noble_description.reset();
+    struct AdministratorsScope {
+        uintptr_t previous = g_native_info_administrators;
+        ~AdministratorsScope() { g_native_info_administrators = previous; }
+    } administrators;
+    g_native_info_administrators = g_native_info_page == NativeInfoPage::Nobles
+        ? reinterpret_cast<uintptr_t>(widget) + 0x868 : 0;
+#endif
     callback.call_native([&] { original(widget, tick, screen_left, screen_right); });
     layer.foreground.graphics()->top_in_use = gps->top_in_use;
     layer.ready = true;

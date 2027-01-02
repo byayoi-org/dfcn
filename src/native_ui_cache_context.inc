@@ -246,7 +246,7 @@ public:
     bool row_cacheable(const NativeDrawnTextRow &captured) {
         const auto &input = resolved_row(captured);
 #ifdef _WIN32
-        if (input.recenter_follow || (input.ranged_target && input.ranged_target->unit &&
+        if (input.embark_site_owner || input.embark_skill || input.embark_field || input.recenter_follow || (input.ranged_target && input.ranged_target->unit &&
                 !input.ranged_target->unit->ready)) return false;
 #endif
         return !input.trade_item_caption && !input.reclaim_history &&
@@ -259,7 +259,7 @@ public:
     void row(const NativeDrawnTextRow &captured, uint64_t epoch) {
         const auto &input = resolved_row(captured);
 #ifdef _WIN32
-        if (input.recenter_follow) { complete = false; return; }
+        if (input.embark_site_owner || input.embark_skill || input.embark_field || input.recenter_follow) { complete = false; return; }
         optional(input.ranged_target, [&](const auto &caption) {
             text(caption.body); text(caption.verb); value(caption.tile); value(caption.left); value(caption.right);
             value(caption.prefix_bytes);
@@ -325,6 +325,10 @@ public:
         value(input.info_title_kind); value(input.info_title_authored_bytes);
         value(input.info_title_right); value(input.civilization_field);
         address(input.civilization_owner.first); address(input.civilization_owner.second);
+        optional(input.civilization_identity, [&](const auto &record) {
+            name(record.name); text(record.species); value(record.right);
+        });
+        optional(input.civilization_official, [&](const auto &holder) { name(holder); });
         value(input.character_relation_right);
         optional(input.character_inventory, [&](const auto &caption) {
             value(caption.field); rect(caption.box); address(caption.record); value(caption.unit_id);
@@ -336,6 +340,10 @@ public:
             } else name(subject.name);
         });
         optional(input.caravan_entity_name, [&](const auto &entity) { name(entity); });
+        optional(input.embark_ruler, [&](const auto &ruler) {
+            value(ruler.field); address(ruler.position); text(ruler.office);
+            optional(ruler.figure, [&](const auto &figure) { name(figure); });
+        });
         value(input.location_picker_field);
         optional(input.location_picker_box, [&](const auto &box) { rect(box); });
         if (input.location_picker_field == NativeLocationPickerField::DetailName)
@@ -358,6 +366,14 @@ public:
         value(input.draw_epoch == epoch);
         value(input.map_hover.kind); value(input.map_hover.fragment);
         for (auto item : input.map_hover.data) value(item);
+        value(bool(input.map_hover.plant));
+        if (const auto &plant = input.map_hover.plant) {
+            text(plant->id); text(plant->name); text(plant->plural); text(plant->part);
+            value(plant->growths.size());
+            for (const auto &growth : plant->growths) {
+                text(growth.id); text(growth.name); text(growth.plural);
+            }
+        }
         value(input.editable_text); value(input.travel_building_field);
         optional(input.site_name, [&](const auto &site) { name(site); });
         optional(input.river_name, [&](const auto &river) {
@@ -592,6 +608,18 @@ public:
         if (g_native_help_page && g_native_help_page_epoch == g_native_drawn_text_epoch) {
             complete = false; return;
         }
+#ifdef _WIN32
+        // The visible text can stay identical across different event records.
+        // The underlying choice identity, clipped keywords and inventory
+        // button edges aren't in the grid key.
+        if (std::any_of(g_native_drawn_text_rows.begin(), g_native_drawn_text_rows.end(),
+                [](const auto &row) {
+                    return row.conversation_writer != ConversationWriter::None ||
+                        row.adventure_inventory_role == NativeAdventureInventoryRole::Heading;
+                })) {
+            complete = false; return;
+        }
+#endif
         // Reference wrappers preserve capture order without duplicating all
         // owned strings just to compute this key.
         const std::array<std::reference_wrapper<const std::vector<NativeDrawnTextRow>>, 2>
@@ -775,6 +803,9 @@ public:
         if (!inserted) return;
         text(input->source); value(input->width); value(input->personality);
         value(input->health); value(input->thoughts); value(input->overview_footer);
+        optional(input->health_raw, [&](const auto &raw) {
+            value(raw.unit_id); value(raw.race); value(raw.caste); text(raw.description);
+        });
         value(input->foreground);
         value(input->character_knowledge_bound);
         value(input->performance_choice_type); value(input->performance_work_id);
@@ -990,7 +1021,8 @@ static std::optional<std::string> native_ui_layer_cache_context(
         const NativeUiLayerStorage &layer) {
     dfcn::flame::Scope profile_scope("native_ui_layer_cache_context");
 #ifdef _WIN32
-    if (&layer == &g_native_fortress_popup_layer) return std::nullopt;
+    if (&layer == &g_native_fortress_popup_layer || &layer == &g_native_species_map ||
+            &layer == &g_native_species_card) return std::nullopt;
 #endif
     // This list resolves its own typed unit captions, including pending
     // identity results, at presentation. Never borrow the whole page's
@@ -1133,6 +1165,14 @@ static std::optional<std::string> native_ui_layer_cache_context(
 
 static std::optional<std::string> native_main_ui_cache_context() {
     dfcn::flame::Scope profile_scope("native_main_ui_cache_context");
+#ifdef _WIN32
+    // A retained chooser can change the hovered RAW or selected civilization
+    // without changing a single caption on the parent grid.
+    const auto setup_screen = native_current_viewscreen();
+    int32_t setup_mode = -1;
+    if (native_species_view(setup_screen, setup_mode) ||
+            native_adventure_profile_view(setup_screen)) return std::nullopt;
+#endif
     // These independently owned records can recover text absent from the
     // current grid. Their complete rich semantic graphs have no comparator
     // here, so they keep the existing rendering path.
@@ -1149,13 +1189,7 @@ static std::optional<std::string> native_main_ui_cache_context() {
     if (!key.common()) return std::nullopt;
     key.graphics(native_graphics());
 #ifdef _WIN32
-    key.optional(native_embark_item_frame(native_graphics()), [&](const auto &frame) {
-        key.value(frame.modal);
-        key.range(frame.rows, [&](const auto &row) {
-            key.value(row.field); key.value(row.x); key.value(row.y); key.text(row.source);
-            key.embark_item(row.item);
-        });
-    });
+    if (native_embark_list_frame(native_graphics())) return std::nullopt;
 #endif
     key.knowledge_sources();
     key.text("main"); key.current();

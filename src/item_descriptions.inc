@@ -126,6 +126,74 @@ static bool item_description_translation_complete(
     return complete(complete, *target, 0);
 }
 
+// Some RAWs put a machine-readable model in the displayed noun itself.
+// Keep the original in the rendered caption. For coverage only, remove one
+// matching occurrence per source token, never a free-form English suffix.
+static void mask_catalog_identifiers(std::string &target, std::string_view source) {
+    static const std::string scope = "::catalog::identifier";
+    if (target.find('-') == std::string::npos || source.find('-') == std::string_view::npos ||
+            !RULESETS.has_rules(scope) || !contains_cjk_utf8(target)) return;
+    // Match the entire code, including multi-caliber slashes, variant numbers
+    // and loadouts. Only the RAW grammar may discard a native plural ending.
+    for (size_t dash = source.find('-'); dash != std::string_view::npos;) {
+        size_t begin = dash, end = dash + 1;
+        while (begin && ascii_word_byte(source[begin - 1])) --begin;
+        while (end < source.size() && (ascii_word_byte(source[end]) ||
+                source[end] == '-' || source[end] == '/')) ++end;
+        dash = source.find('-', end);
+        auto word = source.substr(begin, end - begin);
+        // Quality and wear marks can immediately follow a model. The item
+        // validator still has to account for the paired marks in the result.
+        while (word.starts_with('-')) word.remove_prefix(1);
+        while (word.ends_with('-')) word.remove_suffix(1);
+        if (word.find('-') == std::string_view::npos) continue;
+        std::vector<size_t> origins;
+        auto code = RULESETS.translate_with_origins(std::string(word), scope, origins);
+        if (!code && (word.ends_with('x') || word.ends_with('X'))) {
+            word.remove_suffix(word.ends_with("XX") ? 2 : 1);
+            code = RULESETS.translate_with_origins(std::string(word), scope, origins);
+        }
+        if (!code || code->empty() || !template_literal_at(word, 0, *code, true)) continue;
+        for (size_t at = target.find(*code); at != std::string::npos;
+             at = target.find(*code, at + 1)) {
+            const size_t after = at + code->size();
+            // A short model can also be the prefix of a different model
+            // elsewhere in this sentence. Never consume that longer token.
+            if (after < target.size() && (target[after] == '/' ||
+                    (target[after] == '-' && after + 1 < target.size() &&
+                        ascii_word_byte(target[after + 1])) ||
+                    (ascii_word_byte(target[after]) && target[after] != 'x' &&
+                        target[after] != 'X'))) continue;
+            target.replace(at, code->size(), "号");
+            break;
+        }
+    }
+}
+
+// Recipe fields do not admit personal names or prose. They may, however,
+// reuse exactly the same RAW identifiers as the finished item.
+static bool complete_crafting_field(const std::optional<std::string> &target,
+        std::string_view source) {
+    if (!target || target->empty() || target->find("[C:") != std::string::npos ||
+            target->find_first_of("\r\n") != std::string::npos) return false;
+    if (std::none_of(target->begin(), target->end(), ascii_letter)) return true;
+    std::string remaining = *target;
+    mask_catalog_identifiers(remaining, source);
+    return std::none_of(remaining.begin(), remaining.end(), ascii_letter);
+}
+
+// Only complete RAW fields can supply a detailed effect or extraction yield.
+// A clipped caption and an ordinary material adjective remain short names.
+static std::optional<std::string> translate_catalog_description(
+        std::string_view source, const std::string &scope) {
+    if (!RULESETS.has_rules(scope)) return std::nullopt;
+    const auto value = normalize_utterance(source);
+    if (value.empty() || value.ends_with("...")) return std::nullopt;
+    std::vector<size_t> origins;
+    auto target = RULESETS.translate_with_origins(native_text_to_utf8(value), scope, origins);
+    return complete_crafting_field(target, value) ? target : std::nullopt;
+}
+
 // A successfully resolved typed person can retain an authored nickname. Its
 // English spelling is user data, not an untranslated part of the art grammar.
 // Call this only after a typed resolver succeeded, never for arbitrary literal
@@ -155,6 +223,7 @@ static bool translation_complete_with_native_nicknames(
                 remaining.replace(at, quoted.size(), "名");
         }
     }
+    mask_catalog_identifiers(remaining, source);
     return item_description_translation_complete(remaining);
 }
 
@@ -599,6 +668,17 @@ std::optional<std::string> Overlay::translate_item_description_term(
             // ordinary noun/material fallback must still reject prose.
             const bool punctuated = item_term_contains_sentence_punctuation(value);
             const bool artwork_subject = item_caption_has_art_subject(value);
+            if (!predicate && !punctuated && !artwork_subject && config_.compositional_rules &&
+                    RULESETS.has_rules("::materials::resource_detail")) {
+                auto noun = value;
+                for (std::string_view article : {"a ", "an ", "the "})
+                    if (template_literal_at(noun, 0, article, true)) {
+                        noun.remove_prefix(article.size());
+                        break;
+                    }
+                if (auto detail = translate_catalog_description(noun, "::materials::resource_detail"))
+                    return detail;
+            }
             // Descriptions and headings own the same complete item noun.
             // Resolve its material/type with the caption grammar before art
             // or anatomy rules can select a homonym such as chest -> body part.
@@ -618,7 +698,7 @@ std::optional<std::string> Overlay::translate_item_description_term(
             // extract, or reinterpret a raw dairy product as an adjective.
             if (!predicate && !punctuated)
                 if (auto target = translate_material_name(value);
-                    item_description_translation_complete(target)) return target;
+                    translation_complete_with_native_nicknames(target, value)) return target;
             // Contaminants in item prose retain their named source before
             // the species/material noun. Share the inventory deposit grammar
             // so the owner stays a person, not an ordinary material prefix.

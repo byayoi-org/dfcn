@@ -12,9 +12,212 @@ static bool world_artifact_status(std::string_view source) {
         source == "Last known to be traveling" || source == "Location unknown";
 }
 
+#ifdef _WIN32
+struct NativeWorldArtifactRecord {
+    NativeHistoryName title;
+    std::optional<NativeHistorySubject> holder;
+    std::string curse;
+    uintptr_t status_writer = 0;
+    int columns = 0;
+};
+static bool capture_native_world_artifact_record(uintptr_t panel, int offset,
+    int capacity, NativeWorldArtifactRecord &record);
+#endif
+
 bool Overlay::append_world_artifact_rows(std::vector<std::string> &rows,
         std::vector<Match> &matches, int only_y) const {
     bool owned = false;
+    const auto emit = [&](const NativeTextCardRow &row, int index, const SDL_Rect &button,
+            const std::string &complete, int offset, int height, int rgb,
+            std::optional<std::string> target = std::nullopt) {
+        if (only_y >= 0 && only_y != row.y) {
+            std::fill_n(rows[row.y].begin() + row.x, row.source.size(), ' ');
+            return;
+        }
+        const std::string source = normalize_utterance(complete);
+        // Identical Last in strings can come from distinct sites or
+        // regions. Resolve the visible rumor before the text-only cache.
+        if (!target && index == 1 && source.starts_with("Last in "))
+            target = translate_world_artifact_row_location(source,
+                offset, height);
+        if (!target) target = memoize_item_translation(
+            std::string(index == 1 ? "world-artifact-status:" : "world-artifact-title:") + source,
+            [&]() -> std::optional<std::string> {
+                TranslationWorkScope work;
+                std::optional<std::string> target;
+                if (index == 1) {
+                    // Capture before native ellipsizing, then parse the
+                    // whole species/caste/name, not Adept as a skill rating.
+                    // Native Linux 53.16 uses resize at 0x1431cc5 followed
+                    // by addst at 0x142fee6, already served by shared hooks.
+                    target = translate_legends_text("World artifact: " + source, false, false);
+                } else if (source == "Untitled" || source == "an unknown artifact") {
+                    // Both are complete title-supplier literals; the
+                    // item parser strips the article from the latter.
+                    target = translate_legends_term(source);
+                } else if (auto book = translate_known_book_title(source)) {
+                    target = std::move(book);
+                } else if (const size_t species_at = source.rfind(" the ");
+                           species_at != std::string::npos && species_at > 0 &&
+                           translate_creature_descriptor(
+                               std::string_view(source).substr(species_at + 5), true)) {
+                    // Missing citizens use the same Last in/status button as
+                    // artifacts, but their title is a figure, not an item.
+                    // Resolve the complete name/epithet/species with the shared
+                    // {n} the {s} backtracking before book and item fallbacks.
+                    target = translate_legends_text(source, true, true);
+                } else if (source.starts_with("the ") || source.starts_with("a ") ||
+                           source.starts_with("an ")) {
+                    // This typed item parser removes the article, retains
+                    // designation marks, and resolves the material + weapon
+                    // noun together (pike = the weapon, not the fish).
+                    target = translate_legends_item(source);
+                } else {
+                    target = translate_legends_catalog_title(source, false);
+                    if (!target) target = translate_legends_item(source);
+                }
+                if (target && (target->empty() || target->find("[C:") != std::string::npos ||
+                        target->find_first_of("\r\n") != std::string::npos)) target.reset();
+                return target;
+            });
+        Match match{row.x, row.y, static_cast<int>(row.source.size()),
+            kWorldArtifactRowRule, target ? *target : cp437_to_utf8(complete), row.source};
+        match.native_hover_untranslated = !target;
+        if (!target) match.native_help_review_source = complete;
+        // Both lines share the inner left edge and fit inside the
+        // three-row button. Only physical text owns suppression;
+        // the translated baseline no longer crosses the lower edge.
+        match.native_picture_caption_box = button;
+        match.layout_x = button.x;
+        match.layout_y = button.y + static_cast<int>(index);
+        match.layout_pixel_y = (button.h - 2) * gps_->tile_pixel_y / 2;
+        match.layout_fixed_baseline = true;
+        match.layout_length = button.w;
+        match.layout_clip_right = button.x + button.w;
+        match.layout_left = true;
+        match.layout_foreground_rgb = rgb;
+        match.layout_prepared = true;
+        match.layout_line_height_pixels = gps_->tile_pixel_y;
+        // Raw card readers can already have queued this caption.
+        // Reserving screen_rows prevents later dictionary matches,
+        // but does not retire those earlier display records. The
+        // complete two-line button owns both source rows exclusively.
+        std::erase_if(matches, [&](const Match &prior) {
+            return prior.y == match.y && prior.x < match.x + match.length &&
+                match.x < prior.x + prior.length;
+        });
+        std::fill_n(rows[row.y].begin() + row.x, row.source.size(), ' ');
+        matches.push_back(std::move(match));
+    };
+#ifdef _WIN32
+    if (const auto panel = native_world_report_panel(7)) {
+        // viewscreen_worldst::render, case 7. The NativeString writers are
+        // distinct even when two rows have the same shortened prefix. The
+        // page height and cursor stride are the producer's, not a skin probe.
+        const int height = gps_->dimy < 47 ? 20 : std::min(30, gps_->dimy - 26);
+        const int capacity = (height - 1) / 3;
+        const auto draws = captured_native_drawn_text_snapshot();
+        const auto epoch = captured_native_drawn_text_epoch();
+        const auto current = [&](const NativeDrawnTextRow &draw) {
+            return draw.address && draw.native_caller && draw.draw_epoch == epoch &&
+                draw.draw_dimx == gps_->dimx && draw.draw_dimy == gps_->dimy &&
+                !draw.top_layer && !draw.editable_text && !draw.source.empty() &&
+                draw.x >= 0 && draw.x < gps_->dimx && draw.y >= 0 && draw.y < gps_->dimy &&
+                draw.source.size() <= static_cast<size_t>(gps_->dimx - draw.x);
+        };
+        const auto complete = [](const NativeDrawnTextRow &draw) -> const std::string & {
+            return draw.complete_source.empty() ? draw.source : draw.complete_source;
+        };
+        const auto holder_label = [&](const NativeWorldArtifactRecord &record)
+                -> std::optional<std::string> {
+            // Never split a person's name out of a caste string, or use a
+            // visible/truncated label as the identity cache key. The same
+            // typed WORD slots and species as Legends own these two fields.
+            if (!record.holder) return std::nullopt;
+            const auto &person = *record.holder;
+            const auto english = reconstruct_site_english_name(person.name).value_or("");
+            std::string actor;
+            if (!person.species.empty()) {
+                std::string_view base = person.species;
+                if (!record.curse.empty() && base.ends_with(" " + record.curse))
+                    base.remove_suffix(record.curse.size() + 1);
+                auto species = legends_raw_field(base, "::creatures::name::the_long_night::coded_single");
+                if (!species) species = translate_creature_descriptor(base);
+                if (!species) return std::nullopt;
+                actor = *species;
+                if (base.size() != person.species.size()) {
+                    auto title = translate_creature_descriptor(record.curse);
+                    if (!title) title = translate_english_character_name(record.curse);
+                    actor += title ? *title : native_text_to_utf8(record.curse);
+                }
+            }
+            if (person.name.has_name) {
+                const auto name = translate_history_name(person.name, true);
+                if (!name) return std::nullopt;
+                if (actor.empty()) actor = *name;
+                else {
+                    const auto rule = history_semantic_templates_.find("the {s} {n}");
+                    if (rule == history_semantic_templates_.end()) return std::nullopt;
+                    const std::vector<std::optional<std::string>> values{actor, name};
+                    actor = fill_template(rules_[rule->second], {person.species, english},
+                        nullptr, nullptr, &values);
+                }
+            }
+            const auto rule = history_semantic_templates_.find("World artifact: Last held by {n}");
+            if (actor.empty() || rule == history_semantic_templates_.end()) return std::nullopt;
+            const std::vector<std::optional<std::string>> values{actor};
+            return fill_template(rules_[rule->second], {english}, nullptr, nullptr, &values);
+        };
+        for (const auto &title : *draws) {
+            if (title.native_caller != native_world_report_writer(0x1d4bef) ||
+                    !current(title) || title.y < 2 || (title.y - 2) % 3) continue;
+            const int offset = title.y - 2;
+            NativeWorldArtifactRecord record;
+            if (!capture_native_world_artifact_record(panel, offset / 3, capacity, record))
+                continue;
+            const auto status = std::find_if(draws->begin(), draws->end(), [&](const auto &draw) {
+                return draw.native_caller == record.status_writer && current(draw) &&
+                    draw.sequence > title.sequence && draw.x == title.x + 1 && draw.y == title.y + 1;
+            });
+            if (status == draws->end()) continue;
+            const SDL_Rect button{status->x, title.y - 1, record.columns, 3};
+            if (button.x + button.w >= gps_->dimx ||
+                    title.source.size() > static_cast<size_t>(button.w + 1) ||
+                    status->source.size() > static_cast<size_t>(button.w)) continue;
+            owned = true;
+            for (int index = 0; index < 2; ++index) {
+                const auto &draw = index ? *status : title;
+                NativeTextCardRow row;
+                row.x = draw.x;
+                row.y = draw.y;
+                row.source = draw.source;
+                std::string full = complete(draw);
+                std::optional<std::string> target;
+                if (!index && record.title.has_name) {
+                    // A book's literal first_name is a title, not a generated
+                    // artifact epithet. Recover it before the in-place resize.
+                    if (!record.title.first_name.empty() && record.title.nickname.empty() &&
+                            std::none_of(record.title.words.begin(), record.title.words.end(),
+                                [](const auto &word) { return word.has_form; })) {
+                        full = record.title.first_name;
+                        target = translate_known_book_title(full);
+                    } else if (const auto name = reconstruct_site_english_name(record.title);
+                            name && !name->empty()) {
+                        full = *name;
+                        if (record.title.first_name.empty())
+                            target = localize_name_slots(record.title);
+                    }
+                } else if (index && record.holder) {
+                    target = holder_label(record);
+                }
+                emit(row, index, button, full, offset, height - 1, draw.foreground_rgb, target);
+            }
+        }
+        return owned;
+    }
+    // Missing citizens are a separate producer with their own list.
+    if (!native_world_report_panel(6)) return false;
+#endif
     // Read the active logical layer both at glyph suppression and Present.
     // The mask writer checks each owned byte against the layer being drawn.
     std::vector<std::string> context(gps_->dimy, std::string(gps_->dimx, ' '));
@@ -164,95 +367,83 @@ bool Overlay::append_world_artifact_rows(std::vector<std::string> &rows,
                 row.x = text.start;
                 row.y = y - 1 + static_cast<int>(index);
                 row.source = text.text;
-                if (only_y >= 0 && only_y != row.y) {
-                    std::fill_n(rows[row.y].begin() + row.x, row.source.size(), ' ');
-                    continue;
-                }
-                const std::string complete = complete_source(row.x, row.y, row.source);
-                const std::string source = normalize_utterance(complete);
-                // Identical Last in strings can come from distinct sites or
-                // regions. Resolve the visible rumor before the text-only cache.
-                std::optional<std::string> target;
-                if (index == 1 && source.starts_with("Last in "))
-                    target = translate_world_artifact_row_location(source,
-                        button->y - panel->y, panel->h);
-                if (!target) target = memoize_item_translation(
-                    std::string(index == 1 ? "world-artifact-status:" : "world-artifact-title:") + source,
-                    [&]() -> std::optional<std::string> {
-                        TranslationWorkScope work;
-                        std::optional<std::string> target;
-                        if (index == 1) {
-                            // Capture before native ellipsizing, then parse the
-                            // whole species/caste/name, not Adept as a skill rating.
-                            // Native Linux 53.16 uses resize at 0x1431cc5 followed
-                            // by addst at 0x142fee6, already served by shared hooks.
-                            target = translate_legends_text("World artifact: " + source, false, false);
-                        } else if (source == "Untitled" || source == "an unknown artifact") {
-                            // Both are complete title-supplier literals; the
-                            // item parser strips the article from the latter.
-                            target = translate_legends_term(source);
-                        } else if (auto book = translate_known_book_title(source)) {
-                            target = std::move(book);
-                        } else if (const size_t species_at = source.rfind(" the ");
-                                   species_at != std::string::npos && species_at > 0 &&
-                                   translate_creature_descriptor(
-                                       std::string_view(source).substr(species_at + 5), true)) {
-                            // Missing citizens use the same Last in/status button as
-                            // artifacts, but their title is a figure, not an item.
-                            // Resolve the complete name/epithet/species with the shared
-                            // {n} the {s} backtracking before book and item fallbacks.
-                            target = translate_legends_text(source, true, true);
-                        } else if (source.starts_with("the ") || source.starts_with("a ") ||
-                                   source.starts_with("an ")) {
-                            // This typed item parser removes the article, retains
-                            // designation marks, and resolves the material + weapon
-                            // noun together (pike = the weapon, not the fish).
-                            target = translate_legends_item(source);
-                        } else {
-                            target = translate_legends_catalog_title(source, false);
-                            if (!target) target = translate_legends_item(source);
-                        }
-                        if (target && (target->empty() || target->find("[C:") != std::string::npos ||
-                                target->find_first_of("\r\n") != std::string::npos)) target.reset();
-                        return target;
-                    });
-                Match match{row.x, row.y, static_cast<int>(row.source.size()),
-                    kWorldArtifactRowRule, target ? *target : cp437_to_utf8(complete), row.source};
-                match.native_hover_untranslated = !target;
-                if (!target) match.native_help_review_source = complete;
-                // Both lines share the inner left edge and fit inside the
-                // three-row button. Only physical text owns suppression;
-                // the translated baseline no longer crosses the lower edge.
-                match.native_picture_caption_box = *button;
-                match.layout_x = button->x;
-                match.layout_y = button->y + static_cast<int>(index);
-                match.layout_pixel_y = (button->h - 2) * gps_->tile_pixel_y / 2;
-                match.layout_fixed_baseline = true;
-                match.layout_length = button->w;
-                match.layout_clip_right = button->x + button->w;
-                match.layout_left = true;
                 bool top = false;
                 const auto *cell = cell_at(row.x, row.y, &top);
-                match.layout_foreground_rgb = cell ?
-                    (cell[1] << 16) | (cell[2] << 8) | cell[3] : 0xffffff;
-                match.layout_prepared = true;
-                match.layout_line_height_pixels = gps_->tile_pixel_y;
-                // Raw card readers can already have queued this caption.
-                // Reserving screen_rows prevents later dictionary matches,
-                // but does not retire those earlier display records. The
-                // complete two-line button owns both source rows exclusively.
-                std::erase_if(matches, [&](const Match &prior) {
-                    return prior.y == match.y && prior.x < match.x + match.length &&
-                        match.x < prior.x + prior.length;
-                });
-                std::fill_n(rows[row.y].begin() + row.x, row.source.size(), ' ');
-                matches.push_back(std::move(match));
+                const int rgb = cell ? (cell[1] << 16) | (cell[2] << 8) | cell[3] : 0xffffff;
+                emit(row, static_cast<int>(index), *button,
+                    complete_source(row.x, row.y, row.source), button->y - panel->y, panel->h, rgb);
             }
         }
     }
     return owned;
 }
 
+#ifdef _WIN32
+std::optional<NativeTextCard> Overlay::capture_world_artifact_description_card() const {
+    // The hover object retains the full item document, but the report writer
+    // passes at most eight of its NativeString pointers to addst. A stale
+    // cache or a different popup with a similar footer must not own this text.
+    std::vector<uintptr_t> addresses;
+    const auto lines = native_world_artifact_description_lines(&addresses);
+    if (!lines || lines->empty() || lines->size() != addresses.size()) return std::nullopt;
+    const auto snapshot = captured_native_drawn_text_snapshot();
+    const auto epoch = captured_native_drawn_text_epoch();
+    const auto current = [&](const NativeDrawnTextRow &d) {
+        return d.draw_dimx == gps_->dimx && d.draw_dimy == gps_->dimy &&
+            d.draw_epoch == epoch && d.address && !d.top_layer && d.x >= 0 &&
+            d.y >= 0 && d.y < gps_->dimy && d.x < gps_->dimx && !d.source.empty() &&
+            d.source.size() <= static_cast<size_t>(gps_->dimx - d.x);
+    };
+    NativeTextCard card;
+    const auto add = [&](const NativeDrawnTextRow &d) {
+        NativeTextCardRow row;
+        row.x = d.x;
+        row.y = d.y;
+        row.source = d.source;
+        row.complete_source = d.complete_source;
+        row.foregrounds.assign(d.source.size(), d.foreground_rgb);
+        card.rows.push_back(std::move(row));
+    };
+    const auto writer = native_world_report_writer(0x1d5282);
+    const size_t shown = std::min<size_t>(8, lines->size());
+    uint64_t sequence = 0;
+    for (size_t i = 0; i < shown; ++i) {
+        const auto it = std::find_if(snapshot->begin(), snapshot->end(), [&](const auto &d) {
+            return d.native_caller == writer && d.address == addresses[i] && current(d) &&
+                d.sequence > sequence;
+        });
+        if (it == snapshot->end()) return std::nullopt;
+        // The native frame is 54 columns by 14 rows including its border.
+        if (!i) card.interior = {it->x, it->y, 52, 12};
+        if (it->x != card.interior.x || it->y != card.interior.y + static_cast<int>(i) ||
+                it->x + card.interior.w >= gps_->dimx ||
+                card.interior.y + card.interior.h >= gps_->dimy) return std::nullopt;
+        add(*it);
+        sequence = it->sequence;
+    }
+    for (const auto &d : *snapshot) {
+        if (!current(d) || d.sequence <= sequence || d.y <= card.rows[shown-1].y ||
+                d.y >= card.interior.y + card.interior.h) continue;
+        if (d.native_caller == native_world_report_writer(0x1d5406)) {
+            auto &claim = card.rows.back();
+            if (claim.y == d.y && claim.x + static_cast<int>(claim.source.size()) == d.x) {
+                claim.complete_source = claim.source +
+                    (d.complete_source.empty() ? d.source : d.complete_source);
+                claim.source += d.source;
+                claim.foregrounds.insert(claim.foregrounds.end(), d.source.size(), d.foreground_rgb);
+            }
+        } else if (d.x == card.interior.x &&
+                (d.native_caller == native_world_report_writer(0x1d5320) ||
+                 d.native_caller == native_world_report_writer(0x1d5390) ||
+                 d.native_caller == native_world_report_writer(0x1d546f) ||
+                 d.native_caller == native_world_report_writer(0x1d54e5) ||
+                 d.native_caller == native_world_report_writer(0x1d556f) ||
+                 d.native_caller == native_world_report_writer(0x1d55c9))) add(d);
+    }
+    for (const auto &line : *lines) card.paragraph_source += line;
+    return card;
+}
+#else
 std::optional<NativeTextCard> Overlay::capture_world_artifact_description_card(
         int footer_x, int footer_end, int footer_y) const {
     const auto lines = native_world_artifact_description_lines();
@@ -375,11 +566,17 @@ std::optional<NativeTextCard> Overlay::capture_world_artifact_description_card(
     return std::nullopt;
 }
 
+#endif
+
 size_t Overlay::append_world_artifact_description(const NativeTextCard &card,
         std::vector<std::string> &rows, std::vector<Match> &matches, int only_y) const {
     if (card.rows.empty()) return 0;
+#ifdef _WIN32
+    if (card.paragraph_source.empty() || !native_world_report_panel(7)) return 0;
+#else
     const auto opening = normalize_utterance(card.rows.front().source);
     if (!opening.starts_with("This is ") && !opening.starts_with("These are ")) return 0;
+#endif
     // The caller has already identified the closed world-map information
     // frame. Its first contiguous text block is item prose; the separated
     // mission/accessibility footer remains an ordinary world-map fact.
@@ -526,7 +723,18 @@ void Overlay::layout_world_artifact_rows(SDL_Renderer *renderer) {
                 });
             if (status == prepared_matches_.end()) continue;
             std::array<int32_t, 9> skin{};
-            auto button = native_button_text_rect(*gps_, title.x,
+            std::optional<SDL_Rect> button;
+#ifdef _WIN32
+            if (native_world_report_panel(7)) {
+                // The artifact writer always submits the normal rectangle.
+                // Restore only the two strips overwritten by its text draws.
+                const auto &tiles = native_texture_button_rectangle(*gps_);
+                skin[3] = tiles[0][1];
+                skin[7] = tiles[1][2];
+                button = box;
+            } else
+#endif
+            button = native_button_text_rect(*gps_, title.x,
                 title.x + title.length, title.y, true, &skin, false, true);
             if (!button) {
                 // Capture has already proved the Search-covered first row.

@@ -226,15 +226,44 @@ std::string Overlay::translate_tavern_identity(std::string_view native, std::str
 }
 
 std::optional<std::string> Overlay::localize_name_slots(const NativeHistoryName &name,
-        std::string_view suffix) const {
+        std::string_view suffix, bool site_surface) const {
     if (!name.has_name || !name.first_name.empty() ||
             !name.nickname.empty()) return std::nullopt;
     NativeHistoryName visible = name;
     if (name.words[2].id.empty() && name.words[3].id.empty() && name.words[5].id.empty())
         visible.words[4] = {};
     // The owner chooses any type suffix independently of the WORD/POS grammar.
-    auto result = localize_river_name(visible, RiverNames::InputKind::SiteSlots).display(suffix);
+    const auto slots = localize_river_name(visible, RiverNames::InputKind::SiteSlots, site_surface);
+    if (site_surface && !slots.issues.empty()) return std::nullopt;
+    if ((visible.site_id >= 0 || site_surface) && !suffix.empty() && config_.compositional_rules) {
+        // The type suffix belongs to the front compound when one exists.
+        // A place root such as "arcology" already supplies its final 城.
+        const auto &root = visible.words[slots.front.empty() ? 5 : 1];
+        const auto &text = slots.front.empty() ? slots.head : slots.front;
+        if (root.has_form && !root.id.empty() && text.ends_with(suffix) &&
+                generated_name_term("::generated_names::site", root.english_form)) suffix = {};
+    }
+    auto result = slots.display(suffix);
     return result.empty() ? std::nullopt : std::optional<std::string>(std::move(result));
+}
+
+// Only called for the English part of a known place field, never from the
+// shared EnglishName renderer (which also handles generated squad names).
+// Reuse the unambiguous, round-trippable extension WORD/POS grammar. It
+// establishes neither a world_site ID nor a site type.
+std::optional<std::string> Overlay::translate_extension_site_surface(
+        std::string_view english, std::string_view suffix) const {
+    if (!config_.compositional_rules || !RULESETS.has_rules("::generated_names::site"))
+        return std::nullopt;
+    if (RULESETS.has_rules("::generated_names::surface_noun")) {
+        if (auto name = resolve_river_surface_name(english)) {
+            name->type = -1;
+            if (auto text = localize_name_slots(*name, suffix, true)) return text;
+        }
+    }
+    if (auto text = translate_extension_heading(english, "::generated_names::site"))
+        return text->ends_with(suffix) ? *text : *text + std::string(suffix);
+    return std::nullopt;
 }
 
 std::optional<std::string> Overlay::translate_site_government_name(
@@ -416,7 +445,11 @@ std::optional<std::string> Overlay::translate_saved_name(
     default: return std::nullopt;
     }
     // The list reader has completed any native block reads before rendering.
-    if (const auto pair = split_generated_name_identity(source.original)) {
+    const auto pair = split_generated_name_identity(source.original);
+    const auto title = !pair && config_.compositional_rules && RULESETS.has_rules("::generated_names::site")
+        ? title_only_place_gloss(source.original) : std::nullopt;
+    if (pair || title) {
+        const std::string_view field = pair ? std::string_view(pair->gloss) : *title;
         std::optional<NativeHistoryName> identity;
         if (source.identity) identity = *source.identity;
         NativeHistoryName fortress;
@@ -428,22 +461,22 @@ std::optional<std::string> Overlay::translate_saved_name(
         // Only the header's own world can supply a live place identity.
         // A missing serialized source can still use the matching live world.
         if (!identity && native_save_world_is_current(source)) {
-            if (capture_current_fortress_site_name(fortress, fortress_english) &&
+            if (pair && capture_current_fortress_site_name(fortress, fortress_english) &&
                     same(pair->native_name, fortress.native_name) &&
-                    same(pair->gloss, fortress_english))
+                    same(field, fortress_english))
                 identity = std::move(fortress);
             else identity = resolve_site_reference_name(source.original);
         }
-        const std::string gloss = native_text_to_utf8(pair->gloss);
-        auto english = identity ? translate_english_site_name(
-            pair->gloss, &*identity, "堡") : std::nullopt;
-        // A missing index is recovered from this save's serialized WORD/POS
-        // record. Until that owned snapshot is ready, retain the gloss: the
-        // entity-name parser must not choose a different sense from spelling.
+        // A save can outlive its world's site index. Resolve only an explicit
+        // extension name in its absence, not an arbitrary title or entity.
+        const auto english = identity ? translate_english_site_name(field, &*identity, "堡")
+            : translate_extension_site_surface(field, "堡");
+        const auto quoted = "“" + english.value_or(native_text_to_utf8(field)) + "”";
+        if (!pair) return quoted;
         const auto native = identity && identity->site_id >= 0
             ? site_name_full_transliteration(*identity)
             : transliterate_site_spelling(pair->native_name);
-        return native + "，“" + english.value_or(gloss) + "”";
+        return native.empty() ? quoted : native + "，" + quoted;
     }
     // A header without an English name retains only its original spelling.
     // It supplies neither WORD/POS nor a site subtype, so do not infer a
@@ -526,6 +559,9 @@ std::optional<std::string> Overlay::translate_english_site_name(
         if (captured && lower(native_text_to_utf8(*captured)) ==
                 lower(native_text_to_utf8(english))) {
             if (auto localized = localize_name_slots(*identity, suffix)) return localized;
+            if (identity->site_id >= 0 && identity->first_name.empty() && identity->nickname.empty())
+                if (auto localized = translate_extension_site_surface(*captured, suffix))
+                    return localized;
         }
     }
     // The surface string cannot distinguish modifier slots from title slots
@@ -584,12 +620,12 @@ std::optional<std::string> Overlay::translate_site_display(
         return native.empty() ? std::nullopt : std::optional<std::string>(native);
     }
     const auto english = reconstruct_site_english_name(name);
-    const bool quoted = source.size() >= 2 && source.front() == '"' && source.back() == '"';
-    const auto text = quoted ? trim_view(source.substr(1, source.size() - 2)) : source;
+    const auto title = title_only_place_gloss(source);
+    const auto text = title.value_or(source);
     if (english && same(text, *english)) {
         auto localized = translate_english_site_name(text, &name, site_name_attribute_suffix(name));
         if (!localized) return std::nullopt;
-        return quoted ? "“" + *localized + "”" : *localized;
+        return title ? "“" + *localized + "”" : *localized;
     }
     if (contains_cjk_utf8(source)) return native_text_to_utf8(source);
     return std::nullopt;
@@ -615,8 +651,8 @@ std::vector<std::string> Overlay::site_name_search_aliases(const NativeHistoryNa
         append(native_text_to_utf8(*english));
         append(original + ", \"" + native_text_to_utf8(*english) + "\"");
         if (const auto localized = translate_site_name(name)) {
-            append(phonetic + "，“" + *localized + "”");
-            append(phonetic + ", \"" + *localized + "\"");
+            append((phonetic.empty() ? "" : phonetic + "，") + "“" + *localized + "”");
+            append((phonetic.empty() ? "" : phonetic + ", ") + "\"" + *localized + "\"");
         }
     }
     const auto reviewed = site_name_decisions_.find(site_name_decision_key(

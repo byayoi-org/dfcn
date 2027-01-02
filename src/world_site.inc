@@ -197,6 +197,7 @@ std::optional<NativeTextCard> Overlay::capture_world_action_card(
     return text;
 }
 
+#ifndef _WIN32
 // These are native two-line buttons, not a read-only card containing all
 // pixels of the list. Read only their proven caption spans; classic titles
 // replace the left side and relationship rows replace part of the bottom.
@@ -289,6 +290,80 @@ std::vector<NativeTextCard> Overlay::capture_world_civilization_records(
     }
     return records;
 }
+#else
+// Keep each native two-line button out of the generic paragraph compositor.
+// The viewscreen supplies the identity and right boundary, the two NativeString
+// writes supply the suppression extents and colours, including clipped names.
+void Overlay::append_world_civilization_records(uintptr_t panel,
+        std::vector<std::string> &rows, std::vector<Match> &matches, int only_y) const {
+    using Field = NativeCivilizationField;
+    for (bool top : {false, true}) {
+        const auto snapshot = captured_native_drawn_text_snapshot(top);
+        const auto owned = [&](const NativeDrawnTextRow &draw, Field field) {
+            return draw.civilization_field == field && draw.civilization_owner.first == panel &&
+                draw.address && draw.draw_dimx == gps_->dimx && draw.draw_dimy == gps_->dimy &&
+                draw.x >= 0 && draw.y >= 0 && draw.y < gps_->dimy && !draw.source.empty() &&
+                draw.x + static_cast<int>(draw.source.size()) <= gps_->dimx;
+        };
+        for (const auto &title : *snapshot) {
+            if (!owned(title, Field::ListIdentity) || !title.civilization_identity ||
+                    title.y < 1) continue;
+            const auto &record = *title.civilization_identity;
+            const auto status = std::find_if(snapshot->begin(), snapshot->end(), [&](const auto &d) {
+                return owned(d, Field::ListRelationship) && d.sequence > title.sequence &&
+                    d.draw_grid == title.draw_grid && d.draw_epoch == title.draw_epoch &&
+                    d.x == title.x && d.y == title.y + 1;
+            });
+            if (status == snapshot->end() || record.right <= title.x + 1 ||
+                    record.right >= gps_->dimx) continue;
+            const SDL_Rect box{title.x + 1, title.y - 1, record.right - title.x - 1, 3};
+            const auto append = [&](const NativeDrawnTextRow &draw, int line,
+                                    std::optional<std::string> translated) {
+                const int length = static_cast<int>(draw.source.size());
+                const auto &full = draw.complete_source.empty() ? draw.source : draw.complete_source;
+                std::erase_if(matches, [&](const Match &prior) {
+                    return prior.y == draw.y && prior.x < draw.x + length &&
+                        draw.x < prior.x + prior.length;
+                });
+                std::fill_n(rows[draw.y].begin() + draw.x, length, ' ');
+                if (only_y >= 0 && only_y != draw.y) return;
+                Match match{draw.x, draw.y, length, kWorldSiteRowRule,
+                    translated ? *translated : native_text_to_utf8(full), draw.source};
+                match.native_hover_untranslated = !translated;
+                if (!translated) match.native_help_review_source = full;
+                match.world_civilization_button = true;
+                match.native_picture_caption_box = box;
+                match.layout_x = box.x;
+                match.layout_y = box.y + line;
+                match.layout_pixel_y = gps_->tile_pixel_y / 2;
+                match.layout_fixed_baseline = true;
+                match.layout_length = box.w;
+                match.layout_clip_right = record.right;
+                match.layout_left = true;
+                match.layout_ellipsize = true;
+                match.layout_foreground_rgb = draw.foreground_rgb;
+                match.layout_line_height_pixels = gps_->tile_pixel_y;
+                match.layout_prepared = true;
+                matches.push_back(std::move(match));
+            };
+            const auto &full = title.complete_source.empty() ? title.source : title.complete_source;
+            auto name = translate_history_entity_name(record.name, record.name.entity_id);
+            if (name && !record.name.native_name.empty()) {
+                auto native = translate_procedural_fragment(record.name.native_name, true);
+                if (!native) native = native_language_word_display(record.name.native_name);
+                const auto identity = split_legends_figure_record(full);
+                const auto species = identity && !identity->species.ends_with("...")
+                    ? std::string(identity->species) : record.species;
+                const auto label = translate_creature_descriptor(species);
+                name = *native + "，“" + *name + "”";
+                if (!species.empty()) *name += "，" + label.value_or(native_text_to_utf8(species));
+            } else name = translate_legends_text(full, false, false);
+            append(title, 0, std::move(name));
+            append(*status, 1, exact_literal_translation(status->source));
+        }
+    }
+}
+#endif
 
 // Both the site preview and expanded news list draw the same retained wrap.
 // Match the entire visible rumor range, including its blank separators,
@@ -336,6 +411,10 @@ std::optional<NativeTextCard> Overlay::capture_world_site_card(
         std::vector<NativeTextCard> &action_cards) const {
     action_cards.clear();
     if (gps_->tile_pixel_x <= 0 || gps_->tile_pixel_y <= 0) return std::nullopt;
+#ifdef _WIN32
+    if (native_world_report_panel(1)) return std::nullopt;
+    if (native_world_report_panel(7)) return capture_world_artifact_description_card();
+#endif
     std::vector<std::string> context(gps_->dimy, std::string(gps_->dimx, ' '));
     for (int y = 0; y < gps_->dimy; ++y)
         for (int x = 0; x < gps_->dimx; ++x) {
@@ -721,6 +800,7 @@ std::optional<NativeTextCard> Overlay::capture_world_site_card(
             const size_t at = context[y].find(label);
             if (at == std::string::npos || !has_word_boundaries(context[y], at, at + label.size()))
                 continue;
+#ifndef _WIN32
             // Classic artifact prose can overwrite the right hover edge.
             // Its live typed document proves those exact covered cells; the
             // general closed-frame reader must stay strict for other cards.
@@ -731,6 +811,7 @@ std::optional<NativeTextCard> Overlay::capture_world_site_card(
                         static_cast<int>(at), static_cast<int>(at + label.size()), y))
                     return align_card(std::move(*artifact));
             }
+#endif
             const auto panel = native_panel_interior(borders, *gps_, static_cast<int>(at),
                 static_cast<int>(at + label.size()), y);
             if (!panel) continue;
@@ -753,6 +834,7 @@ std::optional<NativeTextCard> Overlay::capture_world_site_card(
             return align_card(std::move(*card));
         }
     }
+#ifndef _WIN32
     // The Civilizations page has name/gloss/species + relationship records,
     // not population/travel facts. The player's government can be outside
     // the scrolled viewport, so do not make that single status the only
@@ -784,6 +866,7 @@ std::optional<NativeTextCard> Overlay::capture_world_site_card(
             if (!card.rows.empty()) return align_card(std::move(card));
         }
     }
+#endif
     // Water can have ONLY a generated region heading. No fact/travel label
     // exists to anchor it, so the loop above cannot identify that record.
     // Require current world-map navigation plus the same closed, read-only
@@ -1048,6 +1131,8 @@ void Overlay::append_world_site_phrases(const NativeTextCard &card,
                 !compact_site_heading && !site_draw && source.find(" Of ") == std::string::npos) {
             if (index == 0) geographic_target = translate_world_landform_heading(source);
             if (!geographic_target) geographic_target = translate_world_region_heading(source);
+            if (!geographic_target)
+                geographic_target = translate_extension_heading(source, "::generated_names::construction");
         }
         const bool site_heading = !geographic_target && !action_control && !artifacts &&
             (world_site_typed_heading(source) || (source.starts_with("The ") &&
@@ -1975,7 +2060,8 @@ std::optional<NativeTextCard> Overlay::capture_world_civilization_details() cons
             write(row, *position, position->source, row_right);
             row.civilization_official = true;
             row.civilization_official_source = NativeCivilizationOfficialRow{
-                complete(name), complete(*position), static_cast<size_t>(position->x - name.x)};
+                complete(name), complete(*position), static_cast<size_t>(position->x - name.x),
+                name.civilization_official};
             left = std::min(left, name.x);
             right = std::max(right, row_right);
             card.rows.push_back(std::move(row));
@@ -2214,6 +2300,12 @@ void Overlay::append_world_civilization_officials(const NativeTextCard &details,
         // must resolve before considering an appended territory.
         auto target = translate_legends_term(lower(source));
         if (!translated(target)) target = translate_unit_profession(source);
+        // The profession supplier may instead return the unit's bare caste
+        // label. This field has no generated serial suffix.
+        if (!translated(target)) target = RULESETS.translate_static_creature_name(
+            cp437_to_utf8(lower(source)));
+        if (!translated(target)) target = generated_name_term(
+            "::creatures::name::the_long_night::single_root", source);
         return translated(target) ? target : std::nullopt;
     };
     const auto office_result = [&](std::string_view source) -> dfcn::TranslationResult {
@@ -2259,8 +2351,11 @@ void Overlay::append_world_civilization_officials(const NativeTextCard &details,
             const std::string visible = row.source.substr(begin, end - begin);
             auto result = is_office ? office_result(source) : dfcn::TranslationResult{};
             auto target = is_office ? (result.usable() ? std::optional<std::string>(result.target) : std::nullopt)
-                : translate_legends_name(source, true);
-            if (!is_office && !translation_complete_with_native_nicknames(target, source)) target.reset();
+                : official.holder ? translate_history_name(*official.holder, true) : std::nullopt;
+            if (!is_office && !target) {
+                target = translate_legends_name(source, true);
+                if (!translation_complete_with_native_nicknames(target, source)) target.reset();
+            }
             if (!is_office && target) result = dfcn::TranslationResult::translated(source,
                 *target, "official-holder");
             if (!result.usable()) result = preserve_native_translation(source,
@@ -2276,6 +2371,7 @@ void Overlay::append_world_civilization_officials(const NativeTextCard &details,
             match.layout_length = column_right - x;
             match.layout_clip_right = column_right;
             match.layout_left = true;
+            match.layout_ellipsize = true;
             match.layout_foreground_rgb = row.foregrounds[begin];
             match.layout_prepared = true;
             match.layout_line_height_pixels = gps_->tile_pixel_y;
@@ -2344,6 +2440,31 @@ void Overlay::layout_world_site_card(SDL_Renderer *renderer) {
             native_border_repairs_.push_back(repair);
         }
     }
+#ifdef _WIN32
+    if (settings && settings->classic) {
+        // Both strings start on the left cap. Only the relationship also
+        // overwrites the lower edge. The renderer uses button_rectangle.
+        const auto &skin = native_texture_button_rectangle(*gps_);
+        for (const auto &line : prepared_matches_) {
+            if (!line.world_civilization_button || !line.native_picture_caption_box ||
+                    line.native_split_duplicate) continue;
+            const auto &box = *line.native_picture_caption_box;
+            const auto repair = [&](int x, int width, int32_t tile) {
+                if (width <= 0) return;
+                NativeBorderRepair border;
+                border.cells = {x, line.y, width, 1};
+                border.cell[0] = static_cast<unsigned char>(tile & 0xff);
+                const int fg = ((tile >> 8) & 7) + ((tile & 0x4000) ? 8 : 0);
+                std::copy_n(gps_->uccolor[fg], 3, border.cell.begin() + 1);
+                std::copy_n(gps_->uccolor[(tile >> 11) & 7], 3, border.cell.begin() + 4);
+                native_border_repairs_.push_back(border);
+            };
+            const bool lower = line.y == box.y + 2;
+            repair(line.x, 1, skin[0][lower ? 2 : 1]);
+            if (lower) repair(box.x, std::min(line.length - 1, box.w), skin[1][2]);
+        }
+    }
+#else
     for (Match &identity : prepared_matches_) {
         if (identity.rule != kWorldSiteRowRule || identity.native_split_duplicate ||
                 identity.target.empty() || identity.source.find(", \"") == std::string::npos)
@@ -2395,6 +2516,7 @@ void Overlay::layout_world_site_card(SDL_Renderer *renderer) {
             if (end > box->x) repair({box->x, status->y, end - box->x, 1}, 7);
         }
     }
+#endif
     std::map<std::pair<int, int>, std::vector<std::vector<Match *>>> columns;
     for (Match &match : prepared_matches_) {
         // Trade summary fields already use the shared font and a bounded

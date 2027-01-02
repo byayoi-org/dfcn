@@ -1,0 +1,11 @@
+base = "plants::seed"
+
+[[rulesets]]
+name = "singular"
+[rulesets.rules]
+"{::plants::the_long_night::seed}" = "{::plants::the_long_night::seed}"
+
+[[rulesets]]
+name = "plural"
+[rulesets.rules]
+"{::plants::the_long_night::seed}" = "{::plants::the_long_night::seed}"

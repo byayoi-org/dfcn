@@ -215,7 +215,13 @@ std::optional<std::string> Overlay::translate_unit_profession(
             std::string_view(source).substr(0, at), true);
         if (!species) continue;
         const auto role = translate_unit_profession(source.substr(at + 1));
-        if (role) return *species + *role;
+        if (role) {
+            // The native descriptor places a space between the caste and
+            // occupation. Keep the boundary after a retained RAW code; a
+            // translated Chinese caste can still join the role directly.
+            const bool separated = !species->empty() && ascii_word_byte(species->back());
+            return *species + (separated ? " " : "") + *role;
+        }
     }
     // A proved role slot may contain an authored occupation. Resolve known
     // terms first, then retain its spelling instead of inventing a name.

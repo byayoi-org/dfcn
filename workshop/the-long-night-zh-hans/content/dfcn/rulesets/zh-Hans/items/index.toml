@@ -1,0 +1,8 @@
+base = "items"
+
+[[rulesets]]
+name = "main"
+[rulesets.rules]
+"{the_long_night::craft}" = "{the_long_night::craft}"
+"{::materials::the_long_night::salvage}" = "{::materials::the_long_night::salvage}"
+"{::menu::the_long_night_programs::packet}" = "{::menu::the_long_night_programs::packet}"

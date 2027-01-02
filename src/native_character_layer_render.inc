@@ -126,6 +126,7 @@ static void native_character_draw(void *sheet, uint32_t tick, int32_t screen_lef
     }
     layer.frames = std::move(frames);
     g_native_character_panel = panel;
+    g_native_character_customize_button = {};
     native_history_copy(g_native_character_owner + 4, g_native_character_context);
     native_history_copy(g_native_character_owner + 0xc, g_native_character_active_id);
     native_history_copy(g_native_character_owner + 0xc0, g_native_character_active_sub_tab);

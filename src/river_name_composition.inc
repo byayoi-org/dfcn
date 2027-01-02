@@ -14,7 +14,8 @@ static bool native_slot_pos(size_t slot, int16_t pos) {
 
 Result semantic(const NativeHistoryName &name, const EnglishCharacterNames &lexicon,
     const WordRenderer &meaning, const CompoundRenderer &phonetic,
-    InputKind kind = InputKind::NativeSlots, std::string_view required_head = {}) const {
+    InputKind kind = InputKind::NativeSlots, std::string_view required_head = {},
+    const std::array<std::string, 7> &extension = {}) const {
     Result out;
     out.source = name;
     out.structure.kind = kind;
@@ -61,6 +62,12 @@ Result semantic(const NativeHistoryName &name, const EnglishCharacterNames &lexi
                 !native_slot_pos(slot, word.part_of_speech)) {
             issue(Status::InvalidSlots, {slot}, "POS is not licensed for this native slot"); return out;
         }
+        // A bound extension WORD is not a homographic member of the vanilla
+        // surname lexicon. Keep its supplied meaning at this exact slot.
+        if (!extension[slot].empty()) {
+            meanings[slot] = extension[slot];
+            continue;
+        }
         meanings[slot] = slot == 5 && !required_head.empty() ? std::string(required_head) : meaning(word);
         if (art && meanings[slot].empty()) {
             issue(Status::MissingInput, {slot}, "No known meaning for this art-form WORD/POS");
@@ -98,6 +105,10 @@ Result semantic(const NativeHistoryName &name, const EnglishCharacterNames &lexi
         if (present(6)) out.structure.title = Title{6, nominal};
     }
     const auto source_word = [&](size_t slot) { return name.words[slot].english_form; };
+    const auto extension_pair = [&](size_t a, size_t b) {
+        return (!extension[a].empty() || !extension[b].empty()) &&
+            !meanings[a].empty() && !meanings[b].empty();
+    };
     const auto select_compound = [&](Compound node, Policy policy) {
         return Selection{{node.left, node.right}, policy,
             lexicon.surname_compose_typed(out.senses[node.left], out.senses[node.right], policy,
@@ -113,6 +124,8 @@ Result semantic(const NativeHistoryName &name, const EnglishCharacterNames &lexi
         if (art) out.head_root_begin = selected.composition.classified()
             ? selected.composition.direct_head_begin : meanings[node.left].size();
         if (selected.composition.classified()) result = selected.composition.text;
+        else if (extension_pair(node.left, node.right))
+            result = meanings[node.left] + meanings[node.right];
         else if (node.right == 5 && (art || !required_head.empty())) {
             // Unlicensed H-N pair: keep the modifier and the owner's noun meaning.
             result = (meanings[node.left].empty() ? source_word(node.left) : meanings[node.left])
@@ -133,7 +146,7 @@ Result semantic(const NativeHistoryName &name, const EnglishCharacterNames &lexi
         std::string result;
         for (size_t slot : {size_t(2), size_t(3)}) if (present(slot)) {
             if (!result.empty()) result += "与";
-            if (site && name.words[slot].part_of_speech != 2) {
+            if (!extension[slot].empty() || (site && name.words[slot].part_of_speech != 2)) {
                 // A modifier slot does not turn the selected noun/verb into
                 // an ADJ sense. Preserve its complete native-POS meaning.
                 result += meanings[slot].empty() ? source_word(slot) : meanings[slot];
@@ -156,6 +169,7 @@ Result semantic(const NativeHistoryName &name, const EnglishCharacterNames &lexi
         auto selected = select_compound(*out.structure.adjective_name, Policy::FullSurname);
         std::string result;
         if (selected.composition.classified()) result = selected.composition.text;
+        else if (extension_pair(2, 3)) result = adjective_group();
         else {
             result = adjective_group();
             issue(Status::MissingCompoundConstruction, {2, 3},
@@ -249,6 +263,9 @@ Result semantic(const NativeHistoryName &name, const EnglishCharacterNames &lexi
             if (selected.composition.classified()) {
                 out.head = selected.composition.text;
                 out.head_source = Result::HeadSource::Compound;
+            } else if (extension_pair(4, 5)) {
+                out.head = meanings[4] + meanings[5];
+                out.head_source = Result::HeadSource::Compound;
             } else {
                 // An H-N title head cannot borrow a compound name's phonetic
                 // fallback. Preserve its source until a title form is licensed.
@@ -261,7 +278,7 @@ Result semantic(const NativeHistoryName &name, const EnglishCharacterNames &lexi
             out.head_source = Result::HeadSource::Compound;
         }
         const auto &chosen = out.selections.back().composition;
-        title_head_resolved = chosen.classified();
+        title_head_resolved = chosen.classified() || extension_pair(4, 5);
         if (chosen.classified()) {
             const auto &native_head = chosen.reversed ? chosen.left_sense : chosen.right_sense;
             std::erase_if(head_senses, [&](const auto &sense) { return sense.key != native_head; });
@@ -278,6 +295,15 @@ Result semantic(const NativeHistoryName &name, const EnglishCharacterNames &lexi
                 out.head_source = Result::HeadSource::ContextDouble;
             }
             out.title = Result::TitleSurface{selected.left_word, out.head};
+        } else if (title_head_resolved && !meanings[6].empty() && !meanings[5].empty() &&
+                (extension_pair(6, 5) || (nominal.compound && extension_pair(4, 5)))) {
+            // These are direct lexical forms, not a licensed two-character
+            // surname pair. Preserve Q-of-H-N as a single Chinese phrase.
+            if (!nominal.compound) {
+                out.head = meanings[5];
+                out.head_source = Result::HeadSource::NativeNounMeaning;
+            }
+            out.title = Result::TitleSurface{meanings[6], out.head};
         } else {
             issue(Status::MissingContextDouble, nominal.compound ? std::vector<size_t>{6, 4, 5} :
                 std::vector<size_t>{6, 5}, "Missing licensed two-character title side");
@@ -302,7 +328,10 @@ Result semantic(const NativeHistoryName &name, const EnglishCharacterNames &lexi
             out.head = selected.right_word;
             out.head_source = Result::HeadSource::ContextDouble;
         }
-        else {
+        else if (extension_pair(nearest, head_slot)) {
+            out.head = meanings[head_slot];
+            out.head_source = Result::HeadSource::NativeNounMeaning;
+        } else {
             issue(Status::MissingContextDouble, {nearest, head_slot},
                 "Missing property/material AdjectiveHeadDouble forms/permission");
             // N is an independent noun, already proven by its native slot

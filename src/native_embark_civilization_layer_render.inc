@@ -16,8 +16,13 @@ static void native_embark_civilization_owner(void *screen) {
         g_native_embark_civilization_owner_hook.original);
     if (!original) return;
     struct Finish {
-        ~Finish() { native_embark_civilization_end_draw(); }
+        uintptr_t previous = g_native_embark_site_owner;
+        ~Finish() {
+            g_native_embark_site_owner = previous;
+            native_embark_civilization_end_draw();
+        }
     } finish;
+    g_native_embark_site_owner = reinterpret_cast<uintptr_t>(screen);
     callback.call_native([&] { original(screen); });
 }
 

@@ -177,9 +177,31 @@ const auto written_content = [&](const std::string &prefix, int carrier) -> std:
                 "The written portion consists of a {d} page untitled {s}";
         } else key = titled ? "Written on the item is a {s}" : "Written on the item is an untitled {s}";
         fields.push_back(*form);
+        const NativeHistoryName *author_name = nullptr;
+        const auto slot = event.fields.find(prefix + ".author_name_subject");
+        if (authored && slot != event.fields.end() && slot->second.size() == 1) {
+            const int32_t index = slot->second.front();
+            if (index >= 0 && static_cast<size_t>(index) < event.subjects.size()) {
+                const auto &selected = event.subjects[static_cast<size_t>(index)];
+                if (selected.kind == NativeHistoryObjectKind::Identity && selected.id == -1 &&
+                        selected.subid == -2 - index && selected.name.has_name)
+                    author_name = &selected.name;
+            }
+        }
+        std::optional<std::string> named_author;
         if (titled) {
             const auto &raw = text(prefix + ".title");
-            const auto title = translate_legends_book(raw, 0, number(prefix + ".id"), type);
+            auto title = translate_legends_book(raw, 0, number(prefix + ".id"), type);
+            // Only unify the attribution with [NAME] if the selected author
+            // actually matches the complete subject, including the surname.
+            if (author_name && config_.compositional_rules) {
+                const auto log = split_book_log_title(raw);
+                if (log && book_log_figure_matches(*author_name, log->subject)) {
+                    named_author = translate_history_name(*author_name, true);
+                    if (named_author && named_author->empty()) named_author.reset();
+                    if (!title && named_author) title = log->label + *named_author;
+                }
+            }
             fields.push_back(Pieces{piece(title ? *title : preserve_field(raw, "work-title"), neutral)});
             key += " entitled {b}";
         }
@@ -187,31 +209,23 @@ const auto written_content = [&](const std::string &prefix, int carrier) -> std:
             key += ", authored by ";
         } else if (authored) {
             const auto &raw = text(prefix + ".author_name");
-            std::optional<std::string> author;
-            const auto author_subject = event.fields.find(prefix + ".author_name_subject");
-            if (author_subject != event.fields.end() && author_subject->second.size() == 1) {
-                const int32_t index = author_subject->second.front();
-                if (index >= 0 && static_cast<size_t>(index) < event.subjects.size()) {
-                    const auto &selected = event.subjects[static_cast<size_t>(index)];
-                    if (selected.kind == NativeHistoryObjectKind::Identity && selected.id == -1 &&
-                            selected.subid == -2 - index && selected.name.has_name) {
-                        NativeUnitIdentity identity;
-                        identity.form = NativeUnitIdentityForm::NameOnly;
-                        identity.name = selected.name;
-                        identity.native_name = raw;
-                        identity.native_name_words_valid = true;
-                        for (size_t i = 0; i < identity.native_name_words.size(); ++i) {
-                            const auto root = event.texts.find(prefix + ".author_root." + std::to_string(i));
-                            if (root == event.texts.end()) {
-                                identity.native_name_words_valid = false;
-                                break;
-                            }
-                            identity.native_name_words[i] = root->second;
-                        }
-                        if (identity.native_name_words_valid || !identity.name.uses_native_pronunciation())
-                            author = translate_native_unit_identity(identity);
+            std::optional<std::string> author = config_.native_language_original ? std::nullopt : named_author;
+            if (!author && author_name) {
+                NativeUnitIdentity identity;
+                identity.form = NativeUnitIdentityForm::NameOnly;
+                identity.name = *author_name;
+                identity.native_name = raw;
+                identity.native_name_words_valid = true;
+                for (size_t i = 0; i < identity.native_name_words.size(); ++i) {
+                    const auto root = event.texts.find(prefix + ".author_root." + std::to_string(i));
+                    if (root == event.texts.end()) {
+                        identity.native_name_words_valid = false;
+                        break;
                     }
+                    identity.native_name_words[i] = root->second;
                 }
+                if (identity.native_name_words_valid || !identity.name.uses_native_pronunciation())
+                    author = translate_native_unit_identity(identity);
             }
             // Historical captures may contain only the original spelling.
             // Prefer the complete selected identity whenever it is available.

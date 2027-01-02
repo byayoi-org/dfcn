@@ -1,0 +1,567 @@
+# 装备型号分段识别，不把后接的数量、品质、动作或整句当成型号。
+base = "items::the_long_night"
+
+# 完整工艺品名：材料编号在品名之前，品质和堆叠数量由上层物品规则处理。
+[[rulesets]]
+name = "craft"
+[rulesets.rules]
+"{::materials::the_long_night::megastructure} {::items::craft::noun}" = "{::materials::the_long_night::megastructure} {::items::craft::noun}"
+"{::materials::the_long_night::structure} {::items::craft::noun}" = "{::materials::the_long_night::structure}{::items::craft::noun}"
+
+# 仅供需要原样保留型号的上下文引用。不要把下方含中文释义的部件名用作编号。
+[[rulesets]]
+name = "identifier"
+[rulesets.rules]
+"ID-{propellant}-{gun_attachment}" = "ID-{propellant}-{gun_attachment}"
+"ID-CHEMGN" = "ID-CHEMGN"
+"ID-RAILGN" = "ID-RAILGN"
+"ID-RMACCL" = "ID-RMACCL"
+"ID-{melee_attachment}" = "ID-{melee_attachment}"
+"ID-HOMING" = "ID-HOMING"
+"ID-SWRMPD" = "ID-SWRMPD"
+"type-HRDLHT" = "type-HRDLHT"
+"type-RKTSYS" = "type-RKTSYS"
+"type-SAWBLD" = "type-SAWBLD"
+"type-FLMBLD" = "type-FLMBLD"
+"type-{::items::tool::ln_civil_model}" = "type-{::items::tool::ln_civil_model}"
+"ID-ARMPRC" = "ID-ARMPRC"
+"ID-CONCUS" = "ID-CONCUS"
+"ID-SHRPNL" = "ID-SHRPNL"
+"ID-INCEND" = "ID-INCEND"
+"ID-SPR" = "ID-SPR"
+"ID-CNN" = "ID-CNN"
+"ID-RTR/PTL/CBN" = "ID-RTR/PTL/CBN"
+"ID-SGN-SHRAPNEL" = "ID-SGN-SHRAPNEL"
+"ID-SGN-SLUG" = "ID-SGN-SLUG"
+"ID-RFL/HCN/POD" = "ID-RFL/HCN/POD"
+"ID-RFL/HCN" = "ID-RFL/HCN"
+"ID-PTL/CBN" = "ID-PTL/CBN"
+"ID-EC" = "ID-EC"
+"ID-{shape}-{weight}-{coverage}" = "ID-{shape}-{weight}-{coverage}"
+"ID-{weight}-{shield_type}" = "ID-{weight}-{shield_type}"
+"ID-{weight}" = "ID-{weight}"
+"ID-{limb_model}" = "ID-{limb_model}"
+"ID-{face_model}" = "ID-{face_model}"
+"ID-{head_model}" = "ID-{head_model}"
+"ID-{::items::tool::ln_core_size}-INDUCT" = "ID-{::items::tool::ln_core_size}-INDUCT"
+"ID-NM{#digits}" = "ID-NM{#digits}"
+
+[[rulesets]]
+name = "weapon"
+[rulesets.rules]
+"{firearm} ID-CHEMGN-{module}" = "火药式{firearm} ID-CHEMGN-{module}"
+"{firearm} ID-COILGN-{module}" = "线圈式{firearm} ID-COILGN-{module}"
+"{firearm} ID-RAILGN-{module}" = "轨道式{firearm} ID-RAILGN-{module}"
+"{firearm} ID-LHTGAS-{module}" = "轻气式{firearm} ID-LHTGAS-{module}"
+"{firearm} ID-GYRJET-{module}" = "火箭式{firearm} ID-GYRJET-{module}"
+"{firearm} ID-RMACCL-{module}" = "冲压式{firearm} ID-RMACCL-{module}"
+"{cannon} ID-CHEMGN" = "火药式{cannon} ID-CHEMGN"
+"{cannon} ID-RAILGN" = "轨道式{cannon} ID-RAILGN"
+"{cannon} ID-RMACCL" = "冲压式{cannon} ID-RMACCL"
+"{melee} ID-{module}" = "{melee} ID-{module}"
+"{dagger} type-{module}" = "{dagger} type-{module}"
+"{launcher} ID-HOMING" = "追踪{launcher} ID-HOMING"
+"{launcher} ID-SWRMPD" = "蜂群{launcher} ID-SWRMPD"
+"{::items::tool::ln_civil_weapon}" = "{::items::tool::ln_civil_weapon}"
+"control training weapon" = "制控型训练武器"
+"control training weapons" = "制控型训练武器"
+"duelist training weapon" = "决斗型训练武器"
+"duelist training weapons" = "决斗型训练武器"
+"vanguard training weapon" = "先锋型训练武器"
+"vanguard training weapons" = "先锋型训练武器"
+"disassembler" = "拆解器"
+"disassemblers" = "拆解器"
+
+[[rulesets]]
+name = "firearm"
+[rulesets.rules]
+"pistol" = "手枪"
+"pistols" = "手枪"
+"carbine" = "卡宾枪"
+"carbines" = "卡宾枪"
+"rifle" = "步枪"
+"rifles" = "步枪"
+"shotgun" = "霰弹枪"
+"shotguns" = "霰弹枪"
+"rotorgun" = "转管机枪"
+"rotorguns" = "转管机枪"
+"handcannon" = "手炮"
+"handcannons" = "手炮"
+"sniper" = "狙击枪"
+"snipers" = "狙击枪"
+"{cannon}" = "{cannon}"
+
+[[rulesets]]
+name = "cannon"
+[rulesets.rules]
+"cannon" = "加农炮"
+"cannons" = "加农炮"
+
+[[rulesets]]
+name = "launcher"
+[rulesets.rules]
+"missile launcher" = "导弹发射器"
+"missile launchers" = "导弹发射器"
+
+[[rulesets]]
+name = "dagger"
+[rulesets.rules]
+"dagger" = "匕首"
+"daggers" = "匕首"
+
+[[rulesets]]
+name = "melee"
+[rulesets.rules]
+"waraxe" = "战斧"
+"waraxes" = "战斧"
+"greataxe" = "巨斧"
+"greataxes" = "巨斧"
+"warglaive" = "战刃"
+"warglaives" = "战刃"
+"greatglaive" = "巨型战刃"
+"greatglaives" = "巨型战刃"
+"warhammer" = "战锤"
+"warhammers" = "战锤"
+"greathammer" = "巨锤"
+"greathammers" = "巨锤"
+"warlance" = "战矛"
+"warlances" = "战矛"
+"greatlance" = "巨矛"
+"greatlances" = "巨矛"
+"warmace" = "战钉锤"
+"warmaces" = "战钉锤"
+"greatmace" = "巨型钉锤"
+"greatmaces" = "巨型钉锤"
+"warstave" = "战杖"
+"warstaves" = "战杖"
+"greatstave" = "巨杖"
+"greatstaves" = "巨杖"
+"warsword" = "战剑"
+"warswords" = "战剑"
+"greatsword" = "巨剑"
+"greatswords" = "巨剑"
+"warwhip" = "战鞭"
+"warwhips" = "战鞭"
+"greatwhip" = "巨鞭"
+"greatwhips" = "巨鞭"
+
+[[rulesets]]
+name = "propellant"
+[rulesets.rules]
+"CHEMGN" = "CHEMGN"
+"COILGN" = "COILGN"
+"RAILGN" = "RAILGN"
+"LHTGAS" = "LHTGAS"
+"GYRJET" = "GYRJET"
+"RMACCL" = "RMACCL"
+
+[[rulesets]]
+name = "gun_attachment"
+[rulesets.rules]
+"{shared_attachment}" = "{shared_attachment}"
+"AXEBLD" = "AXEBLD"
+"LSRSGT" = "LSRSGT"
+"NRMBLD" = "NRMBLD"
+"ZMSCPE" = "ZMSCPE"
+
+[[rulesets]]
+name = "melee_attachment"
+[rulesets.rules]
+"{shared_attachment}" = "{shared_attachment}"
+"DRILHD" = "DRILHD"
+"GRNDHD" = "GRNDHD"
+"RKTSYS" = "RKTSYS"
+
+[[rulesets]]
+name = "shared_attachment"
+[rulesets.rules]
+"ENRBLD" = "ENRBLD"
+"FLMBLD" = "FLMBLD"
+"HRDLHT" = "HRDLHT"
+"PLBNKR" = "PLBNKR"
+"SAWBLD" = "SAWBLD"
+"SHKSYS" = "SHKSYS"
+
+[[rulesets]]
+name = "module"
+[rulesets.rules]
+"AXEBLD" = "AXEBLD（斧刃）"
+"DRILHD" = "DRILHD（钻头）"
+"ENRBLD" = "ENRBLD（能量刃）"
+"FLMBLD" = "FLMBLD（火焰刃）"
+"GRNDHD" = "GRNDHD（研磨头）"
+"HRDLHT" = "HRDLHT（硬光）"
+"LSRSGT" = "LSRSGT（激光瞄准器）"
+"NRMBLD" = "NRMBLD（刺刀）"
+"PLBNKR" = "PLBNKR（打桩器）"
+"RKTSYS" = "RKTSYS（火箭推进器）"
+"SAWBLD" = "SAWBLD（锯刃）"
+"SHKSYS" = "SHKSYS（冲击波）"
+"ZMSCPE" = "ZMSCPE（变倍瞄准镜）"
+
+[[rulesets]]
+name = "ammo"
+[rulesets.rules]
+"{solid_round}" = "{solid_round}"
+"{sharp_round}" = "{sharp_round}"
+"{missile} ID-ARMPRC" = "穿甲{missile} ID-ARMPRC"
+"{missile} ID-CONCUS" = "震荡{missile} ID-CONCUS"
+"{missile} ID-SHRPNL" = "破片{missile} ID-SHRPNL"
+"{missile} ID-INCEND" = "燃烧{missile} ID-INCEND"
+"shell ID-SPR" = "狙击弹 ID-SPR"
+"shells ID-SPR" = "狙击弹 ID-SPR"
+"shell ID-CNN" = "加农炮弹 ID-CNN"
+"shells ID-CNN" = "加农炮弹 ID-CNN"
+"bullet ID-RTR/PTL/CBN" = "转管机枪／手枪／卡宾枪通用子弹 ID-RTR/PTL/CBN"
+"bullets ID-RTR/PTL/CBN" = "转管机枪／手枪／卡宾枪通用子弹 ID-RTR/PTL/CBN"
+"canister ID-SGN-SHRAPNEL" = "破片霰弹筒 ID-SGN-SHRAPNEL"
+"canister ID-SGN-SLUG" = "独头霰弹筒 ID-SGN-SLUG"
+"{projectile} ID-CNN" = "加农炮{projectile} ID-CNN"
+"{projectile} ID-SPR" = "狙击枪{projectile} ID-SPR"
+"{projectile} ID-RFL/HCN" = "步枪／手炮{projectile} ID-RFL/HCN"
+"{projectile} ID-PTL/CBN" = "手枪／卡宾枪{projectile} ID-PTL/CBN"
+"micromissile ID-RFL/HCN/POD" = "步枪／手炮／发射巢微型导弹 ID-RFL/HCN/POD"
+"micromissiles ID-RFL/HCN/POD" = "步枪／手炮／发射巢微型导弹 ID-RFL/HCN/POD"
+"shrapnel" = "弹片"
+"shrapnel chunks" = "弹片"
+
+# config_weapons.lua 直接发射由无机物生成的弹体，和 ITEM_AMMO 的制式弹药分开。
+[[rulesets]]
+name = "solid_round"
+[rulesets.rules]
+"ID-EC bullet" = "ID-EC 子弹"
+"ID-EC magrod" = "ID-EC 磁轨弹"
+
+[[rulesets]]
+name = "sharp_round"
+[rulesets.rules]
+"ID-EC magrod" = "ID-EC 磁轨弹"
+"ID-EC micromissile" = "ID-EC 微型导弹"
+"ID-EC small sabot" = "ID-EC 小型脱壳弹"
+"ID-EC shell" = "ID-EC 炮弹"
+"ID-EC missile" = "ID-EC 导弹"
+"ID-EC large sabot" = "ID-EC 大型脱壳弹"
+
+[[rulesets]]
+name = "missile"
+[rulesets.rules]
+"missile" = "导弹"
+"missiles" = "导弹"
+
+[[rulesets]]
+name = "projectile"
+[rulesets.rules]
+"sabot" = "脱壳弹"
+"sabots" = "脱壳弹"
+"magrod" = "磁轨弹"
+"magrods" = "磁轨弹"
+
+[[rulesets]]
+name = "weight"
+[rulesets.rules]
+"UL" = "UL"
+"LT" = "LT"
+"MD" = "MD"
+"HV" = "HV"
+"SH" = "SH"
+
+[[rulesets]]
+name = "shape"
+[rulesets.rules]
+"BLOK" = "BLOK"
+"CYLN" = "CYLN"
+"WDGE" = "WDGE"
+"PYRM" = "PYRM"
+"SLAT" = "SLAT"
+"CONE" = "CONE"
+"EPSL" = "EPSL"
+"SPHR" = "SPHR"
+"OBLG" = "OBLG"
+"OBLT" = "OBLT"
+"HOOK" = "HOOK"
+"FLRE" = "FLRE"
+"CRST" = "CRST"
+"CSNT" = "CSNT"
+"FACE" = "FACE"
+
+# 打印菜单和装备栏共用带编号的护具名，不把罩衣、手套等普通衣物引入菜单。
+[[rulesets]]
+name = "guard"
+[rulesets.rules]
+"{body_guard}" = "{body_guard}"
+"{arm_guard}" = "{arm_guard}"
+"{leg_guard}" = "{leg_guard}"
+"{head_guard}" = "{head_guard}"
+"{shield}" = "{shield}"
+
+[[rulesets]]
+name = "shield"
+[rulesets.rules]
+"{shield_name} ID-UL-{shield_type}" = "超轻型{shield_name} ID-UL-{shield_type}"
+"{shield_name} ID-LT-{shield_type}" = "轻型{shield_name} ID-LT-{shield_type}"
+"{shield_name} ID-MD-{shield_type}" = "中型{shield_name} ID-MD-{shield_type}"
+"{shield_name} ID-HV-{shield_type}" = "重型{shield_name} ID-HV-{shield_type}"
+"{shield_name} ID-SH-{shield_type}" = "超重型{shield_name} ID-SH-{shield_type}"
+
+[[rulesets]]
+name = "shield_name"
+[rulesets.rules]
+"shield" = "盾牌"
+"shields" = "盾牌"
+
+[[rulesets]]
+name = "shield_type"
+[rulesets.rules]
+"SLD" = "SLD"
+"ABL" = "ABL"
+"ERA" = "ERA"
+"ENR" = "ENR"
+"HDL" = "HDL"
+
+[[rulesets]]
+name = "armor"
+[rulesets.rules]
+"{body_guard}" = "{body_guard}"
+"bodycover" = "罩衣"
+"bodycovers" = "罩衣"
+"bodywrap" = "裹身布"
+"bodywraps" = "裹身布"
+"thin bodyguard" = "薄护身衣"
+"thin bodyguards" = "薄护身衣"
+"thick bodyguard" = "厚护身衣"
+"thick bodyguards" = "厚护身衣"
+"{length} sleeveless bodysheet" = "{length}无袖长衣"
+"{length} sleeved bodysheet" = "{length}有袖长衣"
+"{tarp_length} body tarp" = "{tarp_length}披布"
+"{tarp_length} body tarps" = "{tarp_length}披布"
+
+[[rulesets]]
+name = "body_guard"
+[rulesets.rules]
+"coreguard ID-{guard_shape}-UL-{protection}" = "超轻型躯干甲{guard_shape}-UL-{protection}"
+"coreguard ID-{guard_shape}-LT-{protection}" = "轻型躯干甲{guard_shape}-LT-{protection}"
+"coreguard ID-{guard_shape}-MD-{protection}" = "中型躯干甲{guard_shape}-MD-{protection}"
+"coreguard ID-{guard_shape}-HV-{protection}" = "重型躯干甲{guard_shape}-HV-{protection}"
+"coreguard ID-{guard_shape}-SH-{protection}" = "超重型躯干甲{guard_shape}-SH-{protection}"
+"{under_name} ID-UL" = "超轻型{under_name} ID-UL"
+"{under_name} ID-LT" = "轻型{under_name} ID-LT"
+"{under_name} ID-MD" = "中型{under_name} ID-MD"
+"{under_name} ID-HV" = "重型{under_name} ID-HV"
+"{under_name} ID-SH" = "超重型{under_name} ID-SH"
+
+[[rulesets]]
+name = "under_name"
+[rulesets.rules]
+"underguard" = "内甲"
+"underguards" = "内甲"
+
+[[rulesets]]
+name = "guard_shape"
+[rulesets.rules]
+"BLOK" = "（方块形） ID-BLOK"
+"CYLN" = "（圆柱形） ID-CYLN"
+"WDGE" = "（楔形） ID-WDGE"
+"PYRM" = "（角锥形） ID-PYRM"
+"SLAT" = "（板条形） ID-SLAT"
+"CONE" = "（圆锥形） ID-CONE"
+"EPSL" = "（椭圆形） ID-EPSL"
+"SPHR" = "（球形） ID-SPHR"
+"OBLG" = "（长圆形） ID-OBLG"
+"OBLT" = "（扁球形） ID-OBLT"
+"HOOK" = "（钩形） ID-HOOK"
+"FLRE" = "（外扩形） ID-FLRE"
+"CRST" = "（冠形） ID-CRST"
+"CSNT" = "（新月形） ID-CSNT"
+"FACE" = "（人面形） ID-FACE"
+
+[[rulesets]]
+name = "protection"
+[rulesets.rules]
+"NG" = "NG（仅躯干）"
+"AG" = "AG（护臂）"
+"LG" = "LG（护腿）"
+"FG" = "FG（护臂及腿）"
+
+[[rulesets]]
+name = "coverage"
+[rulesets.rules]
+"NG" = "NG"
+"AG" = "AG"
+"LG" = "LG"
+"FG" = "FG"
+
+[[rulesets]]
+name = "length"
+[rulesets.rules]
+"waist-length" = "齐腰"
+"thigh-length" = "及大腿"
+"shin-length" = "及胫"
+
+[[rulesets]]
+name = "tarp_length"
+[rulesets.rules]
+"waist-length" = "齐腰"
+"knee-length" = "及膝"
+"ankle-length" = "及踝"
+
+[[rulesets]]
+name = "gloves"
+[rulesets.rules]
+"{arm_guard}" = "{arm_guard}"
+"manipcover" = "手套"
+"manipcovers" = "手套"
+"manipwrap" = "缠手布"
+"manipwraps" = "缠手布"
+"manipcap" = "指套"
+"manipcaps" = "指套"
+
+[[rulesets]]
+name = "shoes"
+[rulesets.rules]
+"{leg_guard}" = "{leg_guard}"
+"stancecover" = "足套"
+"stancecovers" = "足套"
+"stancewrap" = "裹脚布"
+"stancewraps" = "裹脚布"
+
+[[rulesets]]
+name = "arm_guard"
+[rulesets.rules]
+"{arm_name} ID-NULL" = "{arm_name} ID-NULL"
+"{arm_name} ID-{guard_shape}-GARD" = "{arm_name}{guard_shape}-GARD"
+"{arm_name} ID-{guard_shape}-SHLD" = "盾式{arm_name}{guard_shape}-SHLD"
+
+[[rulesets]]
+name = "arm_name"
+[rulesets.rules]
+"manipguard" = "臂甲"
+"manipguards" = "臂甲"
+
+[[rulesets]]
+name = "leg_guard"
+[rulesets.rules]
+"{leg_name} ID-NULL" = "{leg_name} ID-NULL"
+"{leg_name} ID-{guard_shape}-GARD" = "{leg_name}{guard_shape}-GARD"
+"{leg_name} ID-{guard_shape}-SHLD" = "盾式{leg_name}{guard_shape}-SHLD"
+
+[[rulesets]]
+name = "leg_name"
+[rulesets.rules]
+"stanceguard" = "腿甲"
+"stanceguards" = "腿甲"
+
+[[rulesets]]
+name = "limb_model"
+[rulesets.rules]
+"NULL" = "NULL"
+"{shape}-GARD" = "{shape}-GARD"
+"{shape}-SHLD" = "{shape}-SHLD"
+
+[[rulesets]]
+name = "helm"
+[rulesets.rules]
+"{head_guard}" = "{head_guard}"
+"headwrap" = "头巾"
+"headwraps" = "头巾"
+"headcover" = "兜帽"
+"headcovers" = "兜帽"
+
+[[rulesets]]
+name = "head_guard"
+[rulesets.rules]
+"headguard ID-{helmet}" = "{helmet}"
+"headguards ID-{helmet}" = "{helmet}"
+"faceguard ID-{mask}" = "{mask}"
+"faceguards ID-{mask}" = "{mask}"
+
+[[rulesets]]
+name = "mask"
+[rulesets.rules]
+"VISOR-FULL" = "全视窗面甲 ID-VISOR-FULL"
+"VISOR-HALF" = "半视窗面甲 ID-VISOR-HALF"
+"VISOR-SLIT" = "窄视窗面甲 ID-VISOR-SLIT"
+"EYES-SMALL" = "小眼孔面甲 ID-EYES-SMALL"
+"EYES-LARGE" = "大眼孔面甲 ID-EYES-LARGE"
+"EYES-SLIT" = "狭缝眼孔面甲 ID-EYES-SLIT"
+"BLANK-PERFORATED" = "穿孔无目面甲 ID-BLANK-PERFORATED"
+"BLANK-SOLID" = "密闭无目面甲 ID-BLANK-SOLID"
+"BLANK-SENSORSYS" = "感应式无目面甲 ID-BLANK-SENSORSYS"
+
+# 盔形在编号中位于款式和朝向之间，译名放在完整型号之前。
+[[rulesets]]
+name = "helmet"
+[rulesets.rules]
+"{head_form}-BLOK{head_end}" = "方块形{head_form}-BLOK{head_end}"
+"{head_form}-CYLN{head_end}" = "圆柱形{head_form}-CYLN{head_end}"
+"{head_form}-WDGE{head_end}" = "楔形{head_form}-WDGE{head_end}"
+"{head_form}-PYRM{head_end}" = "角锥形{head_form}-PYRM{head_end}"
+"{head_form}-SLAT{head_end}" = "板条形{head_form}-SLAT{head_end}"
+"{head_form}-CONE{head_end}" = "圆锥形{head_form}-CONE{head_end}"
+"{head_form}-EPSL{head_end}" = "椭圆形{head_form}-EPSL{head_end}"
+"{head_form}-SPHR{head_end}" = "球形{head_form}-SPHR{head_end}"
+"{head_form}-OBLG{head_end}" = "长圆形{head_form}-OBLG{head_end}"
+"{head_form}-OBLT{head_end}" = "扁球形{head_form}-OBLT{head_end}"
+"{head_form}-HOOK{head_end}" = "钩形{head_form}-HOOK{head_end}"
+"{head_form}-FLRE{head_end}" = "外扩形{head_form}-FLRE{head_end}"
+"{head_form}-CRST{head_end}" = "冠形{head_form}-CRST{head_end}"
+"{head_form}-CSNT{head_end}" = "新月形{head_form}-CSNT{head_end}"
+"{head_form}-FACE{head_end}" = "人面形{head_form}-FACE{head_end}"
+
+[[rulesets]]
+name = "head_form"
+[rulesets.rules]
+"BODY" = "连体盔 ID-BODY"
+"SKUL" = "贴颅盔 ID-SKUL"
+"FLAT" = "平顶盔 ID-FLAT"
+"TALL" = "高顶盔 ID-TALL"
+"BKWD" = "后伸盔 ID-BKWD"
+"FRWD" = "前伸盔 ID-FRWD"
+"BROD" = "宽盔 ID-BROD"
+
+[[rulesets]]
+name = "head_end"
+optional = true
+[rulesets.rules]
+"-STRT" = "-STRT（平直）"
+"-BKWD" = "-BKWD（后倾）"
+"-FRWD" = "-FRWD（前倾）"
+"-UPWD" = "-UPWD（上翘）"
+"-DNWD" = "-DNWD（下弯）"
+"-V-FRWD" = "-V-FRWD（叉形前倾）"
+"-V-BKWD" = "-V-BKWD（叉形后倾）"
+"-V-UPWD" = "-V-UPWD（叉形上翘）"
+"-V-DNWD" = "-V-DNWD（叉形下弯）"
+
+[[rulesets]]
+name = "face_model"
+[rulesets.rules]
+"VISOR-FULL" = "VISOR-FULL"
+"VISOR-HALF" = "VISOR-HALF"
+"VISOR-SLIT" = "VISOR-SLIT"
+"EYES-SMALL" = "EYES-SMALL"
+"EYES-LARGE" = "EYES-LARGE"
+"EYES-SLIT" = "EYES-SLIT"
+"BLANK-PERFORATED" = "BLANK-PERFORATED"
+"BLANK-SOLID" = "BLANK-SOLID"
+"BLANK-SENSORSYS" = "BLANK-SENSORSYS"
+
+[[rulesets]]
+name = "head_model"
+[rulesets.rules]
+"BODY-{shape}" = "BODY-{shape}"
+"SKUL-{shape}" = "SKUL-{shape}"
+"FLAT-{shape}" = "FLAT-{shape}"
+"TALL-{shape}-{direction}" = "TALL-{shape}-{direction}"
+"BKWD-{shape}-{direction}" = "BKWD-{shape}-{direction}"
+"FRWD-{shape}-{direction}" = "FRWD-{shape}-{direction}"
+"BROD-{shape}-STRT" = "BROD-{shape}-STRT"
+"BROD-{shape}-V-{direction}" = "BROD-{shape}-V-{direction}"
+
+[[rulesets]]
+name = "direction"
+[rulesets.rules]
+"STRT" = "STRT"
+"BKWD" = "BKWD"
+"FRWD" = "FRWD"
+"UPWD" = "UPWD"
+"DNWD" = "DNWD"

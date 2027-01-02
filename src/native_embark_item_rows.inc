@@ -16,6 +16,19 @@ static bool populate_native_builtin_bar_material(NativeTradeItemCaption &caption
 
 static bool read_embark_item_noun(uintptr_t address, NativeEmbarkListItem &item) {
     if (!native_history_copy_string(address, item.name) || item.name.empty()) return false;
+    // Craft choices use the solid adjective of this precise material RAW.
+    // The ID belongs to the material, not to the English noun or its dots.
+    if (item.material >= 0 && ((item.type >= 36 && item.type <= 43 && item.type != 39)
+            || item.type == 11 || item.type == 12 || item.type == 14 || item.type == 22 ||
+            item.type == 86)) {
+        std::string prefix, adjective;
+        NativeHistoryName owner;
+        bool possessive = false;
+        if (capture_native_history_material_parts(native_history_profile_base(),
+                item.material, item.material_index, 0, false, prefix, adjective, owner,
+                possessive, true) && !possessive && !adjective.empty())
+            item.material_adjective = prefix.empty() ? adjective : prefix + " " + adjective;
+    }
     if (item.type == 0 && item.material > 0 && item.material <= 18) {
         NativeTradeItemCaption bar;
         bar.type = item.type;
@@ -49,6 +62,7 @@ static void capture_embark_selected_name(NativeString *output, int16_t type, int
         uintptr_t slot = 0, object = 0;
         if (!native_history_copy(address - 0x4d8, slot) || !native_history_copy(slot, object) ||
                 !object || !read_embark_item_noun(address, item)) return;
+        item.record = object;
         if (!native_history_page_getter(object, 0x478, item.count)) {
             // A custom getter may have a non-leaf implementation. The native
             // renderer already saved its exact result in its quantity buffer.
@@ -77,6 +91,7 @@ static void capture_embark_choice_name(const void *choice, NativeString *output)
         struct Choice { int16_t type, subtype, material, padding; int32_t index; } record;
         if (!native_history_copy(reinterpret_cast<uintptr_t>(choice), record)) return;
         NativeEmbarkListItem item{record.type, record.subtype, record.material, record.index};
+        item.record = reinterpret_cast<uintptr_t>(choice);
         if (!read_embark_item_noun(reinterpret_cast<uintptr_t>(output), item)) return;
         pending = {output, g_embark_item_capture_epoch.load(std::memory_order_acquire), std::move(item)};
     } catch (...) {}

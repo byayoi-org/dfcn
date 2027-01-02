@@ -338,7 +338,7 @@ std::optional<std::string> Overlay::translate_announcement_speech_actor(
     // branch, even when that owner has no generated-name dictionary entry.
     if (const auto identity = native_unit_identity_source_target(value)) return identity;
     if (const auto body = translate_native_animation_label(value)) return body;
-    if (const auto unit = translate_ui_message_capture(value, true)) return unit;
+    if (const auto unit = translate_ui_message_capture(value, true, true)) return unit;
     // Without a live unit, 103a1d0 falls back to the historical figure's
     // complete EnglishName. A surname-only name or English title has no
     // native given-word mask, so it needs the same typed person renderer

@@ -615,6 +615,50 @@ void Overlay::append_native_info_panel_titles(std::vector<std::string> &rows,
                     draw.x < 0 || draw.x >= gps_->dimx || draw.y < 0 || draw.y >= gps_->dimy ||
                     (only_y >= 0 && draw.y != only_y) ||
                     draw.source.size() > static_cast<size_t>(gps_->dimx - draw.x)) continue;
+#ifdef _WIN32
+            if (draw.info_title_kind == NativeInfoTitleKind::ItemBuildingLocation) {
+                // Native ITEM selection, building holder and getName string
+                // were bound together at the call. The writer's right edge
+                // stops before View; neither pixels nor button text locate it.
+                if (!draw.address || draw.draw_epoch != captured_native_drawn_text_epoch() ||
+                        draw.draw_dimx != gps_->dimx || draw.draw_dimy != gps_->dimy ||
+                        draw.info_title_right > gps_->dimx ||
+                        draw.info_title_right < draw.x + static_cast<int>(draw.source.size())) continue;
+                const auto &full = draw.complete_source.empty() ? draw.source : draw.complete_source;
+                if (full.size() <= 3) continue;
+                const std::string_view building = std::string_view(full).substr(3);
+                std::optional<std::string> label;
+                if (!draw.info_title_authored_bytes) {
+                    label = exact_literal_translation(building);
+                    if (!label) label = translate_info_panel_title(NativeInfoTitleKind::Building, building);
+                }
+                if (!label) label = native_text_to_utf8(building);
+                const auto rule = history_semantic_templates_.find(full.substr(0, 3) + "{i}");
+                if (rule == history_semantic_templates_.end()) continue;
+                const std::vector<std::optional<std::string>> resolved{label};
+                const auto target = fill_template(rules_[rule->second], {std::string(building)},
+                    nullptr, nullptr, &resolved);
+                const int length = static_cast<int>(draw.source.size());
+                Match caption{draw.x, draw.y, length, kFortressItemCaptionRule, target, draw.source};
+                caption.layout_foreground_rgb = draw.foreground_rgb;
+                caption.layout_x = draw.x;
+                caption.layout_y = draw.y;
+                caption.layout_length = draw.info_title_right - draw.x;
+                caption.layout_clip_right = draw.info_title_right;
+                caption.layout_left = caption.layout_ellipsize = caption.layout_prepared = true;
+                caption.layout_line_height_pixels = gps_->tile_pixel_y;
+                std::erase_if(matches, [&](const Match &m) {
+                    return m.y == draw.y && m.x < draw.x + length && m.x + m.length > draw.x;
+                });
+                matches.push_back(std::move(caption));
+                std::fill_n(rows[draw.y].begin() + draw.x, length, ' ');
+                continue;
+            }
+            if (draw.info_title_kind == NativeInfoTitleKind::Terrain) {
+                append_native_terrain_draw(draw, rows, matches);
+                continue;
+            }
+#endif
             int end = draw.x + static_cast<int>(draw.source.size());
             bool button_clipped = false;
             if (rows[draw.y].compare(draw.x, draw.source.size(), draw.source) != 0) {

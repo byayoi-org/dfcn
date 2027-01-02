@@ -1,0 +1,19 @@
+base = "items::toy"
+
+[[rulesets]]
+name = "main"
+[rulesets.rules]
+"handheld game" = "掌上游戏机"
+"handheld games" = "掌上游戏机"
+"laptop" = "笔记本电脑"
+"laptops" = "笔记本电脑"
+"toy soldier" = "玩具士兵"
+"toy soldiers" = "玩具士兵"
+"toy gun" = "玩具枪"
+"toy guns" = "玩具枪"
+"toy sword" = "玩具剑"
+"toy swords" = "玩具剑"
+"holoscreen" = "全息屏"
+"holoscreens" = "全息屏"
+"VR rig" = "虚拟现实设备"
+"VR rigs" = "虚拟现实设备"

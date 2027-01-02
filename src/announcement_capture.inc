@@ -88,6 +88,9 @@ struct NativeAnnouncementParagraph {
     // speculative history jobs replacing their own worker-input publication.
     std::vector<std::pair<int, std::shared_ptr<const NativeAnnouncementLogTranslationResult>>>
         report_translations;
+    // Conversation history has a separate wrapped-row vector, even when the
+    // same parent is also present in the timed announcement popup.
+    std::optional<int> conversation_y;
 };
 static void native_notification_bind_report_documents(
     std::vector<NativeAnnouncementParagraph> &paragraphs);

@@ -38,10 +38,12 @@
             return row.find(heading) != std::string::npos ||
                 exposed_row.find(heading) != std::string::npos;
         };
+#ifndef _WIN32
         if (your_animals_y < 0 && contains_heading("Your Animals"))
             your_animals_y = y;
         if (available_animals_y < 0 && contains_heading("Available Animals"))
             available_animals_y = y;
+#endif
         if (adventure_pets_y < 0 && contains_heading("Mount and pets"))
             adventure_pets_y = y;
         if (adventure_points_y < 0 &&
@@ -144,17 +146,6 @@
                     const auto quantity = embark_item_quantity_prefix(name);
                     if (!quantity.empty()) name = trim_view(name.substr(quantity.size()));
                     std::optional<std::string> target;
-#ifdef _WIN32
-                    if (embark_animals) {
-                        if (const auto *choice = native_embark_animal_choice(gps_, cost.start >= divider_x, y)) {
-                            auto noun = name;
-                            const auto sex = take_unit_sex_suffix(noun);
-                            target = translate_caste_juvenile(noun, choice->race, choice->caste,
-                                choice->profession, true);
-                            if (target) *target += sex;
-                        }
-                    }
-#endif
                     if (!target) target = translate_creature_label(name);
                     if (!target || target->empty()) continue;
                     // Blank inter-field cells have no font-half metadata.

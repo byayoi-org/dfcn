@@ -27,9 +27,31 @@ static void bind_native_drawn_text_frame(const graphicst &graphics) {
                 row.draw_dimx != graphics.dimx || row.draw_dimy != graphics.dimy ||
                 row.y < 0 || row.y >= graphics.dimy || row.source.empty()) return;
 #ifdef _WIN32
-        if (row.mission_roster_owner.screen) {
+        if (row.adventure_setup_writer || row.conversation_writer != ConversationWriter::None ||
+                row.adventure_inventory_role != NativeAdventureInventoryRole::None) {
+            // The native renderer owns the caption. Rotating buffers change
+            // the plane address, not the retained text object's identity.
+            if (!row.top_layer && row.address && row.draw_epoch == g_native_drawn_text_epoch) {
+                row.draw_grid = grid;
+                changed = true;
+            }
+            return;
+        }
+        if (row.info_title_kind == NativeInfoTitleKind::Terrain ||
+                row.info_title_kind == NativeInfoTitleKind::ItemBuildingLocation ||
+                row.civilization_owner.first || native_world_artifact_writer(row.native_caller) ||
+                row.map_hover.kind == NativeMapHoverKind::Terrain) {
+            // A current native submit survives display-buffer rotation;
+            // a stale record must never be revived by matching its letters.
+            if (row.draw_epoch == g_native_drawn_text_epoch && row.address && row.draw_clip) {
+                row.draw_grid = grid;
+                changed = true;
+            }
+            return;
+        }
+        if (row.mission_roster_owner.screen || row.embark_site_owner || row.embark_skill || row.embark_field) {
             // Presentation rotates the backing buffer. Roster ownership is
-            // revalidated against the world viewscreen and mission at layout.
+            // revalidated at layout, as is the choose-start panel owner.
             row.draw_grid = grid;
             changed = true;
             return;

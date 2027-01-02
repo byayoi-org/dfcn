@@ -1,0 +1,20 @@
+base = "plants::growth"
+
+[[rulesets]]
+name = "singular"
+[rulesets.rules]
+"firewall-1 datachip" = "一级防火墙数据芯片"
+"firewall-2 datachip" = "二级防火墙数据芯片"
+"firewall-3 datachip" = "三级防火墙数据芯片"
+
+[[rulesets]]
+name = "plural"
+[rulesets.rules]
+# GROWTH_NAME 的 STP 展开为 datachips。地形的生长物列表只查复数入口，
+# 因而这里也接受原生对象提供的完整单数名，而非把 STP 当作物名。
+"firewall-1 datachip" = "一级防火墙数据芯片"
+"firewall-2 datachip" = "二级防火墙数据芯片"
+"firewall-3 datachip" = "三级防火墙数据芯片"
+"firewall-1 datachips" = "一级防火墙数据芯片"
+"firewall-2 datachips" = "二级防火墙数据芯片"
+"firewall-3 datachips" = "三级防火墙数据芯片"

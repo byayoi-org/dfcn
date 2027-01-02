@@ -1,0 +1,12 @@
+base = "items::rock"
+
+# SHARP_ROCK 是发射物的底层物品类别，ID-EC 弹体并非石子。
+[[rulesets]]
+[rulesets.rules]
+"small {::items::the_long_night::sharp_round} rock" = "{::items::the_long_night::sharp_round}"
+"{::items::the_long_night::sharp_round} rock" = "{::items::the_long_night::sharp_round}"
+
+[[rulesets]]
+name = "knapped"
+[rulesets.rules]
+"{sharp_caption} {::items::the_long_night::sharp_round} rock" = "{sharp_caption}{::items::the_long_night::sharp_round}"

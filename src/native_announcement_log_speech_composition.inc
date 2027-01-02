@@ -44,7 +44,7 @@ std::optional<std::string> Overlay::compose_native_announcement_log_speech(
             // Only the formatter snapshot whose complete source rebuilt this
             // heading owns its selected appearance/role/title. A generic Full
             // snapshot is not the movement-reference caption used by speech.
-            if (speech.header_complete && identity)
+            if (identity)
                 if (auto target = translate_native_unit_identity(*identity)) return target;
             return translate_announcement_speech_actor(caption);
         };
@@ -57,6 +57,13 @@ std::optional<std::string> Overlay::compose_native_announcement_log_speech(
                 recipient = speech.recipient_source.empty()
                     ? exact_literal_translation("Announcement speech: unnamed recipient")
                     : actor(speech.recipient_caption_identity, speech.recipient_source);
+        } else if (const auto &replayed = document.speech_header; replayed &&
+                replayed->body_offset == speech.header_source.size()) {
+            // Header and body token capture are independent. A replayed
+            // caption owns the actual selected name even if the body has
+            // every TEXT_SET token but the live name hook missed this turn.
+            speaker = replayed->player ? exact_literal_translation("you")
+                : actor(replayed->speaker, header.substr(0, header.size() - 1));
         } else {
             // Historical-figure and uncaptured formatter branches retain the
             // complete compatibility grammar, bounded by the wrapper's known

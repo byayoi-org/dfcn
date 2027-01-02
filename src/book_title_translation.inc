@@ -132,20 +132,51 @@ struct BookTitleChoice {
     }
 };
 
+// A mod TEXT_SET can put a fixed label before [NAME]. Keep the entire
+// subject (including any later colons) and only accept a registered label.
+struct BookLogTitle {
+    std::string label;
+    std::string_view subject;
+};
+
+static std::optional<BookLogTitle> split_book_log_title(std::string_view title) {
+    const auto separator = title.find(':');
+    if (separator == std::string_view::npos || title.ends_with("...") ||
+            !RULESETS.has_rules("::legends_interactions::log_prefix")) return std::nullopt;
+    auto prefix = normalize_utterance(title.substr(0, separator + 1));
+    const auto subject = trim_view(title.substr(separator + 1));
+    if (subject.empty() || subject.starts_with(prefix)) return std::nullopt;
+    auto label = RULESETS.compose_bound_rule("::legends_interactions::log_prefix", prefix);
+    if (!label) {
+        capitalize_native_history_original_name(prefix);
+        label = RULESETS.compose_bound_rule("::legends_interactions::log_prefix", prefix);
+    }
+    if (!label || label->empty()) return std::nullopt;
+    return BookLogTitle{std::move(*label), subject};
+}
+
+static bool book_log_figure_matches(const NativeHistoryName &name, std::string_view subject) {
+    if (!name.has_name) return false;
+    const auto key = lower_native_name(normalize_utterance(subject));
+    if (!name.native_name.empty() && lower_native_name(normalize_utterance(name.native_name)) == key)
+        return true;
+    const auto english = reconstruct_site_english_name(name);
+    return english && lower_native_name(normalize_utterance(*english)) == key;
+}
+
 std::optional<std::string> Overlay::translate_book_record(
         const BookTitleContext &book, unsigned depth) const {
     using Choice = BookTitleChoice;
     using Text = std::optional<std::string>;
-    if (!book_titles_ || book.title.empty() || book.provider == "clear") return std::nullopt;
+    if (!book_titles_ || book.title.empty()) return std::nullopt;
+    if (config_.compositional_rules && book.log_figure) {
+        if (const auto log = split_book_log_title(book.title))
+            if (auto person = translate_history_name(*book.log_figure, true); person && !person->empty())
+                return log->label + *person;
+    }
     const auto &catalog = *book_titles_;
     const auto &route = book.provider;
     const bool unknown = route == "unknown";
-    const char set = route == "interaction" ? 'I' : book_template_set(book.type);
-    if (set == '-') return std::nullopt;
-    const auto lexical_rank = [&](std::string_view source) {
-        if (!unknown) return Choice::Reference;
-        return ordinary_book_source(book.type, source) ? Choice::Genre : Choice::Lexical;
-    };
     const auto scoped = [&](std::string_view scope, std::string_view src) -> Text {
         const auto it = legends_terms_ci_.find(std::string(scope) + lower(std::string(src)));
         if (it != legends_terms_ci_.end() && !it->second.empty()) return it->second;
@@ -159,6 +190,116 @@ std::optional<std::string> Overlay::translate_book_record(
             return preferred;
         if (it->second.size() == 1 && !it->second.front().empty()) return it->second.front();
         return std::nullopt;
+    };
+    // A TEXT_SET can add a fixed log prefix to the ordinary title slots.
+    // Keep the original work's provider, IDs and object name when resolving
+    // the body; it may be a specific person/site or an interaction secret.
+    if (depth < 8 && config_.compositional_rules) {
+        if (const auto log = split_book_log_title(book.title)) {
+            BookTitleContext body = book;
+            body.log_figure.reset();
+            const bool art = template_literal_at(book.title, 0, "Personal Log:", true);
+            // BOOK_ART can draw an unreferenced WORD for [NAME], even
+            // when the content itself is about an event or a value. The
+            // mod adds political nouns to the vanilla language vocabulary.
+            const auto log_noun = [&](std::string_view raw) -> Text {
+                if (auto noun = word(raw, false)) return noun;
+                return generated_name_term("::generated_names::polity", raw);
+            };
+            const auto name = [&](std::string_view raw) -> Text {
+                if (raw.empty()) return std::nullopt;
+                if (route == "figure" && book_log_figure_matches(book.object_name, raw))
+                    if (auto person = translate_history_name(book.object_name, true);
+                            person && !person->empty()) return person;
+                // A figure or event may supply its species rather than the
+                // person's name. The full RAW grammar owns the ID, including
+                // zeroes and variant suffixes; only the article is external.
+                auto bare = raw;
+                if (template_literal_at(bare, 0, "the ", true)) bare.remove_prefix(4);
+                if (auto caste = legends_raw_field(bare, "::creatures::name::the_long_night::coded"))
+                    return caste;
+                if (unknown || route == "interaction" || route == "knowledge")
+                    if (auto title = legends_raw_field(raw, "::legends_interactions::secret"))
+                        return title;
+                if (art && (book.label.empty() ||
+                        lower_native_name(book.label) != lower_native_name(std::string(raw))))
+                    if (auto noun = log_noun(raw)) return noun;
+                body.title.assign(raw);
+                if (auto title = translate_book_record(body, depth + 1)) return title;
+                if ((unknown || route == "figure" || route == "none" ||
+                        (route == "event" && book_event_delegate(catalog, book.event_type, "figure"))) &&
+                        raw.find(' ') != std::string_view::npos && !raw.starts_with("The "))
+                    if (auto person = translate_english_character_name(raw);
+                            translation_complete_with_native_nicknames(person, raw))
+                        return person;
+                return std::nullopt;
+            };
+            const auto text = log->subject;
+            // BOOK_ART (objects/text/text_book_art.txt) also draws words
+            // independent of written_content.refs. A noun such as Hide is a
+            // language WORD here, not the command and not the book's author.
+            if (art) {
+                if (auto phrase = scoped("book title phrase: ", text)) return log->label + *phrase;
+                if (auto pronoun = book_pronoun(text); !pronoun.empty())
+                    return log->label + std::string(pronoun);
+                if (auto adj = word(text, true)) return log->label + *adj;
+                // Do not split an arbitrary title at "and". One side must
+                // be a complete PHRASE or a typed [ADJ] [NOUN] / [NOUN].
+                for (size_t at = text.find_first_of(" :"); at != text.npos;
+                        at = text.find_first_of(" :", at + 1)) {
+                    const bool colon = template_literal_at(text, at, ": ", false);
+                    if (!colon && !template_literal_at(text, at, " and ", true)) continue;
+                    const auto left = text.substr(0, at), right = text.substr(at + (colon ? 2 : 5));
+                    if (auto phrase = scoped("book title phrase: ", right))
+                        if (auto subject = name(left))
+                            return log->label + *subject + (colon ? "：" : "与") + *phrase;
+                    if (colon) continue;
+                    auto noun = log_noun(left);
+                    const auto space = left.find(' ');
+                    if (!noun && space != left.npos) {
+                        const auto adj = word(left.substr(0, space), true);
+                        const auto base = log_noun(left.substr(space + 1));
+                        if (adj && base)
+                            noun = render_book_title_pattern("{M}{N}", {}, *base, *adj, {}, {}, {});
+                    }
+                    if (noun)
+                        if (auto subject = name(right)) return log->label + *noun + "与" + *subject;
+                }
+                // [ADJ] [NO_ART_NAME] and the delimiterless [NAME][ADJ].
+                const auto space = text.find(' ');
+                if (space != text.npos)
+                    if (auto adj = word(text.substr(0, space), true))
+                        if (auto subject = name(text.substr(space + 1)))
+                            return log->label + render_book_title_pattern(
+                                "{M}{S}", *subject, {}, *adj, {}, {}, {});
+                Choice joined;
+                const auto last = text.rfind(' ');
+                for (size_t at = last == text.npos ? 1 : last + 2; at < text.size(); ++at) {
+                    const auto adj = word(text.substr(at), true);
+                    if (!adj) continue;
+                    const auto left = text.substr(0, at);
+                    // A shorter suffix, e.g. "forsaken" inside
+                    // "God-forsaken", is not evidence for a new name.
+                    auto subject = log_noun(left);
+                    if (!subject && (book_log_figure_matches(book.object_name, left) ||
+                            (!book.label.empty() && lower_native_name(book.label) ==
+                                lower_native_name(std::string(left))) || left.find(" ID-") != left.npos))
+                        subject = name(left);
+                    if (subject) joined.add(Choice::Lexical, render_book_title_pattern(
+                        "{M}{S}", *subject, {}, *adj, {}, {}, {}));
+                }
+                if (joined.answer) return log->label + *joined.answer;
+            }
+            if (auto subject = name(text)) return log->label + *subject;
+            return std::nullopt;
+        }
+    }
+    if (route == "clear") return std::nullopt;
+    const char set = route == "interaction" ? 'I' : book_template_set(book.type);
+    if (set == '-') return std::nullopt;
+    const auto lexical_rank = [&](std::string_view source) {
+        if (!unknown) return Choice::Reference;
+        return ordinary_book_source(book.type, source) ? Choice::Genre : Choice::Lexical;
     };
     const auto term_zh = [&](const BookTitleTerm &term) -> Text {
         if (term.provider == "sphere") {
@@ -404,7 +545,10 @@ std::optional<std::string> Overlay::translate_known_book_title(
 
 std::optional<std::string> Overlay::resolve_book_title(std::string_view value,
         unsigned depth, int32_t work_id, int32_t type, bool ascii, bool known_only) const {
-    if (!book_titles_ || value.empty() || value.ends_with("...") || depth >= 8)
+    // A clipped label is not a title. With a producer-owned ID we can read
+    // written_content.title directly; never complete a title by its prefix.
+    const bool clipped = value.ends_with("...");
+    if (!book_titles_ || value.empty() || (clipped && work_id < 0) || depth >= 8)
         return std::nullopt;
     // A report worker may only consume an owned translation. Have the same
     // world-side resolver handle the work's references and any quoted works.
@@ -431,7 +575,7 @@ std::optional<std::string> Overlay::resolve_book_title(std::string_view value,
             if (!translation_cpu_only_)
                 records = native_book_title_contexts(value, work_id, ascii, type);
             if (records.empty()) {
-                if (known_only) return std::nullopt;
+                if (known_only || clipped) return std::nullopt;
                 auto &text = records.emplace_back();
                 text.work_id = work_id;
                 text.type = type;

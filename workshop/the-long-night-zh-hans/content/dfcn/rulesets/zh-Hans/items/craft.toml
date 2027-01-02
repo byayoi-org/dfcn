@@ -1,0 +1,20 @@
+base = "items::craft"
+
+# 使用各品类的名词表，不在此处再次解析材料、容器内容或整个物品。
+[[rulesets]]
+name = "noun"
+[rulesets.rules]
+"{::items::figurine::main}" = "{::items::figurine::main}"
+"{::items::amulet::main}" = "{::items::amulet::main}"
+"{::items::scepter::main}" = "{::items::scepter::main}"
+"{::items::crown::main}" = "{::items::crown::main}"
+"{::items::ring::main}" = "{::items::ring::main}"
+"{::items::earring::main}" = "{::items::earring::main}"
+"{::items::bracelet::main}" = "{::items::bracelet::main}"
+"{::items::goblet::main}" = "{::items::goblet::main}"
+"{::items::flask::main}" = "{::items::flask::main}"
+"{::items::die::main}" = "{::items::die::main}"
+"{::items::toy::main}" = "{::items::toy::main}"
+"{::items::statue::main}" = "{::items::statue::main}"
+"{::items::bookbinding::main}" = "{::items::bookbinding::main}"
+"{::items::scrollroller::main}" = "{::items::scrollroller::main}"

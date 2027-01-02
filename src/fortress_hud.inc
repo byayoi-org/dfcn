@@ -283,6 +283,9 @@ void Overlay::layout_fortress_text_rows(SDL_Renderer *renderer,
     for (size_t i = 0; i < rows.size(); ++i) {
         const auto &row = rows[i];
         if (row.empty()) return;
+        // Chooser columns are bounded by the original report or civilization
+        // control, not by the next painted glyph (which may even be terrain).
+        if (row.front()->native_embark_panel) continue;
         // This box was validated against the native draw and all exposed
         // skin/field bytes. Tooltip text is NOT a new background column.
         const auto &box = row.front()->native_picture_caption_box;

@@ -579,6 +579,17 @@ std::optional<std::string> Overlay::translate_announcement_combat(
             return result;
         };
         if (scope.starts_with("$")) input = original;
+        // These are complete, typed report fields. Reuse the same mod
+        // vocabulary as the ability menu and the native material supplier;
+        // do not send an arbitrary report sentence through the menu parser.
+        if (scope == "$catalog-ability" || scope == "$catalog-material") {
+            const auto *grammar = scope == "$catalog-ability"
+                ? "::announcements::ability" : "::announcements::material";
+            if (!RULESETS.has_rules(grammar)) return finish(std::nullopt);
+            std::vector<size_t> offsets;
+            return finish(RULESETS.translate_with_origins(
+                native_text_to_utf8(normalize_utterance(input)), grammar, offsets));
+        }
         if (scope == "actor" && g_native_announcement_log_translation_document &&
                 !native_announcement_log_item_field_active()) {
             const auto &document = *g_native_announcement_log_translation_document;

@@ -1,3 +1,59 @@
+#ifdef _WIN32
+// The artifact tab advances the title and status writers together. Its
+// parallel rumor vector belongs to the visible list, not artifact.storage_site.
+static bool capture_native_world_artifact_record(uintptr_t panel, int offset,
+        int capacity, NativeWorldArtifactRecord &record) {
+    if (!panel || offset < 0 || offset >= capacity) return false;
+    dfhack_require_world_read();
+    const auto base = native_history_profile_base();
+    const auto field = [&](std::string_view member, size_t size) {
+        return native_history_object_member(panel, "viewscreen_worldst", member, size);
+    };
+    int32_t scroll = 0;
+    NativeBorrowedVector<uintptr_t> artifacts, rumors;
+    if (!base || !native_history_copy(field("scroll_position_artifacts", sizeof(scroll)), scroll) ||
+            !native_history_read_vector(field("artifact", sizeof(artifacts)), artifacts) ||
+            !native_history_read_vector(field("artifact_arl", sizeof(rumors)), rumors) ||
+            artifacts.size() > INT32_MAX) return false;
+    const int count = static_cast<int>(artifacts.size());
+    const int first = std::clamp<int>(scroll, 0, std::max(0, count - capacity));
+    const size_t index = static_cast<size_t>(first + offset);
+    const uintptr_t artifact = native_history_vector_at(artifacts, index);
+    struct {
+        uintptr_t artifact;
+        int32_t site, structure, holder, region, layer;
+    } location{};
+    if (!artifact || !native_history_copy(native_history_vector_at(rumors, index), location) ||
+            location.artifact != artifact) return false;
+
+    record.columns = count > capacity ? 50 : 52;
+    record.status_writer = native_world_report_writer(location.holder != -1 ? 0x1d4cf4 :
+        location.site != -1 ? 0x1d4dd8 : location.region != -1 ? 0x1d4ebc :
+        location.layer != -1 ? 0x1d4fa0 : 0x1d4fd7);
+    const auto title = native_history_object_field(artifact, "artifact_record", 8);
+    if (!title || !capture_native_history_name(base, title, record.title)) return false;
+    if (location.holder != -1) {
+        bool read = false;
+        const auto figure = native_history_find_subject(base, NativeHistoryObjectKind::Figure,
+            location.holder, &read);
+        if (!figure && !read) return false;
+        if (figure) {
+            auto &holder = record.holder.emplace();
+            holder.id = location.holder;
+            const auto address = native_history_object_field(figure, "historical_figure", 0x38);
+            if (!address || !capture_native_history_name(base, address, holder.name) ||
+                    !capture_native_history_species(base, figure, holder.species, &record.curse))
+                return false;
+            if (holder.name.has_name && holder.name.first_name.empty())
+                capture_native_history_original_name(base, address, holder.name.native_name);
+        }
+    }
+    int32_t current = -1;
+    return native_history_copy(field("scroll_position_artifacts", sizeof(current)), current) &&
+        current == scroll && native_world_report_panel(7) == panel;
+}
+#endif
+
 // viewscreen_worldst::render indexes artifact and artifact_arl with the
 // same clamped scroll position. An artifact's own storage_site predates
 // rumor updates and can describe a different place from the displayed row.
@@ -41,9 +97,10 @@ static bool native_world_artifact_row_place(int row_offset, int panel_height,
 }
 
 // Read-only access to the native world-map artifact paragraph cache. The
-// caller must prove the current hover frame and match its visible text before
-// using any of these owned lines; a cached paragraph alone does not own UI.
-static std::optional<std::vector<std::string>> native_world_artifact_description_lines() {
+// caller binds the writer to the retained NativeString objects: a cached
+// paragraph alone does not own UI.
+static std::optional<std::vector<std::string>> native_world_artifact_description_lines(
+        std::vector<uintptr_t> *addresses) {
     const uintptr_t base = native_history_profile_base();
     if (!base) return std::nullopt;
     const auto current_screen = [&]() -> uintptr_t {
@@ -111,5 +168,6 @@ static std::optional<std::vector<std::string>> native_world_artifact_description
             !native_history_copy(lines_field, current_lines) ||
             current_lines.begin != native_lines.begin || current_lines.end != native_lines.end ||
             current_lines.capacity != native_lines.capacity) return std::nullopt;
+    if (addresses) *addresses = std::move(pointers);
     return lines;
 }

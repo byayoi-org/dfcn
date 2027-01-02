@@ -25,6 +25,8 @@ Real Book 汉化包翻译阅读界面、书名、文体和生成的书籍正文�
 
 石材着色汉化包翻译地面、楼梯、斜坡和土层的着色设置、边缘模式、混色方式及命令提示。原模组需要 DFHack。[包内说明](stone-tint-zh-hans/content/README.zh-CN.md)
 
+**本地扩展：[长夜（The Long Night）](the-long-night-zh-hans/content/README.zh-CN.md)**。配合[原模组](https://steamcommunity.com/sharedfiles/filedetails/?id=2898804695)、DFHack 和 DFCN 使用，仅支持 ASCII 显示。翻译传奇模式的历史事件与文明简介、编年史政权名、动态聚落名与河流名、选址资源、巨构体提取率、嬗变程序效果、生物档案、冒险对话、带型号的装备、制造蓝图、种姓、职业及动态战报。未发布到创意工坊。
+
 其余 15 个汉化数据包已下架（设为私密），本地资源与源码目录保留。[mod汉化扩展数据合集](https://steamcommunity.com/sharedfiles/filedetails/?id=3815793930)也已设为私密。以下链接仅保留发布记录。
 
 | 原模组 | 汉化数据状态 |

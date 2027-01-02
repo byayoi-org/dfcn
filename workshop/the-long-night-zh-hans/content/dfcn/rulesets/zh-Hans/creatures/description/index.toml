@@ -1,0 +1,20 @@
+base = "creatures::description"
+
+# 仅在生物档案中识别分栏符，不占用一般界面、姓名或物品的匹配域。
+[[rulesets]]
+[rulesets.rules]
+"{the_long_night}" = "{the_long_night}"
+
+[[rulesets]]
+name = "separator"
+[rulesets.rules]
+"_______________________________________________________ _______________" = " "
+"______________________________________________________________________" = " "
+
+# 只续接已识别的分栏。原模组会把各个部件直接拼成一段，句间不一定有空格。
+[[rulesets]]
+name = "fragment"
+[rulesets.rules]
+"{the_long_night::form}" = "{the_long_night::form}"
+"{the_long_night::type::variant}" = "{the_long_night::type::variant}"
+"{the_long_night::origin}" = "{the_long_night::origin}"

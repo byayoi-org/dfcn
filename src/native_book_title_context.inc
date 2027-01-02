@@ -168,6 +168,52 @@ static void native_book_title_primary(uintptr_t work, BookTitleContext &book) {
     native_book_title_label(book);
 }
 
+static std::optional<NativeHistoryEventData> snapshot_native_history_event(
+        const void *event, const void *context);
+
+// In a log about a previous event the title generator can use a participant's
+// name. The current event (loss, recovery, etc.) need not mention that person.
+// Resolve only IDs owned by this work. Do not search the world by spelling
+// or carry a rendered name from an earlier page/world.
+static void native_book_log_subject(uintptr_t work, BookTitleContext &book) {
+    if (book.provider != "event" && book.provider != "unknown" &&
+            book.provider != "none" && book.provider != "clear") return;
+    const auto log = split_book_log_title(book.title);
+    if (!log) return;
+    const auto base = native_history_profile_base();
+    if (!base) return;
+    std::set<int32_t> figures;
+    int32_t author = -1;
+    if (native_history_copy(native_history_object_member(work, "written_content",
+            "author", sizeof(author)), author) && author >= 0) figures.insert(author);
+    if (book.provider == "event" && book.id >= 0) {
+        uintptr_t object = 0;
+        if (native_history_find_structure_id(native_history_global(0x24f9cb8),
+                0x20, book.id, object) && object) {
+            const auto event = snapshot_native_history_event(reinterpret_cast<const void *>(object), nullptr);
+            if (event && !event->fields.contains("snapshot.incomplete")) {
+                if (event->actor_id >= 0) figures.insert(event->actor_id);
+                for (const auto &[kind, id] : event->references)
+                    if (kind == NativeHistoryObjectKind::Figure && id >= 0) figures.insert(id);
+            }
+        }
+    }
+    for (const int32_t id : figures) {
+        const auto figure = native_history_find_subject(base, NativeHistoryObjectKind::Figure, id);
+        NativeHistoryName name;
+        if (!figure || !capture_native_history_name(base, figure + 0x38, name) || !name.has_name)
+            continue;
+        if (name.first_name.empty())
+            capture_native_history_original_name(base, figure + 0x38, name.native_name);
+        if (!book_log_figure_matches(name, log->subject)) continue;
+        if (book.log_figure) {
+            book.log_figure.reset(); // Two different IDs with the same displayed name.
+            return;
+        }
+        book.log_figure = std::make_shared<const NativeHistoryName>(std::move(name));
+    }
+}
+
 // A caption may be capitalized by the list or projected to ASCII by DFHack.
 // Index only complete titles and keep every matching position. Positions are
 // re-read from the live vector. No work pointer or borrowed string is cached.
@@ -258,6 +304,7 @@ static std::vector<BookTitleContext> native_book_title_contexts(
             }
         }
         native_book_title_primary(work, book);
+        native_book_log_subject(work, book);
         result.push_back(std::move(book));
         return true;
     };
@@ -322,4 +369,28 @@ static std::vector<BookTitleContext> native_book_title_contexts(
     NativeBorrowedVector<uintptr_t> current;
     if (identify(current) != stamp) { index = {}; return {}; }
     return result;
+}
+
+// The primary reference describes the subject of a work, not its author.
+// Follow written_content.author separately for the authoring-event caption.
+// Only return owned data from a work that still has the selected title.
+static std::optional<NativeHistorySubject> native_written_author_reference(
+        const BookTitleContext &book) {
+    const auto base = native_history_profile_base();
+    uintptr_t work = 0;
+    std::string title;
+    NativeHistorySubject author;
+    if (!base || book.work_id < 0 || !native_history_find_structure_id(
+            native_history_global(0x24e7cb8), 0, book.work_id, work) || !work ||
+            !native_history_copy_string(native_history_object_member(work, "written_content",
+                "title", sizeof(NativeString)), title) || title != book.title ||
+            !native_history_copy(native_history_object_member(work, "written_content",
+                "author", sizeof(author.id)), author.id) || author.id < 0) return std::nullopt;
+    const auto figure = native_history_find_subject(base, NativeHistoryObjectKind::Figure, author.id);
+    if (!figure || !capture_native_history_name(base, figure + 0x38, author.name) ||
+            !author.name.has_name || !capture_native_history_species(base, figure, author.species))
+        return std::nullopt;
+    if (author.name.first_name.empty())
+        capture_native_history_original_name(base, figure + 0x38, author.name.native_name);
+    return author;
 }

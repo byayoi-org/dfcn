@@ -178,6 +178,31 @@ static std::string native_unit_identity_cache_key(const NativeUnitIdentity &unit
 static std::optional<std::string> native_announcement_log_worker_unit_target(
     const NativeUnitIdentity &unit);
 
+// OriginalName can contain language roots contributed by a mod and absent
+// from the static WORD index. Only use the visible groups inside an already
+// established OriginalName field, never a role, nickname or EnglishName.
+template<class RenderWord>
+static std::optional<std::string> native_person_group_pronunciation(
+        std::string_view source, RenderWord render_word) {
+    std::istringstream input{std::string(source)};
+    std::string group, result;
+    size_t count = 0;
+    while (input >> group) {
+        const unsigned char first = group.front();
+        if (++count > 4 || (!(first >= 'A' && first <= 'Z') &&
+                !is_cp437_latin_letter_byte(first)) ||
+                !std::all_of(group.begin(), group.end(), [](unsigned char ch) {
+                    return (ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z') ||
+                        is_cp437_latin_letter_byte(ch) || ch == '-' || ch == '\'';
+                })) return std::nullopt;
+        const auto translated = render_word(group);
+        if (translated.empty()) return std::nullopt;
+        if (!result.empty()) result += "·";
+        result += translated;
+    }
+    return result.empty() ? std::nullopt : std::optional<std::string>(std::move(result));
+}
+
 std::optional<std::string> Overlay::translate_native_unit_identity(
         const NativeUnitIdentity &unit) const {
     NativeUnitIdentityRenderScope rendering;
@@ -372,6 +397,7 @@ std::optional<std::string> Overlay::translate_native_unit_identity(
                     break;
                 }
                 case NativeUnitReferencePartKind::Role:
+                    if (!result.empty() && ascii_word_byte(result.back())) result += ' ';
                     if (!unit.custom_profession.empty()) {
                         const auto custom = exact_literal_translation(
                             "Unit custom profession: " + unit.custom_profession);
@@ -597,6 +623,8 @@ std::optional<std::string> Overlay::translate_native_unit_identity(
                 if (!value)
                     value = translate_procedural_fragment(unit.native_name, true, false, {},
                         ProceduralFragmentContext::native_person_name);
+                if (!value && !config_.native_language_original && unit.name.nickname.empty())
+                    value = native_person_group_pronunciation(unit.native_name, phonetic_word);
             }
             // A numbered creature label can also lack both a language and WORDs.
             else if (unit.name.nickname.empty() &&

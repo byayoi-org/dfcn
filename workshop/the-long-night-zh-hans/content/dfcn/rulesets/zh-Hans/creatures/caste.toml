@@ -1,0 +1,25 @@
+base = "creatures::caste"
+
+[[rulesets]]
+name = "singular"
+[rulesets.rules]
+"{::creatures::name::the_long_night::singular}" = "{::creatures::name::the_long_night::singular}"
+
+[[rulesets]]
+name = "plural"
+[rulesets.rules]
+"{::creatures::name::the_long_night::plural}" = "{::creatures::name::the_long_night::plural}"
+
+# DFCN's ordinary whole-label resolver uses static RAW names. The generated
+# names have a bounded grammar of their own, with no free-text name captures.
+[[rulesets]]
+name = "name"
+[rulesets.rules]
+"{name::prefix}{name::purpose}{::creatures::name::the_long_night::coded}{name::tailfix}" = "{name::prefix}{name::purpose}{::creatures::name::the_long_night::coded}{name::tailfix}"
+"{name::prefix}{::creatures::name::the_long_night::coded}{name::tailfix}" = "{name::prefix}{::creatures::name::the_long_night::coded}{name::tailfix}"
+"male {::creatures::name::the_long_night::coded}" = "{::creatures::name::the_long_night::coded}（♂）"
+"female {::creatures::name::the_long_night::coded}" = "{::creatures::name::the_long_night::coded}（♀）"
+"{::creatures::name::the_long_night::coded} child" = "{::creatures::name::the_long_night::coded}幼体"
+"{::creatures::name::the_long_night::coded} baby" = "{::creatures::name::the_long_night::coded}幼崽"
+"{::creatures::name::the_long_night::coded} corpse" = "{::creatures::name::the_long_night::coded}的尸体"
+"were{::creatures::name::the_long_night::coded}" = "兽化{::creatures::name::the_long_night::coded}"

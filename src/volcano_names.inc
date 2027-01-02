@@ -266,11 +266,16 @@ std::string Overlay::translate_volcano_text(std::string_view source,
         // The native draw supplies its actual peak, not a text-based lookup.
         // Its slots remain authoritative when the display string is clipped.
         if (const auto localized = localize_volcano_name(*identity)) return *localized;
+        if (complete && identity->type == 19)
+            if (auto target = translate_extension_heading(*complete, "::generated_names::volcano"))
+                return *target;
         // A known identity cannot be replaced by another surface analysis.
         return native_text_to_utf8(complete ? std::string_view(*complete) : source);
     }
     if (source.empty()) return {};
     if (const auto parsed = volcano_names_.resolve_surface(source))
         if (const auto localized = localize_volcano_name(*parsed)) return *localized;
+    if (auto target = translate_extension_heading(source, "::generated_names::volcano"))
+        return *target;
     return native_text_to_utf8(source);
 }

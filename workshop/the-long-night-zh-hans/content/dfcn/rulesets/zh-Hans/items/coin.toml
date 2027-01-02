@@ -1,0 +1,8 @@
+base = "items::coin"
+
+# 铸币名称使用 CURRENCY 材料的 STATE_ADJ，指币材本身而非装备外壳。
+# 仅扩展币材槽，发行者、纪年、币名和堆叠数量仍由通用硬币语法处理。
+[[rulesets]]
+name = "^0"
+[rulesets.rules]
+"{::materials::resource_detail::product}" = "{::materials::resource_detail::product}"

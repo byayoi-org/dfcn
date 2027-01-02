@@ -6,6 +6,9 @@ struct NativeBurrowPanel {
     uintptr_t name_slot = 0x26f0;
     uintptr_t selector = 0;
     uintptr_t selector_writer = 0;
+    uintptr_t symbol = 0;
+    uintptr_t foreground_writer = 0;
+    uintptr_t background_writer = 0;
 };
 
 static const NativeBurrowPanel &native_burrow_panel() {
@@ -17,9 +20,11 @@ static const NativeBurrowPanel &native_burrow_panel() {
         if (native_pe_expanded_ui()) {
             if (native_pe_classic())
                 return {base + 0x3f94e9, base + 0x18c27d1, base + 0x18ca2e4, base + 0x23b9508,
-                    0x2720, base + 0x18c4f60, base + 0x3b2b60};
+                    0x2720, base + 0x18c4f60, base + 0x3b2b60,
+                    base + 0x18c4600, base + 0x444bf4, base + 0x444cb9};
             return {base + 0x3fbb59, base + 0x18c9801, base + 0x18d1314, base + 0x23c0638,
-                0x2720, base + 0x18cbf90, base + 0x3b51d0};
+                0x2720, base + 0x18cbf90, base + 0x3b51d0,
+                base + 0x18cb630, base + 0x447264, base + 0x447329};
         }
         switch (native_pe_edition()) {
         case 1: return {base + 0x3efc37, base + 0x18a1881, base + 0x18a938c, base + 0x23977d8};
@@ -121,8 +126,36 @@ static void capture_burrow_panel_name(NativeDrawnTextRow &row, const NativeBurro
     capture_burrow_name(row, burrow, entering_name && index == editing_index);
 }
 
+// The classic symbol palette draws 16 foreground and 8 background
+// swatches. Its preview reads the selected indices from the burrow
+// itself. Other custom_symbol contexts name a work detail or a squad.
+static uintptr_t native_burrow_palette_owner(const NativeBurrowPanel &panel) {
+    uint8_t open = 0;
+    int32_t context = -1, id = -1;
+    uintptr_t burrow = 0;
+    int16_t foreground = -1, background = -1;
+    if (!panel.symbol || !native_history_copy(panel.symbol, open) || open != 1 ||
+            !native_history_copy(panel.symbol + 4, context) || (context != 0 && context != 1) ||
+            !native_history_copy(panel.symbol + 8, id) || id < 0 ||
+            !native_history_find_structure_id(panel.list, 0, id, burrow) || !burrow ||
+            !native_history_copy(burrow + 0x2a, foreground) || foreground < 0 || foreground >= 16 ||
+            !native_history_copy(burrow + 0x2c, background) || background < 0 || background >= 8)
+        return 0;
+    return burrow;
+}
+
 static void capture_native_burrow_name(NativeDrawnTextRow &row) {
     const auto &panel = native_burrow_panel();
+    if (panel.symbol && (row.native_caller == panel.foreground_writer ||
+            row.native_caller == panel.background_writer)) {
+        // Both addst sites pass the temporary NativeString at rbp-9.
+        // Capture the owner at rbp-49 while that frame is still live.
+        uintptr_t owner = 0;
+        if (!row.top_layer && row.address >= 0x40 &&
+                native_history_copy(row.address - 0x40, owner) && owner == panel.symbol)
+            row.burrow_symbol_owner = native_burrow_palette_owner(panel);
+        return;
+    }
     if (panel.name_writer && row.native_caller == panel.name_writer) {
         capture_burrow_panel_name(row, panel);
         return;
@@ -156,6 +189,35 @@ static void capture_native_burrow_name(NativeDrawnTextRow &row) {
 void Overlay::append_burrow_names(std::vector<std::string> &rows,
         std::vector<Match> &fields, int only_y, const unsigned char *raw) const {
     const auto &panel = native_burrow_panel();
+    if (const auto burrow = native_burrow_palette_owner(panel)) {
+        if (raw && raw != gps_->screen) return;
+        for (const auto &draw : captured_native_drawn_text_view(false)) {
+            if (draw.burrow_symbol_owner != burrow || !draw.address ||
+                    draw.draw_dimx != gps_->dimx || draw.draw_dimy != gps_->dimy ||
+                    draw.x < 0 || draw.x >= gps_->dimx || draw.y < 0 || draw.y >= gps_->dimy ||
+                    (only_y >= 0 && only_y != draw.y) || draw.source.empty() ||
+                    draw.source.size() > static_cast<size_t>(gps_->dimx - draw.x)) continue;
+            const auto origin = native_text_grid_origin(*gps_,
+                static_cast<size_t>(draw.x) * gps_->dimy + draw.y, false);
+            if (origin.grid != draw.draw_grid || origin.top_layer) continue;
+            const int length = static_cast<int>(draw.source.size());
+            if (draw.draw_clip && (draw.x < draw.draw_clip->x ||
+                    draw.x + length > draw.draw_clip->x + draw.draw_clip->w)) continue;
+            // The two writers, not the spelling of a label or burrow name,
+            // identify the channel. Leave the adjacent swatch cells intact.
+            Match field{draw.x, draw.y, length, kUiMessageRule,
+                draw.native_caller == panel.foreground_writer ? "前景" : "背景", draw.source};
+            field.layout_x = draw.x;
+            field.layout_length = length;
+            field.layout_clip_right = draw.x + length;
+            field.layout_left = true;
+            field.layout_prepared = true;
+            field.layout_foreground_rgb = draw.foreground_rgb;
+            std::fill_n(rows[draw.y].begin() + draw.x, length, ' ');
+            fields.push_back(std::move(field));
+        }
+        return;
+    }
     int32_t mode = -1;
     const bool panel_open = native_history_copy(panel.mode, mode) && mode == burrow_list_mode;
     const uintptr_t selector = panel.selector;

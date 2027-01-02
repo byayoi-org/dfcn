@@ -21,13 +21,78 @@ static constexpr std::string_view fortress_build_placement_heading_prefixes[] = 
     "Click a tile to be one end of the ",
 };
 
-// Own the native status vector's whole fields before item/location readers
-// can consume "this location" and leave an English "Blocked at" behind.
-// The same current panel establishes ownership on both raw-layer suppression
-// scans and the final draw; the pointer may change the status every frame.
+#ifdef _WIN32
+static bool native_history_find_structure_id(uintptr_t vector, size_t id_offset,
+    int32_t id, uintptr_t &result);
+
+// The heading's addst returns to cmp [buildreq.building_type], 0x22.
+// Use that producer's own RIP-relative operand to reach the selected RAW;
+// custom_type is a building_def ID, not an index or a displayed spelling.
+static std::optional<std::string> placement_workshop_name(uintptr_t writer) {
+    std::array<unsigned char, 7> instruction{};
+    if (!native_history_copy(writer, instruction) || instruction[0] != 0x83 ||
+            instruction[1] != 0x3d || instruction[6] != 0x22) return std::nullopt;
+    int32_t displacement = 0;
+    std::memcpy(&displacement, instruction.data() + 2, sizeof(displacement));
+    const auto selector = writer + instruction.size() + displacement;
+    int32_t type = -1, custom = -1;
+    int16_t subtype = -1;
+    if (!native_history_copy(selector, type) || type != 0x0d ||
+            !native_history_copy(selector + 4, subtype) || subtype != 0x17 ||
+            !native_history_copy(selector + 8, custom) || custom < 0) return std::nullopt;
+    uintptr_t definition = 0;
+    std::string name;
+    if (!native_history_find_structure_id(native_history_global(0x24f72b0), 0x28,
+            custom, definition) || !definition ||
+            !native_history_copy_string(native_history_object_member(definition,
+                "building_def", "name", 32), name) || name.empty()) return std::nullopt;
+    return name;
+}
+#endif
+
+// Claim complete fields before generic location and item readers.
 void Overlay::append_fortress_build_placement_fields(std::vector<std::string> &rows,
-        std::vector<Match> &matches, int only_y) const {
+        std::vector<Match> &matches, int only_y,
+        const unsigned char *screen_override) const {
     if (!gps_ || rows.size() != static_cast<size_t>(gps_->dimy)) return;
+#ifdef _WIN32
+    if (screen_override && screen_override != gps_->screen) return;
+    const auto base = native_history_profile_base();
+    int32_t mode = -1;
+    if (!base || !native_history_copy(native_reference_address(base, 0x18a938c), mode) ||
+            mode != 1 || !native_fortress_gameplay_screen()) return;
+    // Bind the placement heading itself, independently of the stockpile branch.
+    const auto writer = native_reference_address(base, 0x3e54eb);
+    if (!writer) return;
+    for (const auto &draw : captured_native_drawn_text_view()) {
+        if (draw.native_caller != writer && draw.native_caller != writer + (0x3e5b78 - 0x3e54eb) &&
+                draw.native_caller != writer + (0x3e5c22 - 0x3e54eb) &&
+                draw.native_caller != writer + (0x3e5cf2 - 0x3e54eb)) continue;
+        const int x = draw.x, y = draw.y;
+        if (!draw.address || draw.editable_text || draw.top_layer || draw.source.empty() ||
+                draw.draw_grid != gps_->screen || draw.draw_dimx != gps_->dimx ||
+                draw.draw_dimy != gps_->dimy || (only_y >= 0 && y != only_y) ||
+                y < 0 || y >= gps_->dimy || x < 0 || x >= gps_->dimx || !draw.draw_clip) continue;
+        const auto &clip = *draw.draw_clip;
+        const int right = std::min(gps_->dimx, clip.x + clip.w);
+        if (x < clip.x || x >= right || y < clip.y || y >= clip.y + clip.h) continue;
+        const std::string_view complete = draw.source;
+        const auto shown = complete.substr(0, static_cast<size_t>(right - x));
+        if (draw.native_caller != writer) {
+            const auto target = exact_literal_translation(complete);
+            if (!target) continue;
+            Match status{x, y, static_cast<int>(shown.size()), kFortressBuildPlacementStatusRule,
+                *target, std::string(shown)};
+            status.layout_x = x;
+            status.layout_y = y;
+            status.layout_length = static_cast<int>(shown.size());
+            status.layout_clip_right = x + status.layout_length;
+            status.layout_left = status.layout_prepared = true;
+            matches.push_back(std::move(status));
+            std::fill_n(rows[y].begin() + x, shown.size(), ' ');
+            continue;
+        }
+#else
     const NativePanelBorders borders(*gps_);
     std::vector<std::string> visible;
     visible.reserve(rows.size());
@@ -67,9 +132,11 @@ void Overlay::append_fortress_build_placement_fields(std::vector<std::string> &r
             std::string_view complete, std::optional<bool> source_layer = std::nullopt,
             std::optional<SDL_Rect> draw_clip = std::nullopt) {
         if (x < 0 || x >= gps_->dimx || y < 0 || y >= gps_->dimy || source.empty()) return;
+#endif
         for (const std::string_view prefix : fortress_build_placement_heading_prefixes) {
             if (!complete.starts_with(prefix) || !complete.ends_with('.') ||
                     complete.size() <= prefix.size() + 1) continue;
+#ifndef _WIN32
             const int anchor_end = x + static_cast<int>(std::min(source.size(), prefix.size()));
             if (anchor_end > gps_->dimx) continue;
             const auto panel = native_panel_interior(borders, *gps_, x, anchor_end, y);
@@ -95,10 +162,18 @@ void Overlay::append_fortress_build_placement_fields(std::vector<std::string> &r
             if (!current) continue;
             remember_panel(*panel);
             if (only_y >= 0 && only_y != y) continue;
+#endif
             const auto found = history_semantic_templates_.find(std::string(prefix) + "{s}.");
             if (found == history_semantic_templates_.end()) continue;
             const std::string building(complete.substr(prefix.size(), complete.size() - prefix.size() - 1));
             auto name = exact_literal_translation("Build placement: " + building);
+#ifdef _WIN32
+            if (!name && config_.compositional_rules) {
+                const auto raw = placement_workshop_name(draw.native_caller);
+                if (raw && *raw == building)
+                    name = RULESETS.compose_bound_rule("::construction_menu::workshops", *raw);
+            }
+#endif
             const auto custom = native_mod_workshop_names();
             const bool authored = custom && custom->contains(lower(building));
             if (!name && !authored) name = exact_literal_translation(building);
@@ -128,14 +203,24 @@ void Overlay::append_fortress_build_placement_fields(std::vector<std::string> &r
             Match match{x, y, static_cast<int>(shown.size()),
                 found->second, target, std::string(shown)};
             match.layout_x = x;
+#ifdef _WIN32
+            match.layout_y = y;
+            match.layout_foreground_rgb = draw.foreground_rgb;
+            match.layout_length = static_cast<int>(shown.size());
+            match.layout_clip_right = x + match.layout_length;
+#else
             match.layout_length = right - x;
             match.layout_clip_right = right;
+#endif
             match.layout_left = true;
             match.layout_prepared = true;
             matches.push_back(std::move(match));
             std::fill_n(rows[y].begin() + x, shown.size(), ' ');
             break;
         }
+#ifdef _WIN32
+    }
+#else
     };
     const auto clipped = captured_clipped_captions();
     for (const auto &draw : draws) {
@@ -189,6 +274,7 @@ void Overlay::append_fortress_build_placement_fields(std::vector<std::string> &r
             }
         }
     }
+#endif
 }
 
 // Pressure-plate controls and size examples are complete native fields.
@@ -1122,6 +1208,13 @@ void Overlay::layout_fortress_build_placement(SDL_Renderer *renderer) {
             });
         const bool control = button || source == "keep building after placement" ||
             heading;
+#ifdef _WIN32
+        // Native placement fields already own their draw extent and layer.
+        if (match.layout_prepared && (heading || match.rule == kFortressBuildPlacementStatusRule)) {
+            has_placement_control |= heading;
+            continue;
+        }
+#endif
         const bool material_requirement = rule_source == "Needs {s}" ||
             rule_source == "No access to {s}";
         // The stair span is a numeric field on its own native row, not a

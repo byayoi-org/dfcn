@@ -1,0 +1,8 @@
+base = "materials::state"
+
+# Both nouns and modifiers use shared::main, including phase and powder forms.
+[[rulesets]]
+name = "shared::main"
+[rulesets.rules]
+"{::menu::the_long_night::schematic}" = "{::menu::the_long_night::schematic}"
+"{::materials::the_long_night}" = "{::materials::the_long_night}"

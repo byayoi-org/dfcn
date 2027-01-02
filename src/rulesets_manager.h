@@ -69,6 +69,10 @@ namespace Hooks {
         // resource change; installing/removing a package needs no UI action.
         bool resources_changed() const;
         std::uint64_t resource_revision() const;
+        bool has_rules(const std::string& context) const { return rulesets_.contains(context); }
+        // A mod can mark independent fields of a generated RAW description.
+        // Only authored, nonempty literal separators can split a document.
+        std::string_view creature_description_separator(std::string_view text) const;
         // Keep recognized native-language names in their exact source spelling
         // instead of applying the shared four-race transliteration grammar.
         void set_native_language_original(bool original);

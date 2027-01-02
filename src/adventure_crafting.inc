@@ -7,13 +7,8 @@ std::optional<std::string> Overlay::translate_adventure_crafting_text(
         std::string_view raw_source, NativeAdventureCraftingRole role) const {
     const std::string source = normalize_utterance(raw_source);
     if (source.empty() || source.ends_with("...")) return std::nullopt;
-    const auto complete = [](const std::optional<std::string> &target) {
-        return target && !target->empty() &&
-            target->find("[C:") == std::string::npos &&
-            target->find_first_of("\r\n") == std::string::npos &&
-            std::none_of(target->begin(), target->end(), [](unsigned char ch) {
-                return (ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z');
-            });
+    const auto complete = [&](const std::optional<std::string> &target) {
+        return complete_crafting_field(target, source);
     };
     const auto scoped = [&](std::string_view context, std::string_view value) {
         const std::string prefix = "Adventure crafting " + std::string(context) + ": ";
@@ -71,6 +66,8 @@ std::optional<std::string> Overlay::translate_adventure_crafting_text(
     if (role == NativeAdventureCraftingRole::Description) {
         auto target = scoped("description", source);
         if (complete(target)) return target;
+        if (auto description = translate_catalog_description(source, "::menu::reaction_description"))
+            return description;
         // CATEGORY_DESCRIPTION is authored RAW text. These complete
         // construction sentences carry typed
         // resource/product fields. Resolve all fields before claiming a

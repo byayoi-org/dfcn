@@ -1,8 +1,113 @@
+// Generated RAW descriptions can contain whole paragraphs, numbers and
+// punctuation-free labels. Let the extension delimit these fields before
+// the ordinary appearance parser splits prose at sentence boundaries.
+std::optional<std::string> Overlay::translate_generated_description(
+        std::string_view source, std::vector<size_t> *origins,
+        std::vector<size_t> *divider_offsets) const {
+    static const std::string context = "::creatures::description";
+    static const std::string fragment = "::creatures::description::fragment";
+    if (source.empty() || !RULESETS.has_rules(context)) return std::nullopt;
+    std::vector<size_t> native_offsets;
+    const auto normalized = normalize_utterance(source, origins ? &native_offsets : nullptr);
+    const auto text = native_text_to_utf8(normalized);
+    if (text.empty()) return std::nullopt;
+    const auto separator = RULESETS.creature_description_separator(text);
+    // A CP437 letter expands in UTF-8, while authored CJK is already UTF-8.
+    // Keep both indexed into the original native color stream.
+    if (origins && text.size() != normalized.size()) {
+        std::vector<size_t> expanded;
+        for (size_t i = 0, j = 0; i < text.size() && j < native_offsets.size();) {
+            const auto cp = decode_utf8_at(text, i);
+            if (!cp) return std::nullopt;
+            expanded.insert(expanded.end(), cp->second, native_offsets[j]);
+            i += cp->second;
+            j += is_cjk_display_codepoint(cp->first) ? cp->second : 1;
+        }
+        if (expanded.size() != text.size()) return std::nullopt;
+        native_offsets.swap(expanded);
+    }
+    std::vector<size_t> positions;
+    std::vector<size_t> dividers;
+    std::string target;
+    bool matched = false;
+    std::string_view remaining(text);
+    while (!remaining.empty()) {
+        const size_t split = separator.empty() ? std::string_view::npos : remaining.find(separator);
+        auto field = trim_view(remaining.substr(0, split));
+        if (!divider_offsets && !field.empty() && !target.empty()) {
+            target += ' ';
+            if (origins) positions.push_back(field.data() - text.data());
+        }
+        bool first = true;
+        while (!field.empty()) {
+            const size_t base = field.data() - text.data();
+            auto part = RULESETS.translate_prefix_with_origins(
+                std::string(field), first ? context : fragment);
+            // Without a declared delimiter only a complete production can
+            // own a paragraph. In particular, never claim a control caption.
+            if (separator.empty() && part.consumed != field.size()) return std::nullopt;
+            size_t count = part.consumed;
+            if (count) {
+                matched = true;
+                target += part.target;
+                if (origins)
+                    for (auto offset : part.origins) positions.push_back(base + offset);
+            } else {
+                // Unknown fields stay intact. Inside a recognized field,
+                // resume at the next sentence instead of losing the rest.
+                const size_t stop = first ? std::string_view::npos : field.find_first_of(".!?");
+                count = stop == std::string_view::npos ? field.size() : stop + 1;
+                target += field.substr(0, count);
+                if (origins)
+                    for (size_t i = 0; i < count; ++i) positions.push_back(base + i);
+            }
+            field.remove_prefix(count);
+            if (!count || field.empty()) break;
+            if (!part.consumed && field.front() == ' ') {
+                target += ' ';
+                if (origins) positions.push_back(base + count);
+            }
+            field = trim_view(field);
+            first = false;
+        }
+        // Only the bound Health document can lay out rules. Keep the exact
+        // RAW boundary (including an opening or closing rule) and its color.
+        // Other consumers still receive a single inline translation.
+        if (split == std::string_view::npos) break;
+        if (divider_offsets) {
+            dividers.push_back(target.size());
+            target.push_back('\n');
+            if (origins) positions.push_back(remaining.data() - text.data() + split);
+        }
+        remaining.remove_prefix(split + separator.size());
+    }
+    if (!matched) return std::nullopt;
+    if (divider_offsets) *divider_offsets = std::move(dividers);
+    if (origins) {
+        for (auto &offset : positions) offset = native_offsets[offset];
+        *origins = std::move(positions);
+    }
+    return target;
+}
+
 // Complete character description grammar, shared by Health -> Description,
 // adventurer creation -> Appearance, and the legacy screen-row fallback.
 std::optional<std::string> Overlay::translate_health_description_block(
-        std::string_view source, std::vector<size_t> *origins) const {
+        std::string_view source, std::vector<size_t> *origins,
+        std::vector<size_t> *divider_offsets, const NativeHealthRaw *raw) const {
     if (origins) origins->clear();
+    if (divider_offsets) divider_offsets->clear();
+    // The health box also holds individual attributes, injuries and colors.
+    // Only the complete caste DESCRIPTION belongs to the generated anatomy
+    // grammar. Keep the text object's byte positions for palette mapping.
+    if (!divider_offsets || (raw && !raw->description.empty() &&
+            raw->description == normalize_utterance(source))) {
+        if (auto generated = translate_generated_description(source, origins, divider_offsets))
+            return generated;
+    } else if (!RULESETS.creature_description_separator(source).empty()) {
+        // A stale or unmatched RAW must not become guessed fragments.
+        return std::nullopt;
+    }
     auto translate_complete_mapping = [&](std::string_view raw_source)
             -> std::optional<std::string> {
         // DESCRIPTION entries are generated with collapsed RAW/PO whitespace,

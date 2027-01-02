@@ -3236,6 +3236,7 @@ fantasy, respects commerce, finds blind honesty foolish, disregards	妄想，尊
 tradition, values self-control, finds artwork boring, respects perseverance,	传统，重视自制，觉得艺术品无聊，尊重坚韧，	l
 is put off by family, respects the development of skill, values eloquence,	对家庭反感，尊重技能磨炼，重视雄辩，	l
 Adventure awaits	冒险正在召唤
+Adventure awaits!  The party:	冒险正在召唤！队伍成员：
 Go!	出发！
 
 # Adventure mode: live gameplay introduction and more generated prose
@@ -6985,6 +6986,7 @@ Drink alcohol	饮酒	w
 Pray to {s}	向{s}祷告	wt
 Pray {s}	向{s}祷告	wt
 Meditate	冥想	w
+Pray/Meditate	祷告／冥想	w
 Stay occupied	保持忙碌	w
 Be creative	发挥创造力	w
 Admire art	欣赏艺术	w

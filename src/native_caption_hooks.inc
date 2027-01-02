@@ -912,23 +912,61 @@ static NativeAdventureCraftingRole native_adventure_crafting_role(
     return NativeAdventureCraftingRole::None;
 }
 
-static NativeAdventureInventoryRole native_adventure_inventory_role(
-        uintptr_t caller, uintptr_t source) {
 #ifdef _WIN32
+// These addst returns are all in the same selector renderer as the mapped
+// name writer. Its header fields and bottom-edge location are independent
+// submissions; neither is a suffix of the item caption.
+static uintptr_t native_adventure_inventory_writer(uintptr_t caller) {
+    static const auto name = native_reference_address(native_history_profile_base(), 0x883790);
+    if (!name || caller < name - (0x883790 - 0x881c4e) ||
+            caller > name + (0x8838c5 - 0x883790)) return 0;
+    const auto site = caller - (name - 0x883790);
+    switch (site) {
+        case 0x881c4e: case 0x881d15: case 0x8822bb:
+        case 0x883790: case 0x8838c5: return site;
+        default: return 0;
+    }
+}
+#endif
+
+static NativeAdventureInventoryRole native_adventure_inventory_role(
+        uintptr_t caller, uintptr_t source, std::optional<SDL_Rect> *box) {
+#ifdef _WIN32
+    using Role = NativeAdventureInventoryRole;
+    const auto site = native_adventure_inventory_writer(caller);
+    if (!site) return Role::None;
+    if (site == 0x881c4e) return Role::Done;
+    if (site == 0x881d15) return Role::Heading;
+    if (site == 0x8822bb) return Role::Burden;
+    const bool location = site == 0x8838c5;
+    // The two stack strings share the current selector, index and record.
+    // Keep the actual three-row skin even when a location replaces its edge.
+    const auto frame = source + (location ? 0x30 : 0x78);
+    if (frame < source || frame < 0xc0) return Role::None;
     const uintptr_t base = native_history_profile_base();
-    if (!base || caller != native_reference_address(base, 0x883790) || source < 0x40)
-        return NativeAdventureInventoryRole::None;
-    // Both decompiled PE renderers keep the list at rbp-0xb8 and the
-    // current option index at rbp-0x88; this exact name is rbp-0x78.
-    // Snapshot only the role, never a borrowed option or stack address.
     uintptr_t list = 0, index = 0, option = 0, table = 0, provider = 0;
     int32_t mode = -1;
     NativeBorrowedVector<void *> options;
-    if (!native_history_copy(source - 0x40, list) || !list || list > UINTPTR_MAX - 0x30 ||
-            !native_history_copy(source - 0x10, index) ||
+    if (!native_history_copy(frame - 0xb8, list) || !list || list > UINTPTR_MAX - 0x30 ||
+            !native_history_copy(frame - 0x88, index) ||
             !native_history_copy(list + 4, mode) || mode < 0 || mode > 10 ||
             !native_history_copy(list + 0x18, options) || !options.valid() ||
             index >= options.size()) return NativeAdventureInventoryRole::None;
+    if (box) {
+        int32_t left, outer_right, top, capacity;
+        if (native_history_copy(frame - 0xac, left) &&
+                native_history_copy(frame - 0xa8, outer_right) &&
+                native_history_copy(frame - 0xc0, top) &&
+                native_history_copy(frame - 0xa4, capacity) &&
+                left >= -1000 && left < 1000 && outer_right <= 2000 && outer_right > left + 2 &&
+                top >= 0 && top < 1000 && capacity > 0) {
+            // When the list scrolls, the two inner columns next to the
+            // outer frame belong to the scrollbar, not the row button.
+            const int scroll = options.size() > size_t(capacity) ? 2 : 0;
+            *box = SDL_Rect{left, top, outer_right - left - scroll, 3};
+        }
+    }
+    if (location) return Role::Location;
     if (!native_history_copy(reinterpret_cast<uintptr_t>(options.begin) +
                 index * sizeof(void *), option) || !option ||
             !native_history_copy(option, table) || !table || table > UINTPTR_MAX - 0x18 ||
@@ -941,6 +979,7 @@ static NativeAdventureInventoryRole native_adventure_inventory_role(
     if (mode == 5 || mode == 7 || mode == 8 || mode == 9)
         return NativeAdventureInventoryRole::Action;
 #else
+    (void)box;
     // The ELF renderer passes its complete name at rsp+0xf0. The live list
     // and visible index are rsp+0x40 and rsp+0x48; resolve the actual virtual
     // owner before the item, contaminant and action grammars see the field.
@@ -1026,6 +1065,9 @@ static void capture_native_textbox_widget_render(void *widget, uint32_t tick) {
 }
 
 #include "native_fortress_labor_capture.inc"
+#ifdef _WIN32
+#include "native_terrain_source.inc"
+#endif
 #include "native_adventure_look_caption.inc"
 
 static NativeMapHoverContext native_map_hover_context(uintptr_t caller,
@@ -1064,6 +1106,9 @@ static NativeMapHoverContext native_map_hover_context(uintptr_t caller,
     if (fields.front() < 0 || fields.front() > 15) return context;
     context.kind = static_cast<NativeMapHoverKind>(fields.front());
     std::copy_n(fields.begin() + 1, context.data.size(), context.data.begin());
+#ifdef _WIN32
+    native_terrain::look(context, record);
+#endif
     return context;
 }
 
@@ -1118,6 +1163,50 @@ static size_t native_info_title_authored_bytes(NativeInfoTitleKind kind,
     }
     return std::string_view::npos;
 }
+
+#ifdef _WIN32
+// The ITEM sheet's holder line is a separate producer from the item name
+// and the stockpile caption. Both PE layouts draw it 0x91d bytes before
+// the stockpile writer. Capture while the two NativeStrings and the three
+// resolved holder pointers are still live, before the View button is drawn.
+static bool native_item_building_location(uintptr_t caller, const NativeString *text,
+        std::string_view visible, int x, std::string &complete, int &right, size_t &authored) {
+    static const auto stockpile = native_pe_address(native_history_profile_base(), 0x15728e);
+    const auto address = reinterpret_cast<uintptr_t>(text);
+    if (!stockpile || caller != stockpile - 0x91d || address < 0x39a0 ||
+            address > UINTPTR_MAX - 0x78c0) return false;
+    const auto frame = address - 0x39a0;
+    uintptr_t sheet = 0, item = 0, building = 0;
+    int32_t active = -1, selected = -1, item_id = -1, left = -1, button = -1;
+    uint8_t open = 0;
+    // The renderer has already looked up GENERAL_REF_BUILDING_HOLDER (36)
+    // on the selected item. A null result selects a container or a unit;
+    // never interpret either of those names as a building.
+    if (!native_history_copy(frame + 0xb260, sheet) || !sheet ||
+            !native_history_copy(native_history_object_member(sheet, "view_sheets_interfacest",
+                "open", 1), open) || open != 1 ||
+            !native_history_copy(native_history_object_member(sheet, "view_sheets_interfacest",
+                "active_sheet", 4), active) || active != 1 ||
+            !native_history_copy(native_history_object_member(sheet, "view_sheets_interfacest",
+                "active_id", 4), selected) || selected < 0 ||
+            !native_history_copy(frame + 0x1a0, item) || !item ||
+            !native_history_copy(native_history_object_member(item, "item", "id", 4), item_id) ||
+            item_id != selected || !native_history_copy(frame + 0x310, building) || !building ||
+            !native_history_copy(frame + 0x101c, left) || left != x ||
+            !native_history_copy(frame + 0xbd4, button) || button <= left || button > 1000 ||
+            visible.size() < 3 || visible.size() >= static_cast<size_t>(button - left)) return false;
+    const auto prefix = visible.substr(0, 3);
+    std::string label, custom;
+    if ((prefix != "In " && prefix != "On ") ||
+            !native_history_copy_string(frame + 0x3ec0, label) || label.empty() ||
+            !native_history_copy_string(native_history_object_member(building, "building",
+                "name", sizeof(NativeString)), custom)) return false;
+    complete = std::string(prefix) + label;
+    right = button - 1;
+    authored = custom.size();
+    return true;
+}
+#endif
 
 static bool native_multiline_announcement_source(std::string_view source) {
     return native_announcement_sources()->originals.contains(
@@ -2167,6 +2256,9 @@ static NativeClippedPending &native_clipped_pending() {
 }
 
 static bool native_caption_separate_output(const graphicst *graphics) noexcept {
+#ifdef _WIN32
+    if (g_native_species_output && graphics == native_graphics()) return true;
+#endif
     return graphics && (native_notification_write_active(graphics) ||
         graphics == g_native_announcement_log_write_graphics ||
         graphics == g_native_pause_write_graphics);
@@ -2542,6 +2634,12 @@ static PendingNativeField remember_native_clipped_draw(graphicst *graphics, cons
                         pending.owner == source && pending.epoch == epoch &&
                     visible == pending.visible)
                     complete = std::move(pending.complete);
+#ifdef _WIN32
+                if (!top_layer && width == 0 && native_item_building_location(native_caller,
+                        source, visible, graphics->screenx, complete, info_title_right,
+                        info_title_authored_bytes))
+                    info_title_kind = NativeInfoTitleKind::ItemBuildingLocation;
+#endif
                 if (!complete.empty()) {
                     captured.owner = source;
                     captured.epoch = epoch;
@@ -2817,6 +2915,7 @@ static void capture_native_owned_caption(graphicst *graphics,
             }
             if constexpr (Character) {
 #ifdef _WIN32
+                capture_character_customize_button(row.address, native_caller);
                 row.character_knowledge = native_knowledge_title_subject(row.address, native_caller);
                 if (!top_layer)
                     row.character_inventory = native_character_inventory_caption(
@@ -3172,6 +3271,28 @@ static void capture_native_announcement_log_caption(graphicst *graphics,
     } catch (...) {}
 }
 
+#ifdef _WIN32
+// addst copies the NativeString, then abbreviates the copy BEFORE writing
+// any glyphs. Abbreviation can drop interior letters, not just the suffix.
+// Use the game's copy and abbreviation routines on a temporary; never
+// mutate the producer's string or use these mask bytes as name identity.
+static std::string_view native_addst_ink(const NativeString *source,
+        std::string_view submitted, int width, std::optional<NativeHistoryPageString> &storage) {
+    if (width <= 0 || submitted.size() <= static_cast<size_t>(width)) return submitted;
+    const auto base = native_history_profile_base();
+    using Copy = NativeString *(*)(NativeString *, const NativeString *);
+    const auto copy = reinterpret_cast<Copy>(native_pe_address(base, 0x6f5a0));
+    const auto shorten = reinterpret_cast<NativeCaptionTruncateFn>(native_pe_address(base, 0x52d910));
+    if (!copy || !shorten) return {};
+    storage.emplace();
+    copy(&storage->value, source);
+    shorten(&storage->value, width);
+    std::string_view ink;
+    if (!native_string_view(&storage->value, &ink, width)) return {};
+    return ink;
+}
+#endif
+
 #include "native_topbar_caption_capture.inc"
 
 struct NativeGeographyNameFact {
@@ -3234,6 +3355,77 @@ static void capture_native_limited_caption_draw(graphicst *graphics, const Nativ
         return;
     }
     if (native_private_ui_write_active(graphics)) { draw(); return; }
+
+#ifdef _WIN32
+    const auto inventory_writer = native_adventure_inventory_writer(native_caller);
+    if ((g_native_embark_site_owner || native_embark_list_writer(native_caller) ||
+            native_adventure_setup_writer(native_caller) ||
+            native_conversation_choice_writer(native_caller) != ConversationWriter::None ||
+            inventory_writer ||
+            info_title_kind == NativeInfoTitleKind::Terrain ||
+            map_hover.kind == NativeMapHoverKind::Terrain) &&
+            graphics && graphics == native_graphics()) {
+        // A typed native write is bounded by its own cursor and clip, not
+        // text found at that position. Keep the NativeString alive through
+        // capture, including the location of the caller's stack temporary.
+        const auto epoch = g_embark_item_capture_epoch.load(std::memory_order_acquire);
+        const auto *grid = top_layer ? graphics->screen_top : graphics->screen;
+        const int x = graphics->screenx, y = graphics->screeny;
+        const auto clip = capture_clip.value_or(std::array<long, 4>{
+            graphics->clipx[0], graphics->clipx[1], graphics->clipy[0], graphics->clipy[1]});
+        int terrain_right = -1;
+        std::string ink, original;
+        try {
+            std::string_view text;
+            if (grid && source && width >= 0 && y >= clip[2] && y <= clip[3] &&
+                    y >= 0 && y < graphics->dimy && x < graphics->dimx &&
+                    (x >= 0 || (inventory_writer && x > -4096)) &&
+                    native_string_view(source, &text, 4096) && !text.empty()) {
+                std::optional<NativeHistoryPageString> shortened;
+                const auto bytes = native_addst_ink(source, text, width, shortened);
+                if (!bytes.empty()) {
+                    ink.assign(bytes);
+                    if (shortened) original.assign(text);
+                    if (info_title_kind == NativeInfoTitleKind::Terrain) {
+                        terrain_right = static_cast<int>(std::min<int64_t>(
+                            graphics->dimx, int64_t(clip[1]) + 1));
+                        native_terrain::sheet(map_hover, source, terrain_right);
+                    }
+                }
+            }
+            auto &pending = native_clipped_pending();
+            if (const auto it = pending.fields.find(source);
+                    !g_native_species_output && it != pending.fields.end()) {
+                if (it->second.owner == source && it->second.epoch == epoch &&
+                        it->second.visible == text && !it->second.complete.empty())
+                    original = std::move(it->second.complete);
+                pending.fields.erase(it);
+            }
+        } catch (...) { ink.clear(); }
+        draw();
+        if (ink.empty() || graphics->screeny != y || graphics->screenx <= x ||
+                grid != (top_layer ? graphics->screen_top : graphics->screen) ||
+                epoch != g_embark_item_capture_epoch.load(std::memory_order_acquire)) return;
+        try {
+            const int first = std::max<int>(std::max(0, x), clip[0]);
+            const int end = static_cast<int>(std::min<int64_t>({graphics->screenx, graphics->dimx,
+                int64_t(clip[1]) + 1, x + static_cast<int64_t>(ink.size())}));
+            if (first >= end) return;
+            const auto visible = std::string_view(ink).substr(first - x, end - first);
+            remember_native_drawn_text_row(first, y,
+                visible,
+                reinterpret_cast<uintptr_t>(source), graphics, top_layer,
+                original.empty() ? ink : original, info_title_kind,
+                info_title_authored_bytes, terrain_right, civilization_field, mission_title, -1, clip,
+                epoch, map_hover, location_picker_field, {}, {}, travel_building_field,
+                native_caller, {}, {}, {}, {}, {}, std::move(reclaim_history));
+            // Other selector modes still share the original clipping registry.
+            if (inventory_writer && first == x && !original.empty() && original != visible)
+                remember_clipped_caption(first, y, visible, original);
+        } catch (...) {}
+        return;
+    }
+#endif
 
     const auto inventory_role = native_adventure_inventory_role(
         native_caller, reinterpret_cast<uintptr_t>(source));
@@ -4036,22 +4228,8 @@ static void capture_native_mission_roster(graphicst *graphics, const NativeStrin
     const int right = static_cast<int>(std::min<int64_t>(graphics->dimx,
         int64_t(graphics->clipx[1]) + 1));
     if (first >= right) return;
-    // addst copies the NativeString and abbreviates that copy for the
-    // 24-column names. Obtain exactly those mask bytes in game string memory.
-    // The unabridged argument is the only translation source.
-    std::string_view ink = full;
     std::optional<NativeHistoryPageString> shortened;
-    if (width && full.size() > static_cast<size_t>(width)) {
-        const auto base = native_history_profile_base();
-        using Assign = NativeString *(*)(NativeString *, const NativeString *);
-        const auto assign = reinterpret_cast<Assign>(native_pe_address(base, 0x6f5a0));
-        const auto shorten = reinterpret_cast<NativeCaptionTruncateFn>(native_pe_address(base, 0x52d910));
-        if (!assign || !shorten) return;
-        shortened.emplace();
-        assign(&shortened->value, source);
-        shorten(&shortened->value, width);
-        if (!native_string_view(&shortened->value, &ink, width)) return;
-    }
+    const auto ink = native_addst_ink(source, full, width, shortened);
     const auto offset = static_cast<size_t>(int64_t(first) - x);
     if (offset >= ink.size()) return;
     remember_native_drawn_text_row(first, graphics->screeny, ink.substr(offset, right - first),
@@ -4109,9 +4287,26 @@ static NativeString *native_legacy_editor_owner(uintptr_t caller, const graphics
     return nullptr;
 }
 
+#ifdef _WIN32
+#include "native_noble_description.inc"
+#endif
+
 static void capture_native_clipped_draw(graphicst *graphics, const NativeString *source,
         NativeJustification just, int width) {
     const auto input_caller = reinterpret_cast<uintptr_t>(__builtin_return_address(0));
+#ifdef _WIN32
+    if (g_native_info_administrators && graphics && graphics == g_native_info_write_graphics &&
+            source && !width) {
+        static const auto anchor = native_ui_semantic_address(0x42711e);
+        if (anchor && input_caller == anchor + 0x1e30) {
+            NativeInputCallbackScope callback;
+            try { capture_native_noble_description(*graphics, source); } catch (...) {}
+            if (const auto original = g_native_clipped_caption_hooks.draw)
+                callback.call_native([&] { original(graphics, source, just, width); });
+            return;
+        }
+    }
+#endif
     NativeEditorDraw editor_draw;
     int input_width = width;
     bool editing = false;

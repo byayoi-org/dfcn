@@ -11,10 +11,24 @@ std::vector<Match> Overlay::find_native_info_matches() const {
     const auto read_row = [&](int y) {
         std::string row(gps_->dimx, ' ');
         if (y < 0 || y >= gps_->dimy) return row;
-        for (int x = 0; x < gps_->dimx; ++x) {
-            const auto ch = visible_char_at(x, y);
-            if (ch) row[x] = static_cast<char>(ch);
+        const auto read_span = [&](int start, int end) {
+            for (int x = start; x < end; ++x) {
+                const auto ch = visible_char_at(x, y);
+                if (ch) row[x] = static_cast<char>(ch);
+            }
+        };
+#ifdef _WIN32
+        // The native description owns the complete field, even if its RAW
+        // has no translation. Never let the word matcher see its contents.
+        const auto &doc = g_native_info_text.noble_description;
+        if (g_native_info_page == NativeInfoPage::Nobles && doc && y >= doc->y &&
+                size_t(y - doc->y) < doc->lines.size()) {
+            read_span(0, doc->x);
+            read_span(doc->x + doc->width, gps_->dimx);
+            return row;
         }
+#endif
+        read_span(0, gps_->dimx);
         return row;
     };
     std::vector<std::string> screen_rows;

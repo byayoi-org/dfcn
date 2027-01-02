@@ -113,6 +113,13 @@ static bool resolve_native_caption_profile(NativeCaptionProfile &profile) {
     // identify the fields without accepting unrelated text under the panel.
     // Unsupported profiles leave ownership empty; do not infer it from text.
     profile.civilization_fields = {
+        {native_world_report_writer(0x1c7032), NativeCivilizationField::ListIdentity},
+        {native_world_report_writer(0x1c71ba), NativeCivilizationField::ListRelationship},
+        {native_world_report_writer(0x1c7232), NativeCivilizationField::ListRelationship},
+        {native_world_report_writer(0x1c7287), NativeCivilizationField::ListRelationship},
+        {native_world_report_writer(0x1c72dc), NativeCivilizationField::ListRelationship},
+        {native_world_report_writer(0x1c732c), NativeCivilizationField::ListRelationship},
+        {native_world_report_writer(0x1c739e), NativeCivilizationField::ListRelationship},
         {native_pe_address(profile.base, 0x1c4d01), NativeCivilizationField::TradePrefix}, // Exports to
         {native_pe_address(profile.base, 0x1c4d37), NativeCivilizationField::TradeEntity},
         {native_pe_address(profile.base, 0x1c4da1), NativeCivilizationField::TradeValue},  // Petty Annoyance
@@ -687,15 +694,12 @@ static bool resolve_native_caption_profile(NativeCaptionProfile &profile) {
         {0x105cda3,0x105ce01,NativeFieldKind::EmbarkItem},
         {0x105eee9,0x105ef47,NativeFieldKind::EmbarkSelected},
         {0x105fc25,0x105fc83,NativeFieldKind::EmbarkChoice},
-        {0x1060878,0x10608d9,NativeFieldKind::EmbarkItem},
-        {0x10613f2,0x1061450,NativeFieldKind::EmbarkItem},
-        // Adventure equipment uses separate selected/available item loops.
-        // Each pair resizes and draws the same native name at its item cursor;
-        // the selected loop reuses that string for the point cost only AFTER
-        // this draw. Capture here so long generated-material names retain
-        // their complete item noun and use the shared equipment compositor.
-        {0x631a66,0x631ac1,NativeFieldKind::EmbarkItem},
-        {0x632b21,0x632b7c,NativeFieldKind::EmbarkItem},
+        // Animal names use the ordinary addst entry: the actual return
+        // address and live selection vector identify the caste, not a
+        // clipped equipment caption cached by position.
+        // Adventure uses the shared resize/addst entries directly. A second
+        // EmbarkItem wrapper would hide which of the two item loops submitted
+        // the name and prevent pairing it with its own original price.
         {0x62729b,0x6272fa,NativeFieldKind::Origin},
         // Legends categories 3/4 share title/type ownership and layout.
         // Artifacts: title uses [rbp+0x168]; getDescription at 0xd41ca7

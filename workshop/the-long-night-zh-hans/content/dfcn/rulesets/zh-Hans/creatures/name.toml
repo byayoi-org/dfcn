@@ -1,0 +1,16 @@
+base = "creatures::name"
+
+[[rulesets]]
+name = "generated"
+[rulesets.rules]
+"{the_long_night::coded}" = "{the_long_night::coded}"
+
+[[rulesets]]
+name = "singular"
+[rulesets.rules]
+"{the_long_night::singular}" = "{the_long_night::singular}"
+
+[[rulesets]]
+name = "plural"
+[rulesets.rules]
+"{the_long_night::plural}" = "{the_long_night::plural}"

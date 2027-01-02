@@ -62,7 +62,6 @@ void Overlay::render_native_embark_civilization_layer(SDL_Renderer *renderer) {
     NativePanelReadScope panels(gps_);
     CellReadCacheScope cells(*this);
     prepared_matches_ = find_native_embark_civilization_matches();
-    normalize_native_split_text();
     layout_embark_civilizations(renderer);
 
     const int origin_x = (gps_->screen_pixel_x - gps_->tile_pixel_x * gps_->dimx) / 2;

@@ -1,3 +1,44 @@
+static bool native_health_description_open() noexcept {
+    int32_t tab = -1;
+    return native_character_open() && native_character_layout.health_tab != SIZE_MAX &&
+        native_history_copy(g_native_character_owner + native_character_layout.health_tab, tab) &&
+        tab == native_character_layout.description_tab;
+}
+
+static bool native_health_unit_current(int32_t id) noexcept {
+    int32_t current = -1;
+    return id >= 0 && native_health_description_open() &&
+        native_history_copy(g_native_character_owner + 0xc, current) && current == id;
+}
+
+// The Health producer copies caste_raw.description before it constructs
+// individual attributes and appearance. The generator's prose, not an
+// inventory of body parts, owns every count, order and qualification.
+static std::shared_ptr<const NativeHealthRaw> capture_native_health_raw(const void *sheet) {
+    const auto owner = reinterpret_cast<uintptr_t>(sheet);
+    if (!owner || owner != g_native_character_owner || !native_health_description_open()) return {};
+    auto raw = std::make_shared<NativeHealthRaw>();
+    uintptr_t unit = 0;
+    NativeBorrowedVector<uintptr_t> creatures, castes;
+    if (!native_history_copy(native_history_object_member(owner, "view_sheets_interfacest",
+                "active_id", sizeof(raw->unit_id)), raw->unit_id) || raw->unit_id < 0 ||
+            !native_history_material_find_id(native_history_global(0x23e50b0),
+                0x130, raw->unit_id, unit) || !unit ||
+            !native_history_copy(native_history_object_member(unit, "unit", "race", 4), raw->race) ||
+            !native_history_copy(native_history_object_member(unit, "unit", "caste", 2), raw->caste) ||
+            raw->race < 0 || raw->caste < 0 ||
+            !native_history_read_vector(native_history_global(0x24eca68), creatures)) return {};
+    const auto creature = native_history_vector_at(creatures, raw->race);
+    if (!creature || !native_history_read_vector(native_history_object_member(
+            creature, "creature_raw", "caste", sizeof(castes)), castes)) return {};
+    const auto caste = native_history_vector_at(castes, raw->caste);
+    if (!caste || !native_history_copy_string(native_history_object_member(caste,
+            "caste_raw", "description", sizeof(NativeString)), raw->description) ||
+            !native_health_unit_current(raw->unit_id)) return {};
+    raw->description = normalize_utterance(raw->description);
+    return raw;
+}
+
 // Preferences have their own enum (9..11) and a form ID, not a work title
 // or a Knowledge selector. Only a verified character page owns this list.
 static std::shared_ptr<const NativeFormDescription> capture_native_form_preferences(

@@ -262,6 +262,12 @@ const auto item_improvements = [&](const std::string &prefix, const auto &image_
                     "The rollers are made from {s}.", "The rope is {s}.", "The chain is {s}."};
                 const int32_t component = number(key + ".component");
                 if (component < 0 || component >= 4) return std::nullopt;
+                // Scroll rollers have a specific Legends label, not the
+                // generic machinery noun used by item descriptions.
+                if (component == 1 && history_semantic_templates_.contains(components[component])) {
+                    if (!append(apply(components[component], {*value}))) return std::nullopt;
+                    continue;
+                }
                 if (!append(item_improvement_apply("sentence", components[component], {*value})))
                     return std::nullopt;
             } else if (number(key + ".component_present")) {

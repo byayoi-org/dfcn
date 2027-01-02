@@ -190,66 +190,9 @@ static std::optional<std::pair<int, int>> fortress_standing_order_text_span(
     return std::nullopt;
 }
 
-// The character's work-detail row is not a plain picture button. Native
-// 53.16 PE 0x17244b..0x172c62 first paints a five-cell picture box joined to
-// rectangle fill, then overwrites its first four cells with WORK_DETAIL_*
-// artwork and the final four fill cells with a worker toggle. Both original
-// right caps survive, producing the two ']' seams visible in classic mode.
-// Read that complete composite, including all four assignment states, rather
-// than requiring either overwritten frame to remain a closed rectangle.
-static std::optional<std::pair<int, int>> character_work_detail_text_span(
-        const graphicst &gps, int first, int last, int y) {
-    if (first < 6 || last <= first || last > gps.dimx ||
-        y < 1 || y + 1 >= gps.dimy) return std::nullopt;
-    const auto settings = native_ui_settings();
-    const bool classic = settings && settings->classic;
-    const auto &picture = native_texture_button_picture_box(gps);
-    const auto &rectangle = native_texture_button_rectangle(gps);
-    const auto column_at = [&](int x, const int32_t (&skin)[3]) {
-        for (int row = 0; row < 3; ++row)
-            if (!native_ui_skin_at(gps, x, y + row - 1, skin[row], classic))
-                return false;
-        return true;
-    };
-    for (int icon = first - 6; icon >= 0; --icon) {
-        if (!column_at(icon + 4, picture[2])) continue;
-        bool work_icon = false;
-        // WORK_DETAIL_MINERS through WORK_DETAIL_CUSTOM_8. The complete
-        // current icon establishes identity; its letters are never prose.
-        for (int kind = 364; kind <= 382 && !work_icon; ++kind)
-            work_icon = native_main_button_at(gps, icon, y, kind);
-        if (!work_icon) continue;
-        const int fill_left = icon + 5;
-        const int text_left = icon + 6;
-        for (int toggle = std::max(last, text_left + 1); toggle + 4 < gps.dimx; ++toggle) {
-            if (!column_at(toggle + 4, rectangle[2])) continue;
-            bool assigned = false;
-            // ASSIGNED, UNASSIGNED, ASSIGNED_EVERYBODY, ASSIGNED_NOBODY.
-            for (int kind = 359; kind <= 362 && !assigned; ++kind)
-                assigned = native_main_button_at(gps, toggle, y, kind);
-            if (!assigned) continue;
-            std::string caption(toggle - fill_left, ' ');
-            for (int x = fill_left; x < toggle; ++x) {
-                const size_t at = static_cast<size_t>(x) * gps.dimy + y;
-                const auto *screen = native_ui_top_layer_at(gps, at) ? gps.screen_top : gps.screen;
-                if (screen) caption[x - fill_left] = screen[at * 8];
-            }
-            bool complete = true;
-            for (int x = fill_left; x < toggle && complete; ++x) {
-                complete = native_ui_skin_at(gps, x, y - 1, rectangle[1][0], classic) &&
-                    native_ui_skin_at(gps, x, y, rectangle[1][1], classic, true,
-                        false, false, !is_cp437_box_separator(caption, x - fill_left)) &&
-                    native_ui_skin_at(gps, x, y + 1, rectangle[1][2], classic);
-            }
-            if (complete) return {{text_left, toggle}};
-        }
-    }
-    return std::nullopt;
-}
-
 void Overlay::append_character_work_detail_rows(std::vector<std::string> &rows,
         std::vector<Match> &matches, int only_y) const {
-    if (!gps_ || !native_character_translation_active(gps_) ||
+    if (!gps_ || !native_character_work_details_open(gps_) ||
             gps_->dimx <= 0 || gps_->dimy <= 0 ||
             rows.size() != static_cast<size_t>(gps_->dimy)) return;
 #ifdef _WIN32
@@ -276,33 +219,51 @@ void Overlay::append_character_work_detail_rows(std::vector<std::string> &rows,
         const uintptr_t name = native_history_object_member(detail, "work_detail", "name", 32);
         if (name) names.emplace(name, detail);
     }
-    // PE 53.16 0x17276c reads this vector's actual work_detail, and 0x172a2b
-    // passes its name member directly to addst. Keep that complete field
-    // ahead of identity/word matching; spelling alone never identifies a
-    // default detail or authorizes translating a player-authored name.
-    for (bool top_layer : {false, true}) {
-        const auto *grid = top_layer ? gps_->screen_top : gps_->screen;
-        const auto *flags = top_layer ? gps_->screentexpos_top_flag : gps_->screentexpos_flag;
-        for (const auto &draw : captured_native_drawn_text_view(top_layer)) {
-            if (!draw.caption_source || draw.draw_grid != grid ||
-                    draw.draw_dimx != gps_->dimx || draw.draw_dimy != gps_->dimy ||
-                    draw.source.empty() || draw.x < 0 || draw.x >= gps_->dimx ||
-                    draw.y < 0 || draw.y >= gps_->dimy ||
-                    draw.source.size() > static_cast<size_t>(gps_->dimx - draw.x)) continue;
-            const auto found = names.find(draw.address);
-            if (found == names.end()) continue;
-            uint32_t detail_flags = 0;
+    // The UNIT renderer passes work_detail.name itself to addst. Only
+    // records from that member on the sheet's private draw layer qualify.
+    const auto panel = native_character_read_bounds(*gps_);
+    const int bottom = panel.y + panel.h - 1;
+    const auto attached = [&](const auto &draw, bool top) {
+        const auto *grid = top ? gps_->screen_top : gps_->screen;
+        return grid && draw.draw_grid == grid &&
+            draw.draw_dimx == gps_->dimx && draw.draw_dimy == gps_->dimy &&
+            draw.x >= panel.x && draw.x < panel.x + panel.w &&
+            draw.y > panel.y && draw.y < bottom && !draw.source.empty() &&
+            names.contains(draw.address);
+    };
+    const std::array draws{captured_native_drawn_text_view(false),
+        captured_native_drawn_text_view(true)};
+    int first_y = bottom;
+    for (bool top : {false, true})
+        for (const auto &draw : draws[top])
+            if (attached(draw, top)) first_y = std::min(first_y, draw.y);
+    if (first_y == bottom) return;
+    // Three rows per control, two columns of padding, an optional
+    // scrollbar, then the four-column assignment toggle. The first
+    // native label's baseline accounts for variable header height.
+    const int capacity = (bottom - first_y) / 3;
+    const int toggle = panel.x + panel.w - 1 - 2 -
+        (members.size() > static_cast<size_t>(capacity) ? 2 : 0) - 4;
+    for (bool top : {false, true}) {
+        const auto *flags = top ? gps_->screentexpos_top_flag : gps_->screentexpos_flag;
+        for (const auto &draw : draws[top]) {
+            if (!attached(draw, top)) continue;
+            int right = toggle;
+            if (draw.draw_clip) right = std::min(right, draw.draw_clip->x + draw.draw_clip->w);
+            if (right <= draw.x) continue;
             const uintptr_t flags_address = native_history_object_member(
-                found->second, "work_detail", "flags", 4);
+                names.at(draw.address), "work_detail", "flags", 4);
+            uint32_t detail_flags = 0;
             std::string source;
-            if (!flags_address || !native_history_copy_bytes(flags_address,
-                    &detail_flags, sizeof(detail_flags)) ||
+            if (!flags_address || !native_history_copy(flags_address, detail_flags) ||
                     !native_history_copy_string(draw.address, source) || source.empty() ||
                     source.size() > 4096 || source.find('\0') != std::string::npos ||
                     source != (draw.complete_source.empty() ? draw.source : draw.complete_source)) continue;
             const bool authored = (detail_flags & 1) == 0;
-            const auto translated = authored ? std::optional<std::string>{}
+            auto translated = authored ? std::optional<std::string>{}
                 : exact_literal_translation(source);
+            if (!authored && !translated && config_.compositional_rules)
+                translated = legends_raw_field(lower(source), "::professions::the_long_night");
             const std::string target = translated ? *translated : native_text_to_utf8(source);
             if (target.empty()) continue;
             constexpr uint32_t upper = 1u << 3, lower_half = 1u << 4;
@@ -310,42 +271,26 @@ void Overlay::append_character_work_detail_rows(std::vector<std::string> &rows,
                 ? flags[static_cast<size_t>(draw.x) * gps_->dimy + draw.y] & (upper | lower_half)
                 : 0;
             const int mate = half == upper ? draw.y + 1 : half == lower_half ? draw.y - 1 : -1;
-            int middle = draw.y;
-            const int end = draw.x + static_cast<int>(draw.source.size());
-            auto span = character_work_detail_text_span(*gps_, draw.x, end, middle);
-            if (!span && mate >= 0 && mate < gps_->dimy) {
-                middle = mate;
-                span = character_work_detail_text_span(*gps_, draw.x, end, middle);
-            }
-            if (!span || draw.x < span->first || end > span->second) continue;
+            const int length = static_cast<int>(std::min(draw.source.size(),
+                static_cast<size_t>(right - draw.x)));
+            const int end = draw.x + length;
             for (const int y : {draw.y, mate}) {
-                if (y < 0 || y >= gps_->dimy || (only_y >= 0 && only_y != y) ||
-                        rows[y].compare(draw.x, draw.source.size(), draw.source) != 0) continue;
+                if (y < panel.y || y > bottom || (only_y >= 0 && only_y != y) ||
+                        rows[y].size() < static_cast<size_t>(end)) continue;
                 if (y == mate && (!flags ||
                         (flags[static_cast<size_t>(draw.x) * gps_->dimy + y] & (upper | lower_half)) !=
                             (half == upper ? lower_half : upper))) continue;
-                bool current = true;
-                for (int x = draw.x; x < end; ++x) {
-                    bool top = false;
-                    const auto *cell = cell_at(x, y, &top);
-                    if (!cell || top != top_layer ||
-                            (cell[0] ? cell[0] : ' ') !=
-                                static_cast<unsigned char>(draw.source[x - draw.x])) {
-                        current = false;
-                        break;
-                    }
-                }
-                if (!current) continue;
                 std::erase_if(matches, [&](const Match &match) {
                     return match.y == y && match.x < end && draw.x < match.x + match.length;
                 });
-                Match match{draw.x, y, end - draw.x, kFortressLaborCaptionRule, target, draw.source};
-                match.native_picture_caption_box = SDL_Rect{
-                    span->first, middle - 1, span->second - span->first, 3};
+                Match match{draw.x, y, length, kFortressLaborCaptionRule,
+                    target, draw.source.substr(0, length)};
+                match.native_picture_caption_box = SDL_Rect{draw.x, draw.y - 1, right - draw.x, 3};
                 match.native_hover_untranslated = !authored && !translated;
-                match.layout_x = span->first;
-                match.layout_length = span->second - span->first;
-                match.layout_clip_right = span->second;
+                match.layout_foreground_rgb = draw.foreground_rgb;
+                match.layout_x = draw.x;
+                match.layout_length = right - draw.x;
+                match.layout_clip_right = right;
                 match.layout_left = true;
                 match.layout_ellipsize = true;
                 match.layout_prepared = true;
@@ -1017,6 +962,7 @@ void Overlay::layout_fortress_labor(SDL_Renderer *renderer) {
         layout_fortress_text_rows(renderer, {{&match}},
             match.layout_x, match.layout_clip_right, false, true);
     }
+    if (native_character_work_details_open(gps_)) return;
     std::vector<std::string> rows(gps_->dimy, std::string(gps_->dimx, ' '));
     for (int y = 0; y < gps_->dimy; ++y)
         for (int x = 0; x < gps_->dimx; ++x) {

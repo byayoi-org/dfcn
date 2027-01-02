@@ -37,6 +37,13 @@ struct NativeAdventureBeliefChoice {
     std::optional<NativeHistoryName> name;
 };
 
+// Selected practices on the sheet, independent of the active tab and hover.
+struct NativeAdventureWorship {
+    int32_t figure_id = -1, religion_id = -1;
+};
+
+static std::optional<NativeAdventureBeliefChoice> native_adventure_belief_choice(
+    uintptr_t base, int32_t practice, int32_t id);
 static std::optional<NativeAdventureBeliefCache> native_adventure_belief_cache();
 static std::optional<std::vector<NativeAdventureBeliefChoice>> native_adventure_belief_choices();
 

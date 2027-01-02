@@ -1,0 +1,88 @@
+base = "creatures::description::the_long_night::machine::eyes"
+
+[[rulesets]]
+[rulesets.rules]
+"A halo of holographic light orbits around its eyes." = "一道全息光环绕着它的眼睛旋转。"
+"a mass of sensory bulbs and antennae providing total visual coverage," = "密集的感应球和天线提供了全方位的视野，"
+"a mass of sensory bulbs and antennae providing total visual coverage." = "末端密布感应球和天线，可提供全方位的视野。"
+"eyes obscured by a bristling ring of sensory bulbs and antennae." = "眼睛被一圈密密竖起的感应球和天线挡住了。"
+"It has no eyes, and" = "它没有眼睛，"
+"It has {lens_count}, and" = "它有{lens_count}，"
+"{lens_count}, and" = "有{lens_count}，"
+"It has {pairs} empty, round eye sockets, and" = "它有{pairs}个空洞的圆眼窝，"
+"{pairs} empty, round eye sockets, and" = "有{pairs}个空洞的圆眼窝，"
+"{pairs} empty eye sockets, and" = "有{pairs}个空洞的眼窝，"
+"two empty, lidded eye sockets, and" = "两个空洞的眼窝上还留着眼睑，"
+"glowing beads of light embedded inside empty eye sockets, and" = "空洞的眼窝里嵌着发光的小珠，"
+"glowing beads of light embedded inside four empty eye sockets, and" = "四个空洞的眼窝里嵌着发光的小珠，"
+"glowing beads of light embedded inside six empty eye sockets, and" = "六个空洞的眼窝里嵌着发光的小珠，"
+"glowing irises in all-black eyes, and" = "漆黑的眼睛里，虹膜闪闪发光，"
+"glowing pupils in all-black eyes, and" = "漆黑的眼睛里，瞳孔闪闪发光，"
+"no eyespots on its surface." = "表面没有眼点。"
+"two eye spots shaped like those of a human," = "两枚眼点形似人眼，"
+"two round, black eye spots, devoid of expression," = "两枚圆形黑色眼点毫无神采，"
+"three round, black eye spots, devoid of expression, one on the forehead," = "三枚圆形黑色眼点毫无神采，其中一枚长在额头上，"
+"four round, black eye spots, two on its forehead, devoid of expression," = "四枚圆形黑色眼点毫无神采，其中两枚长在额头上，"
+"four round, black eye spots, two on its temples, devoid of expression," = "四枚圆形黑色眼点毫无神采，其中两枚长在太阳穴上，"
+"two lidded eyes with nothing behind them save beads of light where the pupil would be," = "双眼有眼睑，眼睑后却空无一物，只有瞳孔的位置各有一颗光珠，"
+"three lidded eyes, one on the forehead, with nothing behind them save beads of light where the pupil would be," = "三只眼睛都有眼睑，其中一只长在额头上。眼睑后空无一物，只有瞳孔的位置各有一颗光珠，"
+"four lidded eyes, two on its forehead, with nothing behind them save beads of light where the pupil would be," = "四只眼睛都有眼睑，其中两只长在额头上。眼睑后空无一物，只有瞳孔的位置各有一颗光珠，"
+"four lidded eyes, two on its temples, with nothing behind them save beads of light where the pupil would be," = "四只眼睛都有眼睑，其中两只长在太阳穴上。眼睑后空无一物，只有瞳孔的位置各有一颗光珠，"
+"two lidless, empty eye sockets, holes into a void," = "两个空洞的眼窝没有眼睑，仿佛直通虚空，"
+"three lidless, empty eye sockets, one on the forehead, holes into a void," = "三个空洞的眼窝没有眼睑，其中一个长在额头上，仿佛直通虚空，"
+"four lidless, empty eye sockets, two on its forehead, holes into a void," = "四个空洞的眼窝没有眼睑，其中两个长在额头上，仿佛直通虚空，"
+"four lidless, empty eye sockets, two on its temples, holes into a void," = "四个空洞的眼窝没有眼睑，其中两个长在太阳穴上，仿佛直通虚空，"
+
+# The same relative geometry occurs with camera lenses and energy-emitting pits.
+"two sensory pits emitting trails of energy," = "两个感应窝向外释放出一道道能量尾迹，"
+"four sensory pits emitting trails of energy, aligned {four}," = "四个感应窝向外释放出一道道能量尾迹，{four}，"
+"six sensory pits emitting trails of energy, aligned {six}," = "六个感应窝向外释放出一道道能量尾迹，{six}，"
+# 句号结尾的是 CYBER 的末端部件，逗号结尾的是独立的眼部描述。
+"two mechanical eye-lenses." = "末端装有两枚机械眼透镜。"
+"two mechanical eye-lenses," = "装有两枚机械眼透镜，"
+"four mechanical eye-lenses aligned {four}." = "末端装有四枚机械眼透镜，{four}。"
+"six mechanical eye-lenses aligned {six}." = "末端装有六枚机械眼透镜，{six}。"
+"six mechanical eye-lenses aligned in two groups of three where normal eyes ought to be," = "装有六枚机械眼透镜，分成两组，每组三枚，分别位于常人双眼的位置，"
+"four mechanical eye-lenses with two near its temples," = "装有四枚机械眼透镜，其中两枚位于太阳穴附近，"
+"four mechanical eye-lenses with two near the sides of its cheekbones," = "装有四枚机械眼透镜，其中两枚位于颧骨外侧附近，"
+"four mechanical eye-lenses with two on its forehead," = "装有四枚机械眼透镜，其中两枚位于额头上，"
+"six mechanical eye-lenses, two on its forehead and two at its temples around its primary pair," = "装有六枚机械眼透镜，一对主透镜周围分布着四枚副透镜，两枚位于额头，两枚位于太阳穴，"
+"two dull organic eyes and four small mechanical eye-lenses on its forehead," = "有一双黯淡无神的肉眼，额头上还装有四枚小型机械眼透镜，"
+"two dull organic eyes and four small mechanical eye-lenses, one directly to the side of and another below each of its primary eyes," = "有一双黯淡无神的肉眼和四枚小型机械眼透镜，每只肉眼的外侧和正下方各有一枚，"
+"two dull organic eyes and four small mechanical eye-lenses, two on its forehead and two at its temples," = "有一双黯淡无神的肉眼和四枚小型机械眼透镜，其中两枚位于额头，两枚位于太阳穴，"
+"two dull organic eyes and two small mechanical eye-lenses near its temples," = "有一双黯淡无神的肉眼，太阳穴附近还装有两枚小型机械眼透镜，"
+"two dull organic eyes and two small mechanical eye-lenses near the sides of its cheekbones," = "有一双黯淡无神的肉眼，颧骨外侧附近还装有两枚小型机械眼透镜，"
+"two dull organic eyes and two small mechanical eye-lenses on its forehead," = "有一双黯淡无神的肉眼，额头上还装有两枚小型机械眼透镜，"
+"two dull organic eyes," = "有一双黯淡无神的肉眼，"
+
+[[rulesets]]
+name = "lens_count"
+[rulesets.rules]
+"a single mechanical lens-eye" = "一只机械透镜眼"
+"two mechanical lens-eyes" = "两只机械透镜眼"
+"three mechanical lens-eyes" = "三只机械透镜眼"
+"four mechanical lens-eyes" = "四只机械透镜眼"
+"five mechanical lens-eyes" = "五只机械透镜眼"
+"six mechanical lens-eyes" = "六只机械透镜眼"
+
+[[rulesets]]
+name = "pairs"
+[rulesets.rules]
+"two" = "两"
+"four" = "四"
+"six" = "六"
+
+[[rulesets]]
+name = "four"
+[rulesets.rules]
+"horizontally with the second pair to the sides of the first" = "横向排列，第二对分列第一对两侧"
+"with two above and to the sides of the primary pair" = "其中一对为主，另一对分列在其左上方和右上方"
+"with two above the primary pair" = "其中一对为主，另一对位于其正上方"
+
+[[rulesets]]
+name = "six"
+[rulesets.rules]
+"horizontally with the secondary pairs to the sides of the first" = "横向排列，另两对分列在第一对的两侧"
+"in two groups of three where normal eyes ought to be" = "分成两组，每组三个，分别位于常人双眼的位置"
+"with four in two rows above the primary pair" = "其中一对为主，其余四个在上方排成两行"
+"with two pairs above and to the sides of the primary pair" = "其中一对为主，另两对分列在其左上方和右上方"

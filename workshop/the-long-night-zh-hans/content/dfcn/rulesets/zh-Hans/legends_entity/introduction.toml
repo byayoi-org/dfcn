@@ -1,0 +1,46 @@
+base = "legends_entity::introduction"
+
+# 仅用于传奇模式的组织简介。四种字段均由原生记录先行解析并绑定，
+# 地名与实体名保留各自的链接。信仰、武器专长和句末标点由后续分句补上。
+[[rulesets]]
+[rulesets.rules]
+"{entity} was a {species} civilization of {world}" = "{entity}曾是{world}的一个{species}文明"
+"{entity} was a {species} site government from {world}" = "{entity}曾是{world}的一个{species}聚落政权"
+"{entity} was a {species} vessel crew from {world}" = "{entity}曾是一群来自{world}的{species}船员"
+"{entity} was a {species} migrating group from {world}" = "{entity}曾是来自{world}的一支{species}迁徙队伍"
+"{entity} was a site government from {world}" = "{entity}曾是{world}的一个聚落政权"
+"{entity} was a vessel crew from {world}" = "{entity}曾是一群来自{world}的船员"
+"{entity} was a migrating group from {world}" = "{entity}曾是来自{world}的一支迁徙队伍"
+"{entity} was a {species} group from {world}" = "{entity}曾是来自{world}的一个{species}团体"
+"{entity} was a {species} bandit gang from {world}" = "{entity}曾是来自{world}的一伙{species}匪徒"
+"{entity} was a {species} religion of {world}" = "{entity}曾是{world}的{species}信奉的一种宗教"
+"{entity} was a {species} collection of outcasts from {world}" = "{entity}曾是来自{world}的一个{species}流亡者团体"
+"{entity} was a {species} performance troupe from {world}" = "{entity}曾是来自{world}的一个{species}剧团"
+"{entity} was a {species} merchant company from {world}" = "{entity}曾是来自{world}的一家{species}商行"
+"{entity} was a {species} craft guild from {world}" = "{entity}曾是来自{world}的一个{species}手工业行会"
+"{entity} was a {species} guild from {world}" = "{entity}曾是来自{world}的一个{species}行会"
+"{entity} was a {species} {profession} guild from {world}" = "{entity}曾是来自{world}的一个{species}{profession}行会"
+
+# 有荣衔的组织称战团；其余按原文保留 company 与 band 的区别。
+"{entity} was a {species} mercenary order from {world}" = "{entity}曾是来自{world}的一支{species}佣兵战团"
+"{entity} was a {species} mercenary company from {world}" = "{entity}曾是来自{world}的一支{species}佣兵连"
+"{entity} was a {species} mercenary band from {world}" = "{entity}曾是来自{world}的一支{species}佣兵队"
+"{entity} was a {species} versatile mercenary order from {world}" = "{entity}曾是来自{world}的一支{species}佣兵战团，擅长多种战法"
+"{entity} was a {species} versatile mercenary company from {world}" = "{entity}曾是来自{world}的一支{species}佣兵连，擅长多种战法"
+"{entity} was a {species} versatile mercenary band from {world}" = "{entity}曾是来自{world}的一支{species}佣兵队，擅长多种战法"
+"{entity} was a {species} shadowy military order from {world}" = "{entity}曾是来自{world}的一支{species}战团，行事隐秘"
+"{entity} was a {species} shadowy military company from {world}" = "{entity}曾是来自{world}的一支{species}作战连队，行事隐秘"
+"{entity} was a {species} shadowy military band from {world}" = "{entity}曾是来自{world}的一支{species}武装小队，行事隐秘"
+
+# 这些是由历史记录绑定的字段，不接受任意文本作为人名或地名。
+[[rulesets]]
+name = "entity"
+
+[[rulesets]]
+name = "species"
+
+[[rulesets]]
+name = "profession"
+
+[[rulesets]]
+name = "world"

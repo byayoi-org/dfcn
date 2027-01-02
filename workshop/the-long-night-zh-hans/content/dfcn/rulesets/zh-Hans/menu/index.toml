@@ -1,0 +1,26 @@
+base = "menu"
+
+[[rulesets]]
+name = "main"
+[rulesets.rules]
+"{the_long_night}" = "{the_long_night}"
+"{the_long_night_programs}" = "{the_long_night_programs}"
+"{the_long_night::category}" = "{the_long_night::category}"
+
+[[rulesets]]
+name = "menu_main"
+[rulesets.rules]
+"{the_long_night::category}" = "{the_long_night::category}"
+"Transmutation Arts- Digital" = "嬗变术：数字战"
+"Transmutation Arts- Energy" = "嬗变术：能量战"
+"Transmutation Arts- Nanite" = "嬗变术：纳米机战"
+
+# REACTION:DESCRIPTION / CATEGORY_DESCRIPTION, not a task title. These are
+# separate from the program tokens used for the corresponding job and item.
+[[rulesets]]
+name = "reaction_description"
+[rulesets.rules]
+"{::materials::resource_detail}" = "{::materials::resource_detail}"
+"{the_long_night_programs::description}" = "{the_long_night_programs::description}"
+"A blank tablet which an individual can encode into a proper tier-{::items::tool::ln_tier} program." = "一枚空白片剂，可供个人写入完整的{::items::tool::ln_tier}级程序。"
+"Obtain a specific N-life body." = "获得指定Ｎ生命体的躯体。"

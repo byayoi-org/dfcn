@@ -1,0 +1,44 @@
+base = "creatures::description::the_long_night::weapons"
+
+[[rulesets]]
+[rulesets.rules]
+"{weapon} || {::creatures::description::the_long_night::weapons}" = "{weapon}、{::creatures::description::the_long_night::weapons}"
+"{weapon}" = "{weapon}"
+
+[[rulesets]]
+name = "weapon"
+[rulesets.rules]
+"!TECHNICS!" = "技术能力！"
+"{armament}_ARM_LEFT" = "左臂{armament}"
+"{armament}_ARM_RIGHT" = "右臂{armament}"
+"{armament}_2ND_ARM_LEFT" = "第二左臂{armament}"
+"{armament}_2ND_ARM_RIGHT" = "第二右臂{armament}"
+"{#digits}CHEMGUN_TURRET" = "火药炮塔×{#digits}"
+"{#digits}COILGUN_TURRET" = "线圈炮塔×{#digits}"
+"{#digits}RAMJETGUN_TURRET" = "冲压炮塔×{#digits}"
+"{#digits}CHEMGUN_CANNON" = "火药加农炮×{#digits}"
+"{#digits}RAILGUN_CANNON" = "电磁轨道炮×{#digits}"
+"{#digits}RAMJET_CANNON" = "冲压加农炮×{#digits}"
+"{#digits}CHEMGUN_ROTORGUN" = "火药转管机枪×{#digits}"
+"{#digits}LIGHTGAS_ROTORGUN" = "轻气转管机枪×{#digits}"
+"MICROMISSILE_POD" = "微型导弹舱"
+"MISSILE_BATTERY" = "导弹发射组"
+
+[[rulesets]]
+name = "armament"
+[rulesets.rules]
+"AXE" = "战斧"
+"BLADE" = "利刃"
+"CHEMGUN" = "火药枪"
+"CLUB" = "棍棒"
+"COILGUN" = "线圈枪"
+"DRILL" = "钻头"
+"LANCE" = "长枪"
+"MAUL" = "重锤"
+"PILEBUNKER" = "打桩器"
+"PINCER" = "钳爪"
+"RAMJETGUN" = "冲压枪"
+"SAW" = "锯刃"
+"SCYTHE" = "长柄镰刀"
+"SHOCK_EMITTER" = "冲击波发射器"
+"STINGER" = "螫刺"

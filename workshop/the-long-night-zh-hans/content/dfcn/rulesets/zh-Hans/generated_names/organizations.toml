@@ -1,0 +1,3 @@
+base = "generated_names::organizations"
+
+# 组织名规则在 ../generated_names.toml。保留此路径以便覆盖安装时替换错误的声明。

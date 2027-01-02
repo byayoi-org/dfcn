@@ -1,0 +1,12 @@
+base = "catalog"
+
+# 这里只列能原样保留的完整编号。不得把物品名、角色名或整句作为编号匹配。
+[[rulesets]]
+name = "identifier"
+[rulesets.rules]
+"{::items::the_long_night::identifier}" = "{::items::the_long_night::identifier}"
+"{::materials::the_long_night::signature}" = "{::materials::the_long_night::signature}"
+"ID-{::creatures::name::the_long_night::identifier}" = "ID-{::creatures::name::the_long_night::identifier}"
+# 蓝图的 MEAT_NAME 把复数 s 缀在整个编号后面。
+"ID-{::creatures::name::the_long_night::identifier}s" = "ID-{::creatures::name::the_long_night::identifier}"
+"ID-{::creatures::name::the_long_night::size}-VSSL" = "ID-{::creatures::name::the_long_night::size}-VSSL"

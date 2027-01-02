@@ -34,6 +34,9 @@ static std::optional<NativeMapHoverContext> native_adventure_look_caption_contex
                 kind != site.expected_kind) return context;
         context.kind = kind;
         std::copy_n(fields.begin() + 1, context.data.size(), context.data.begin());
+#ifdef _WIN32
+        native_terrain::look(context, record);
+#endif
         return context;
     }
     return std::nullopt;

@@ -1,0 +1,26 @@
+base = "positions"
+
+# 某些议会首脑的复数与单数相同；两条路径都用于人物身份与历史记录。
+[[rulesets]]
+name = "singular"
+[rulesets.rules]
+"{the_long_night::singular}" = "{the_long_night::singular}"
+"courier" = "信使"
+"inspector" = "监察官"
+"scribe" = "文书"
+# atriarch 的性别称谓也用于配偶，不据此推断血统继承方式。
+"patriarch" = "男族长"
+"matriarch" = "女族长"
+# SQUAD 的兵种名，仅在官职字段内使用。
+"warrior" = "战士"
+
+[[rulesets]]
+name = "plural"
+[rulesets.rules]
+"{the_long_night::plural}" = "{the_long_night::plural}"
+"couriers" = "信使"
+"inspectors" = "监察官"
+"scribes" = "文书"
+"patriarchs" = "男族长"
+"matriarchs" = "女族长"
+"warriors" = "战士"

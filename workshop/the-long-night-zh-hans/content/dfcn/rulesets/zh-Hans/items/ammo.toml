@@ -1,0 +1,11 @@
+base = "items::ammo"
+
+[[rulesets]]
+name = "singular::main"
+[rulesets.rules]
+"{::items::the_long_night::ammo}" = "{::items::the_long_night::ammo}"
+
+[[rulesets]]
+name = "plural::main"
+[rulesets.rules]
+"{::items::the_long_night::ammo}" = "{::items::the_long_night::ammo}"

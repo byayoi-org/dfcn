@@ -1,0 +1,82 @@
+base = "menu::reaction_requirement"
+
+# 同一原料在需求列表可能用固态名，在选料时则用形容词。
+# 数量、消耗与保留标记、还需数量由原生配方界面单独组合。
+[[rulesets]]
+[rulesets.rules]
+"{::materials::the_long_night::megastructure}" = "{::materials::the_long_night::megastructure}"
+"{::materials::the_long_night::megastructure} ore" = "{::materials::the_long_night::megastructure}矿料"
+"{::materials::the_long_night::megastructure} boulder" = "{::materials::the_long_night::megastructure}岩块"
+"{::materials::the_long_night::megastructure} boulders" = "{::materials::the_long_night::megastructure}岩块"
+"{::materials::the_long_night::megastructure} block" = "{::materials::the_long_night::megastructure}块材"
+"{::materials::the_long_night::megastructure} blocks" = "{::materials::the_long_night::megastructure}块材"
+"{::materials::the_long_night::megastructure} packet" = "{::materials::the_long_night::megastructure}包"
+"{::materials::the_long_night::megastructure} packets" = "{::materials::the_long_night::megastructure}包"
+"{structure_class} boulder" = "{structure_class}"
+"{structure_class} boulders" = "{structure_class}"
+"{structure_class} stone" = "{structure_class}"
+"{structure_class} stones" = "{structure_class}"
+"LIGHT_STRUCTURE" = "轻型结构废料"
+"MIDDLE_STRUCTURE" = "中型结构废料"
+"HEAVY_STRUCTURE" = "重型结构废料"
+"IS_BIOFUEL item" = "生物燃料"
+"IS_BIOFUEL items" = "生物燃料"
+"BLOODMEAT meat" = "血肉"
+"LIGHTMEAT meat" = "硬光组织"
+"{packet} packet" = "{packet}包"
+"{packet} packets" = "{packet}包"
+"{power} power pack" = "{power}动力包"
+"{power} power packs" = "{power}动力包"
+"{packet} bar" = "{packet}锭"
+"{packet} bars" = "{packet}锭"
+"{packet} wafer" = "{packet}薄片"
+"{packet} wafers" = "{packet}薄片"
+"{packet} block" = "{packet}块"
+"{packet} blocks" = "{packet}块"
+"paleo-alloy" = "古代合金"
+"paleo-tech log" = "古代合金料"
+"paleo-tech logs" = "古代合金料"
+"paleo-alloy log" = "古代合金料"
+"paleo-alloy logs" = "古代合金料"
+"N-matter {core}" = "{core}"
+"{core}" = "{core}"
+"blank {::items::tool::ln_program} tablet" = "空白{::items::tool::ln_program}片剂"
+"blank {::items::tool::ln_program} tablets" = "空白{::items::tool::ln_program}片剂"
+"blank tier-{::items::tool::ln_tier} digital program" = "空白{::items::tool::ln_tier}级数字程序"
+"blank tier-{::items::tool::ln_tier} digital programs" = "空白{::items::tool::ln_tier}级数字程序"
+"{::menu::the_long_night::schematic}" = "{::menu::the_long_night::schematic}"
+"{::menu::the_long_night_programs::packet}" = "{::menu::the_long_night_programs::packet}"
+
+# 拆解反应接收的是开采物，不是名称恰巧带有“结构”的任意建筑。
+[[rulesets]]
+name = "structure_class"
+[rulesets.rules]
+"LIGHT_STRUCTURE" = "轻型结构废料"
+"MIDDLE_STRUCTURE" = "中型结构废料"
+"HEAVY_STRUCTURE" = "重型结构废料"
+"PLASTCRETE" = "塑凝土块"
+
+[[rulesets]]
+name = "core"
+[rulesets.rules]
+"blank N-core ID-{::items::tool::ln_core_model}" = "空白{::items::tool::ln_core_model}"
+"blank N-cores ID-{::items::tool::ln_core_model}" = "空白{::items::tool::ln_core_model}"
+
+[[rulesets]]
+name = "power"
+[rulesets.rules]
+"energetic compound" = "含能化合物"
+"energy casing" = "含能化合物"
+"ENERGETIC_COMPOUND" = "含能化合物"
+
+[[rulesets]]
+name = "packet"
+[rulesets.rules]
+"{::materials::resource_detail::product}" = "{::materials::resource_detail::product}"
+"N_MATTER" = "Ｎ物质"
+"hyper-alloy" = "超级合金"
+"hyper-tech" = "超级合金"
+"ALLOY2" = "超级合金"
+"ALLOY" = "超构合金"
+"COMPUTING_SUBSTRATE" = "计算基质"
+"ENERGETIC_COMPOUND" = "含能化合物"

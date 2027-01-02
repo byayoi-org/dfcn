@@ -454,6 +454,7 @@ void Overlay::append_save_list_captions(std::vector<std::string> &rows,
             }
         }
     }
+    constexpr std::string_view world_prefix = "World: ";
     constexpr std::string_view folder_prefix = "Folder: ";
     constexpr std::string_view timeline_prefix = "Timeline: ";
     constexpr std::string_view portable_caption = "Portable";
@@ -528,6 +529,29 @@ void Overlay::append_save_list_captions(std::vector<std::string> &rows,
         for (int x = 0; x < gps_->dimx; ++x) {
             const unsigned char ch = visible_char_at(x, y);
             if (ch) context[x] = static_cast<char>(ch);
+        }
+        // The native name, separator and English gloss may be separate
+        // draws. Even an empty native name occupies padding that the general
+        // row scanner treats as a column break. Own the whole left caption
+        // through its closing quote, never the adjacent count or date.
+        for (size_t at = context.find(world_prefix); at != std::string::npos;
+                at = context.find(world_prefix, at + world_prefix.size())) {
+            const size_t open = context.find('"', at + world_prefix.size());
+            if (open == std::string::npos) break;
+            const size_t close = context.find('"', open + 1);
+            if (close == std::string::npos) break;
+            std::array<int32_t, 9> skin{};
+            const auto box = native_button_text_rect(*gps_, static_cast<int>(at),
+                static_cast<int>(close + 1), y, true, &skin);
+            if (!box) continue;
+            const auto source = card_text(context, y, *box, skin, static_cast<int>(close + 1));
+            if (source.data() != context.data() + at ||
+                    std::string_view(rows[y]).substr(at, source.size()) != source) continue;
+            const auto body = source.substr(world_prefix.size());
+            if (!title_only_place_gloss(body) && !split_generated_name_identity(body)) continue;
+            if (auto target = translate_procedural_fragment(normalize_utterance(source),
+                    false, false, {}, ProceduralFragmentContext::non_entity_name))
+                claim(static_cast<int>(at), y, source, *target);
         }
         for (size_t at = context.find(folder_prefix); at != std::string::npos;
                 at = context.find(folder_prefix, at + folder_prefix.size())) {

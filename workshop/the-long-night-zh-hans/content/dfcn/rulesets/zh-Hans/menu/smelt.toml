@@ -1,0 +1,8 @@
+base = "menu::smelt"
+
+# 工坊选单使用 STATE_NAME_ADJ；以开采物 STONE_NAME 显示的任务保留
+# “废料 / 样本 / 块 / 节点”。不把普通矿石或无编号宝石当成巨构体编码。
+[[rulesets]]
+[rulesets.rules]
+"Smelt {::materials::the_long_night::structure} {::materials::resource_detail::yield} ore" = "熔炼{::materials::the_long_night::structure} {::materials::resource_detail::yield}"
+"Smelt {::materials::the_long_night::salvage_stem} {::materials::resource_detail::yield} ore" = "熔炼{::materials::the_long_night::salvage_stem} {::materials::resource_detail::yield}"

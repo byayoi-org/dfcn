@@ -1,3 +1,41 @@
+// The same resource band may reach us as individual addst calls or one
+// composed row. Only the scoped resource vocabulary is eligible. Prefer
+// complete multi-word terms and never consume an unknown trailing field.
+std::vector<Overlay::EmbarkResource> Overlay::parse_embark_resources(
+        std::string_view source) const {
+    std::vector<EmbarkResource> parts;
+    const size_t last = source.find_last_not_of(' ') + 1;
+    for (size_t at = source.find_first_not_of(' '); at != std::string_view::npos;) {
+        size_t end = last;
+        while (end > at) {
+            const auto term = source.substr(at, end - at);
+            const auto key = "Embark site resource: " + std::string(term);
+            auto found = capture_translations_.find(key);
+            if (found == capture_translations_.end())
+                found = capture_translations_.find(lower(key));
+            if (found != capture_translations_.end() && !found->second.empty()) {
+                parts.push_back({at, found->second});
+                break;
+            }
+            const size_t space = source.rfind(' ', end - 1);
+            if (space == std::string_view::npos || space <= at) return {};
+            end = source.find_last_not_of(' ', space) + 1;
+        }
+        at = source.find_first_not_of(' ', end);
+    }
+    return parts;
+}
+
+std::optional<std::string> Overlay::translate_embark_resources(std::string_view source) const {
+    std::string target;
+    for (const auto &part : parse_embark_resources(source)) {
+        if (!target.empty()) target += "、";
+        target += part.target;
+    }
+    if (target.empty()) return std::nullopt;
+    return target;
+}
+
 // These native writers draw one metal at a time and wrap to a second row.
 // Their field ownership does not depend on the ecological card being captured:
 // a standalone Lead must not fall through to action or generated-name readers.
@@ -18,6 +56,9 @@ void Overlay::append_embark_resource_fields(std::vector<std::string> &rows,
         const auto *grid = top ? gps_->screen_top : gps_->screen;
         if (!grid || (screen_override && screen_override != grid)) continue;
         for (const auto &draw : captured_native_drawn_text_view(top)) {
+#ifdef _WIN32
+            if (draw.embark_site_owner) continue; // Native chooser owns the complete resource band.
+#endif
             if (!draw.native_caller ||
                     std::find(writers.begin(), writers.end(), draw.native_caller) == writers.end() ||
                     draw.draw_grid != grid || draw.draw_dimx != gps_->dimx ||
@@ -39,7 +80,7 @@ void Overlay::append_embark_resource_fields(std::vector<std::string> &rows,
                     grid[tile * 8] == expected;
             }
             if (!intact) continue;
-            const auto target = exact_literal_translation("Embark site resource: " + draw.source);
+            const auto target = translate_embark_resources(draw.source);
             if (!target || target->empty()) continue;
             std::fill(rows[draw.y].begin() + draw.x, rows[draw.y].begin() + end, ' ');
             if (only_y >= 0 && only_y != draw.y) continue;
@@ -99,12 +140,17 @@ std::optional<NativeTextCard> Overlay::capture_embark_reclaim_history() const {
     return std::nullopt;
 }
 
-// The ecological fields identify the embark information card, but only its
-// current closed native frame establishes ownership. No screen-edge width,
-// fixed resource row, remembered panel or optional Neighbors heading.
+// Legacy ecology cards on other pages. The PE choose-start view uses its
+// own native owners instead, including when it has no eligible neighbors.
 std::optional<NativeTextCard> Overlay::capture_embark_site_card(
         const std::vector<std::string> &rows) const {
     if (gps_->tile_pixel_x <= 0 || gps_->tile_pixel_y <= 0) return std::nullopt;
+#ifdef _WIN32
+    // This shared reader is now exclusive to adventure travel on PE. A
+    // missing or unknown chooser owner must not be rediscovered here.
+    if (!native_history_object_is(native_current_viewscreen(), "viewscreen_dungeonmodest"))
+        return std::nullopt;
+#endif
     constexpr std::array<std::string_view, 4> labels = {
         "Temperature:", "Trees:", "Other Vegetation:", "Surroundings:"
     };
@@ -162,7 +208,8 @@ void Overlay::append_embark_site_headings(const NativeTextCard &card,
                 break;
             }
         const std::string source = normalize_utterance(complete);
-        if (!source.starts_with("The ") || !generated_title_shape(source)) break;
+        if (!source.starts_with("The ") && !source.starts_with("the ") &&
+                !title_only_place_gloss(source) && !split_generated_name_identity(source)) break;
         auto target = translate_world_landform_heading(source);
         if (!target) target = translate_world_region_heading(source);
         if (!target) continue;
@@ -216,9 +263,17 @@ void Overlay::append_embark_site_names(const NativeTextCard &card,
     for (size_t index = 0; index < card.rows.size(); ++index) {
         const auto &row = card.rows[index];
         const std::string source = embark_site_complete_name(row, captures);
-        if (source.starts_with("Surroundings:")) { locations = true; continue; }
-        if (source.starts_with("Neighbors:")) break;
+        if (source.starts_with("Surroundings:")) {
+            locations = true;
+            continue;
+        }
         if (!locations) continue;
+        if (source.starts_with("The ") || source.starts_with("the ")) {
+            if (auto name = translate_extension_heading(source, "::generated_names::construction")) {
+                claim(row, std::move(*name));
+                continue;
+            }
+        }
         if (source.size() >= 2 && source.front() == '"' && source.back() == '"') {
             const std::string native = embark_site_paired_native_name(card, row.y, source, captures);
             if (native.empty()) continue;
@@ -269,7 +324,7 @@ void Overlay::append_embark_site_ecology(const NativeTextCard &card,
             return row.source.starts_with(prefix);
         });
         if (label == labels.end() || row.foregrounds.size() != row.source.size() ||
-                rows[row.y].compare(row.x, row.source.size(), row.source) != 0) continue;
+                (rows[row.y].compare(row.x, row.source.size(), row.source) != 0)) continue;
         const auto target = exact_literal_translation(
             "Embark site ecology: " + normalize_utterance(row.source));
         if (!target) continue;
@@ -300,32 +355,6 @@ void Overlay::append_embark_site_resources(NativeTextCard &card,
     // fragments reach name/word matching. Vocabulary only identifies fields;
     // contextual dictionary entries retain resource meanings when extensions
     // give the same English words unrelated item or color meanings.
-    constexpr std::array<std::string_view, 25> resources = {
-        "Shallow Clay", "Shallow Sand", "Clay", "Sand", "Iron", "Gold",
-        "Silver", "Copper", "Nickel", "Zinc", "Platinum", "Tin", "Lead",
-        "Extremely deep soil", "Very deep soil", "Deep soil", "Some soil", "Little soil",
-        "Varied aquifer", "Heavy aquifer", "Light aquifer", "Aquifer", "Ice",
-        "Flux stone layers", "Flux stone layer"
-    };
-    struct Resource { size_t at; std::string_view source; std::string target; };
-    const auto parse = [&](std::string_view source) {
-        std::vector<Resource> parts;
-        size_t cursor = 0;
-        while (cursor < source.size()) {
-            while (cursor < source.size() && source[cursor] == ' ') ++cursor;
-            if (cursor == source.size()) break;
-            const auto term = std::find_if(resources.begin(), resources.end(), [&](auto name) {
-                return source.substr(cursor, name.size()) == name &&
-                    (cursor + name.size() == source.size() || source[cursor + name.size()] == ' ');
-            });
-            if (term == resources.end()) return std::vector<Resource>{};
-            auto target = exact_literal_translation("Embark site resource: " + std::string(*term));
-            if (!target) target = exact_literal_translation(*term);
-            parts.push_back({cursor, *term, target ? *target : std::string(*term)});
-            cursor += term->size();
-        }
-        return parts;
-    };
     std::vector<NativeDrawnTextRow> draws;
     {
         std::lock_guard<std::mutex> lock(g_native_drawn_text_mutex);
@@ -336,11 +365,9 @@ void Overlay::append_embark_site_resources(NativeTextCard &card,
     std::sort(draws.begin(), draws.end(), [](const auto &a, const auto &b) {
         return a.sequence < b.sequence;
     });
-    int ecology_bottom = card.interior.y, neighbors_y = card.interior.y + card.interior.h;
-    for (const auto &row : card.rows) {
+    int ecology_bottom = card.interior.y;
+    for (const auto &row : card.rows)
         if (row.source.starts_with("Surroundings:")) ecology_bottom = row.y;
-        if (row.source.starts_with("Neighbors:")) neighbors_y = row.y;
-    }
     const int right = card.interior.x + card.interior.w;
     const auto same_row = [&](const NativeDrawnTextRow &draw, int y) {
         if (draw.y == y) return true;
@@ -355,7 +382,7 @@ void Overlay::append_embark_site_resources(NativeTextCard &card,
     };
     std::unordered_set<int> recovered;
     for (const auto &row : card.rows) {
-        if (row.y <= ecology_bottom || row.y >= neighbors_y) continue;
+        if (row.y <= ecology_bottom) continue;
         // The same ecology frame is also used by adventure travel. Its
         // complete task/rumor owner has already translated these rows; a
         // generated name that resembles a metal cannot become a resource.
@@ -363,16 +390,18 @@ void Overlay::append_embark_site_resources(NativeTextCard &card,
                 return match.rule == kWorldSiteHistoryRule && match.y == row.y;
             })) continue;
         std::vector<const NativeDrawnTextRow *> current;
-        for (const auto &draw : draws)
+        for (const auto &draw : draws) {
             if (draw.sequence && draw.foreground_rgb >= 0 && draw.x >= row.x && draw.x < right &&
-                same_row(draw, row.y) && !draw.source.empty()) current.push_back(&draw);
+                same_row(draw, row.y) &&
+                !draw.source.empty()) current.push_back(&draw);
+        }
         std::array<std::vector<int>, 2> owners{
             std::vector<int>(gps_->dimx, -1), std::vector<int>(gps_->dimx, -1)};
-        std::vector<std::vector<Resource>> terms;
+        std::vector<std::vector<EmbarkResource>> terms;
         uint64_t first_resource = UINT64_MAX;
         for (size_t i = 0; i < current.size(); ++i) {
             const auto &draw = *current[i];
-            terms.push_back(parse(draw.source));
+            terms.push_back(parse_embark_resources(draw.source));
             if (!terms.back().empty()) first_resource = std::min(first_resource, draw.sequence);
             const int end = std::min(right, draw.x + static_cast<int>(draw.source.size()));
             for (int x = draw.x; x < end; ++x) owners[draw.top_layer ? 1 : 0][x] = static_cast<int>(i);
@@ -432,7 +461,7 @@ void Overlay::append_embark_site_resources(NativeTextCard &card,
         if (!proven || resource.target.empty()) {
             // Intact rows need no draw recovery. Keep this strict fallback;
             // never strip unknown suffixes by vocabulary or color alone.
-            const auto parts = parse(row.source);
+            const auto parts = parse_embark_resources(row.source);
             if (parts.empty()) continue;
             resource.target.clear();
             resource.layout_glyph_foreground_rgb.clear();
@@ -514,13 +543,22 @@ void Overlay::layout_embark_site_card(SDL_Renderer *renderer) {
         rows.push_back({&match});
     }
     if (rows.empty()) return;
-    const NativePanelBorders borders(*gps_);
     std::optional<SDL_Rect> panel;
-    for (const auto &row : rows) {
-        const Match &match = *row.front();
-        if (match.length <= 0) continue;
-        panel = native_panel_interior(borders, *gps_, match.x, match.x + match.length, match.y);
-        if (panel) break;
+    for (const auto &row : rows)
+        if (row.front()->native_embark_panel) {
+            panel = row.front()->native_embark_panel;
+            left = panel->x;
+            right = left + panel->w;
+            break;
+        }
+    if (!panel) {
+        const NativePanelBorders borders(*gps_);
+        for (const auto &row : rows) {
+            const Match &match = *row.front();
+            if (match.length <= 0) continue;
+            panel = native_panel_interior(borders, *gps_, match.x, match.x + match.length, match.y);
+            if (panel) break;
+        }
     }
     if (!panel) return;
     const int tile_w = gps_->tile_pixel_x, tile_h = gps_->tile_pixel_y;
@@ -583,8 +621,9 @@ void Overlay::layout_embark_site_card(SDL_Renderer *renderer) {
     const int padding = config_.horizontal_padding;
     for (const auto &row : rows) {
         Match &match = *row.front();
-        if (!match.source.starts_with("Temperature:") && !match.source.starts_with("Trees:") &&
-            !match.source.starts_with("Other Vegetation:") && !match.source.starts_with("Surroundings:"))
+        if (match.native_embark_panel ? !match.native_embark_ecology :
+            (!match.source.starts_with("Temperature:") && !match.source.starts_with("Trees:") &&
+             !match.source.starts_with("Other Vegetation:") && !match.source.starts_with("Surroundings:")))
             continue;
         std::vector<uint32_t> cps;
         if (!decode_utf8(match.target, cps) || cps.size() != match.layout_glyph_foreground_rgb.size()) continue;

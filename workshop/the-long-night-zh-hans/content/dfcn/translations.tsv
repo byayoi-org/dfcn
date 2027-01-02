@@ -1,0 +1,1517 @@
+# The Long Night · Squamous · Steam Workshop 2898804695
+# 原文、译文、DFCN 匹配标记。模组介绍保留段落、原作者网址和警告。译文为单行，由 DFCN 重新排版。
+The Long Night	长夜	l
+The Long Night 7.13- A Sci-Fi Total Conversion (ASCII GRAPHICS ONLY, DFHACK NOW REQUIRED)	长夜 7.13——科幻全转化模组（仅支持 ASCII 显示，现需安装 DFHack）	l
+Mod description: A total scifi conversion. Please refer to the website for guides on installation, gameplay, and story; https://longnightdf.neocities.org/\n\nContent warning; This mod seriously engages with disturbing topics such as eugenics, slavery, cannibalism, the loss of bodily autonomy, psychological horror, body horror, and the various petty wrongs of people pushed to their limits. Just because I depict them doesn't mean I endorse them.\n\nA huge thank you to patrons for supporting my work! It's people like you who allow me to continue developing my mods.\n\nALSO, PREMIUM GRAPHICS ARE NOT SUPPORTED. SWITCH YOUR GRAPHICS TO ASCII FOR THIS MOD OR YOU WILL GET UNREADABLE BLACK ON BLACK TEXT AND MENUS.\n\nDFHACK IS NOW REQUIRED. INSTALL DFHACK BEFORE PLAYING THIS MOD.	这是一个科幻题材的全转化模组。安装指南、玩法介绍和背景故事请见 https://longnightdf.neocities.org/　内容提示：本模组严肃探讨优生学、奴役、食人、丧失身体自主权、心理恐怖与身体恐怖等令人不安的主题，也描写人在绝境中犯下的种种小恶。描写这些行为不代表我赞同它们。　衷心感谢各位赞助者的支持！有了你们，我才能继续开发模组。　本模组不支持图形版的画面模式。请使用 ASCII 显示，否则文字和菜单会黑底黑字，无法辨认。　本模组现需 DFHack，游玩前须先安装。	lP
+A total scifi conversion. Please refer to the website for guides on installation, gameplay, and story; https://longnightdf.neocities.org/	这是一个科幻题材的全转化模组。安装指南、玩法介绍和背景故事请见 https://longnightdf.neocities.org/	lP
+Content warning; This mod seriously engages with disturbing topics such as eugenics, slavery, cannibalism, the loss of bodily autonomy, psychological horror, body horror, and the various petty wrongs of people pushed to their limits. Just because I depict them doesn't mean I endorse them.	内容提示：本模组严肃探讨优生学、奴役、食人、丧失身体自主权、心理恐怖与身体恐怖等令人不安的主题，也描写人在绝境中犯下的种种小恶。描写这些行为不代表我赞同它们。	lP
+A huge thank you to patrons for supporting my work! It's people like you who allow me to continue developing my mods.	衷心感谢各位赞助者的支持！有了你们，我才能继续开发模组。	lP
+ALSO, PREMIUM GRAPHICS ARE NOT SUPPORTED. SWITCH YOUR GRAPHICS TO ASCII FOR THIS MOD OR YOU WILL GET UNREADABLE BLACK ON BLACK TEXT AND MENUS.	本模组不支持图形版的画面模式。请使用 ASCII 显示，否则文字和菜单会黑底黑字，无法辨认。	lP
+DFHACK IS NOW REQUIRED. INSTALL DFHACK BEFORE PLAYING THIS MOD.	本模组现需 DFHack，游玩前须先安装。	lP
+
+# 世界生成与选址的地质栏用固态原料名；形容词不沿用作装备修饰语时的译法。
+Embark site resource: N-matter	Ｎ物质	li
+Embark site resource: Meta-alloy	超构合金	li
+Embark site resource: Hyper-alloy	超级合金	li
+Embark site resource: Computing substrate	计算基质	li
+Embark site resource: Hyperbiology	超生体	li
+Embark site resource: Energetic compound	含能化合物	li
+Embark site resource: Hardlight	硬光	li
+Embark site resource: Meta-tech	超构合金	li
+Embark site resource: Hyper-tech	超级合金	li
+Embark site resource: Compute casing	计算基质	li
+Embark site resource: Bio-tech	超生体	li
+Embark site resource: Energy casing	含能化合物	li
+Embark site resource: Dust	粉尘	li
+Embark site resource: Metal wreckage	金属残骸	li
+Embark site resource: Dirt	泥土	li
+Embark site resource: Sludge	淤泥	li
+Embark site resource: Plastcrete rubble	塑凝土碎块	li
+Embark finder: N-matter	Ｎ物质	li
+Embark finder: Meta-alloy	超构合金	li
+Embark finder: Hyper-alloy	超级合金	li
+Embark finder: Computing substrate	计算基质	li
+Embark finder: Hyperbiology	超生体	li
+Embark finder: Energetic compound	含能化合物	li
+Embark finder: Hardlight	硬光	li
+
+# 政权首脑的职位说明。对应 civ_data/position_data.lua 中 MONARCH 的 DESCRIPTION。
+The master of society that exist merely as a tendril of the fragmented Myriad hyperintelligences, endlessly recursive living corpses reaching out from the deep datasphere to consume the physical world.	万众之主所统治的社会，不过是万众超智能分崩离析后伸出的一条触须。这些超智能如同无休止地自我递归的活尸，正从数据圈深处探出身来，企图吞噬物质世界。	lj
+The master of a society built around a traditional, primitive culture which has long forgotten the old ways of humanity.	宗族长统领的社会固守着原始的文化传统，早已忘却人类往昔的生活方式。	lj
+The master of a society built on the preservation of the native lineage over all else, transhuman masters merely shepherds for an eternal bloodline.	族群领袖统治的社会把延续本族血脉看得高于一切。即使是超人类统治者，也不过是这条永恒血脉的守护者。	lj
+The master of a society built on the perpetuation of a select assembly of curated bloodlines, working towards the birth of evolution's pinnacle.	贵族共主统治的社会以延续少数精心选育的血脉为根本，力图孕育出登上进化顶峰的后代。	lj
+The master of a society built through diplomacy and compromise, a rare breed that heeds the concerns of its citizens.	共治执政官所治的社会靠外交与妥协建立起来，难得的是，执政者愿意倾听民众的忧虑。	lj
+The master of a society built through legal precedent and roaming dispensers of law, mixing harsh, arbitrary order with the freedom of otherwise being left alone.	裁决长依靠判例和巡回执法者治理社会。法律严苛，裁断随意，但只要没被执法者盯上，人们便能自在度日，无人干涉。	lj
+The master of a society built through any means necessary, existing to serve its absolute ruler and those deemed worthy of their gifts.	独裁者不择手段建立了这个社会。整个社会只为这位至高无上的统治者及其选中的受宠者服务。	lj
+The master of a society built through brutal violence without compromise, led by the most vicious and opportunistic among them.	霸主统治的社会靠残酷的暴力建立，从不妥协。只有最狠毒、最会钻营的人才能掌权。	lj
+The master of a society built trade and the accumulation of capital rather than diplomacy or brute strength, seeking profit anywhere it can be found.	财阀领袖治下的社会靠贸易和资本积累立足，而非外交或武力。凡是有利可图之处，都有他们的身影。	lj
+The master of a society built through veneration of aligned info-deities, its ruler a conduit for their posthuman intelligence and long games of strategy.	神权君主统治的社会以崇拜与自身结盟的信息神祇为根基。诸神借君主之身施展后人类的智慧，推行深谋远虑的布局。	lj
+The master of a society built through military conquest and ascetic discipline, forming a society that exists to sustain its military rather than the other way around.	大元帅靠军事征服和苦行般的纪律建立了这个社会。在这里，社会为供养军队而存在，而非军队为保卫社会而存在。	lj
+The master of a society built through elitism and intrigue, its upper society a class apart from the plebs who sustain them.	寡头依靠精英统治和权谋建立起这个社会。上层权贵与供养他们的平民泾渭分明。	lj
+The master of a society built through regulation and bureaucracy, its head little more than a functionary among functionaries in service to a living corpus of precedent.	终极执政官治下的社会靠规章和官僚机构运转。即使身居最高位，也不过是众多办事员中的一员，和他们一样受制于不断演变的成规。	lj
+
+# 辖区、聚落、民政与军职。部分制度共用同一段说明，不据此推断官衔。
+An archon of a petty domain, bound to the service of another or a follower of their ideology.	执掌一小片领地的执政官，或效忠于另一位执政官，或追随其治国理念。	lj
+an aspiring archon, beholden to no one save their direct subordinates.	一位有志成为执政官的拓荒长，除了自己的直属部下，无须向任何人负责。	lij
+The least of recognized archons, a demagogue, elder, or veteran holding power through strength and charisma.	获承认的执政官中地位最低的一等。他们或是煽动民众的政客，或是长老、老兵，靠实力和个人魅力掌权。	lj
+The greatest of the lesser archons, administrators of city centers and great fortresses.	下级执政官中地位最高的一等，负责治理城市中心和大型要塞。	lj
+The leader of a small clan or tribe.	一个小氏族或部落的首领。	lj
+The head of a powerful and influential lineage.	势力强盛、影响深远的家族之长。	lj
+Logicians are cogs in a machine, and interchangeably handle brokering, management, and accounting.	统筹官如同机器上的齿轮，彼此可以替换，每个人都能经手贸易、管理和记账。	lj
+Scribes are cogs in a machine, and interchangeably handle brokering, management, and accounting.	文书如同机器上的齿轮，彼此可以替换，每个人都能经手贸易、管理和记账。	lj
+The ruler of a conquered territory.	受命统治被征服领土的长官。	lj
+Due to the contamination of the Datasphere with malignant digital life forms, wireless communication is fraught with danger, and laying wire across the constantly shifting terrain of the megastructure a fool's errand. The courier provides a vital service in this era.	恶性数字生命污染了数据圈，使无线通信危机四伏。巨构体的地形又时刻在变，铺设通信线路无异于白费力气。在这个时代，信使传递消息的职责至关重要。	lj
+An eidolon is an exceptional individual pledged to an archon, serving them for power, glory, immortality, or other personal reasons.	战团长是宣誓效忠执政官的杰出人物。他们为之效力，或是为了权力、荣耀、永生，或是另有私衷。	lj
+
+# 仅在职务栏采用模组中的专门含义，不替换普通学科或一般名词。
+Unit profession: logician	统筹官	l
+Unit profession: logicians	统筹官	l
+Unit profession: scribe	文书	l
+Unit profession: scribes	文书	l
+Unit profession: agent	特工	l
+Unit profession: agents	特工	l
+
+# rating_token_rules.lua 的职业单数名用作技能名时，按技能而非从业者翻译。
+Skill name: Structure excavator	结构挖掘	li
+Skill name: Scrap harvester	废料采集	li
+Skill name: Scrap constructor	废料建造	li
+Skill name: Structure artist	结构雕刻	li
+Skill name: Structure constructor	结构建造	li
+Skill name: Structure modder	结构改造	li
+Skill name: Fauna programmer	动物编程	li
+Skill name: Fauna manager	动物管理	li
+Skill name: Stock processor	水产加工	li
+Skill name: Sample processor	样本处理	li
+Skill name: Stock cleaner	水产清理	li
+Skill name: Meat processor	肉类加工	li
+Skill name: Fauna controller	动物管制	li
+Skill name: Dermal processor	皮层处理	li
+Skill name: Textile worker	纺织	li
+Skill name: Brew processor	酿造	li
+Skill name: Textile artist	织物工艺	li
+Skill name: Mill processor	研磨	li
+Skill name: Plant processor	植物加工	li
+Skill name: Extract processor	提取物加工	li
+Skill name: Fauna extractor	动物产物采集	li
+Skill name: Culinary artist	烹饪	li
+Skill name: Field worker	农场种植	li
+Skill name: Forager	采集	li
+Skill name: Stock gatherer	水产捕捞	li
+Skill name: Recycling manufacturer	回收熔炼	li
+Skill name: N-matter manufacturer	Ｎ物质制造	li
+Skill name: Weapon manufacturer	武器制造	li
+Skill name: Armor manufacturer	护甲制造	li
+Skill name: Tech manufacturer	科技装备制造	li
+Skill name: Light cutter	光材切割	li
+Skill name: Light artist	光材镶嵌	li
+Skill name: Scrap worker	废料加工	li
+Skill name: Structure worker	结构加工	li
+Skill name: Tech worker	技术制品加工	li
+Skill name: Glass artist	玻璃工艺	li
+Skill name: Mat processor	皮料加工	li
+Skill name: Frame processor	骨架加工	li
+Skill name: Duelist unit	决斗型武器	li
+Skill name: Vanguard unit	先锋型武器	li
+Skill name: Control unit	制控型武器	li
+Skill name: Assault unit	突击型武器	li
+Skill name: Support unit	支援型武器	li
+Skill name: Skirmish unit	散兵型武器	li
+Skill name: Martial artist	徒手格斗	li
+Skill name: Military engineer	军事工程	li
+Skill name: Siege unit	攻城器械操作	li
+Skill name: Scrap dealer	废料制弓	li
+Skill name: Mechanical engineer	机械工程	li
+Skill name: Hunter unit	狩猎伏击	li
+Skill name: Diagnostic biotechnician	生物诊断	li
+Skill name: Surgical biotechnician	外科手术	li
+Skill name: Structural biotechnician	骨骼修复	li
+Skill name: Reparative biotechnician	组织修复	li
+Skill name: Scrap recycler	废料回收	li
+Skill name: Chemical processor	化工处理	li
+Skill name: Oil processor	油脂加工	li
+Skill name: Fertilizer processor	肥料加工	li
+Skill name: Pigment processor	颜料加工	li
+Skill name: Fluid engineer	流体工程	li
+Skill name: Economic executive	贸易估价	li
+Skill name: Civil manager	民政管理	li
+Skill name: Civil functionary	民政记录	li
+Skill name: Growth processor	增生物处理	li
+Skill name: Textile processor	纤维加工	li
+Skill name: Plastician	塑料工艺	li
+Skill name: Glass worker	玻璃加工	li
+Skill name: Compression processor	压榨	li
+Skill name: Hive processor	蜂巢处理	li
+Skill name: Acid processor	酸液处理	li
+Skill name: Eugenical biotechnician	绝育技术	li
+Skill name: Sheet processor	数据片加工	li
+Skill name: Data worker	数据装订	li
+
+# 身份、变形、综合征和知识主题
+Unit profession: technist	技术师	l
+Unit profession: technarch	技术执政官	l
+Unit profession: transmuter	嬗变师	l
+Unit profession: myriarch	万众之主	l
+Unit profession: nanite puppet	纳米机傀儡	l
+Unit profession: nanite husk	纳米机空壳	l
+Unit profession: husk	空壳	l
+technist	技术师	liw
+technists	技术师	liw
+technarch	技术执政官	liw
+technarchs	技术执政官	liw
+transmuter	嬗变师	liw
+transmuters	嬗变师	liw
+myriarch	万众之主	liw
+myriarchs	万众之主	liw
+nanite puppet	纳米机傀儡	liw
+nanite puppets	纳米机傀儡	liw
+nanite husk	纳米机空壳	liw
+nanite husks	纳米机空壳	liw
+nanomachine puppet	纳米机傀儡	liw
+Viral Epicenter	病毒源体	l
+Viral Husk	病毒空壳	l
+curse of bleeding	流血诅咒	l
+monstrous strength	怪力	l
+Digital Warfare	数字战	l
+Energy Warfare	能量战	l
+Nanite Warfare	纳米机战	l
+Transmutation Arts- Digital	嬗变术：数字战	l
+Transmutation Arts- Energy	嬗变术：能量战	l
+Transmutation Arts- Nanite	嬗变术：纳米机战	l
+Adventure crafting category: Transmutation Arts- Digital	嬗变术：数字战	l
+Adventure crafting category: Transmutation Arts- Energy	嬗变术：能量战	l
+Adventure crafting category: Transmutation Arts- Nanite	嬗变术：纳米机战	l
+the Core Program- Passive Signature Detection	核心程序：被动特征侦测	l
+Core Program- Passive Signature Detection	核心程序：被动特征侦测	l
+Core Program- Entity Signature Detection	核心程序：实体特征侦测	l
+Signature Detection	特征侦测	l
+Servitor Program- Viral Husk	仆从程序：病毒空壳	l
+Servitor Program- Nanite Puppet	仆从程序：纳米机傀儡	l
+Activate Viral Transformation	启动病毒变形	l
+Combat Programming	战斗编程	l
+Core Programming	核心编程	l
+Hypertechnological Matter Transmutation	超科技物质嬗变	l
+Digital Programs	数字程序	l
+Info-Life Assimilation	信息生命同化	l
+Inductive Core Creation	感应式核心制造	l
+Transcendent Core Creation	超脱核心制造	l
+Universal Core Creation	通用核心制造	l
+the Datasphere	数据圈	liw
+Datasphere	数据圈	liw
+infodeity	信息神	liw
+infodeities	信息神	liw
+infopredators	信息掠食者	liw
+
+# 冒险行动：保留仆从型号，避免覆盖无关界面的同名单词。
+Adventure action: Core Program- Entity Signature Detection	核心程序：实体特征侦测	l
+Adventure action: Servitor Program- Viral Husk	仆从程序：病毒空壳	l
+Adventure action: Servitor Program- Nanite Puppet	仆从程序：纳米机傀儡	l
+Adventure action: Activate Viral Transformation	启动病毒变形	l
+Adventure action: Raise Servant ID-MCR-VSSL	唤起仆从 ID-MCR-VSSL	l
+Adventure action: Raise Servant ID-MNL-VSSL	唤起仆从 ID-MNL-VSSL	l
+Adventure action: Raise Servant ID-LSR-VSSL	唤起仆从 ID-LSR-VSSL	l
+Adventure action: Raise Servant ID-SML-VSSL	唤起仆从 ID-SML-VSSL	l
+Adventure action: Raise Servant ID-MDM-VSSL	唤起仆从 ID-MDM-VSSL	l
+Adventure action: Raise Servant ID-LRG-VSSL	唤起仆从 ID-LRG-VSSL	l
+Adventure action: Raise Servant ID-HGE-VSSL	唤起仆从 ID-HGE-VSSL	l
+Adventure action: Raise Servant ID-GNT-VSSL	唤起仆从 ID-GNT-VSSL	l
+Adventure action: Raise Servant ID-TTN-VSSL	唤起仆从 ID-TTN-VSSL	l
+Adventure action: Charge Emitter	给发射器充能	l
+Adventure action: Shockwave Emitter	冲击波发射器	l
+Adventure action: Fire Gun	开枪	l
+Adventure action: Fire Turret	炮塔开火	l
+Adventure action: cannon	加农炮	l
+Adventure action: turret	炮塔	l
+Adventure action: pod	发射舱	l
+Adventure action: Rotorgun	转管机枪	l
+Adventure action: Spray web	喷网	l
+Adventure action: Unlock	解锁	l
+Adventure action: Clean	清洁	l
+Adventure action: compile npc_ability	编译非玩家角色能力	l
+
+# 原模组的 DFHack 脚本提示，不添加或替换脚本。
+DFHack output: [ln_autoload] Map loaded — enabling The Long Night scripts...	[ln_autoload] 地图已载入，正在启用《长夜》脚本……	l
+DFHack output: [ln_autoload] Registered — The Long Night scripts will auto-enable on map load.	[ln_autoload] 已注册，载入地图时将自动启用《长夜》脚本。	l
+DFHack output: [stonereplace] Running stone replacement...	[stonereplace] 正在替换石材……	l
+DFHack output: [stonereplace] Disabled (no-op)	[stonereplace] 已停用（无操作）。	l
+DFHack output: [nlife-leave] Already enabled	[nlife-leave] 已处于启用状态。	l
+DFHack output: [nlife-leave] Enabled - checking stressed citizens monthly	[nlife-leave] 已启用，每月评估压力过大的居民是否会离开。	l
+DFHack output: [nlife-leave] Already disabled	[nlife-leave] 已处于停用状态。	l
+DFHack output: [nlife-leave] Disabled	[nlife-leave] 已停用。	l
+DFHack output: [nlife-leave] Archetype Configuration:	[nlife-leave] 原型设置：	l
+DFHack output: [nlife-leave] Size Configuration:	[nlife-leave] 体型设置：	l
+DFHack output: [nlife-leave] Scanning for eligible units...	[nlife-leave] 正在查找符合条件的单位……	l
+DFHack output: [megabeast-exit] Already enabled	[megabeast-exit] 已处于启用状态。	l
+DFHack output: [megabeast-exit] Enabled - scanning for EXST units every in-game day	[megabeast-exit] 已启用，每个游戏日查找一次 EXST 单位。	l
+DFHack output: [megabeast-exit] Already disabled	[megabeast-exit] 已处于停用状态。	l
+DFHack output: [megabeast-exit] Disabled	[megabeast-exit] 已停用。	l
+DFHack output: [ghostaway] Enabled	[ghostaway] 已启用。	l
+DFHack output: [ghostaway] Disabled	[ghostaway] 已停用。	l
+DFHack output: [food-decay] Already enabled	[food-decay] 已处于启用状态。	l
+DFHack output: [food-decay] Enabled - stockpiled food will now decay over time	[food-decay] 已启用，库存食物会随时间腐坏。	l
+DFHack output: [food-decay] Already disabled	[food-decay] 已处于停用状态。	l
+DFHack output: [food-decay] Disabled	[food-decay] 已停用。	l
+
+# 原生战报。动词和受击效果只在完整战报中组合。
+# 学会能力的战报和阅读提示共用 ability。程序、目标和型号由模组的同一套命名规则解析。
+Announcement combat ability [$catalog-ability]: {s}	{s1}	l
+Announcement combat ability []: Core Program- Entity Signature Detection	核心程序：实体特征侦测	l
+Announcement combat ability []: Servitor Program- Viral Husk	仆从程序：病毒空壳	l
+Announcement combat ability []: Servitor Program- Nanite Puppet	仆从程序：纳米机傀儡	l
+Announcement combat ability []: Activate Viral Transformation	启动病毒变形	l
+Announcement combat ability []: Raise Servant ID-MCR-VSSL	唤起仆从 ID-MCR-VSSL	l
+Announcement combat ability []: Raise Servant ID-MNL-VSSL	唤起仆从 ID-MNL-VSSL	l
+Announcement combat ability []: Raise Servant ID-LSR-VSSL	唤起仆从 ID-LSR-VSSL	l
+Announcement combat ability []: Raise Servant ID-SML-VSSL	唤起仆从 ID-SML-VSSL	l
+Announcement combat ability []: Raise Servant ID-MDM-VSSL	唤起仆从 ID-MDM-VSSL	l
+Announcement combat ability []: Raise Servant ID-LRG-VSSL	唤起仆从 ID-LRG-VSSL	l
+Announcement combat ability []: Raise Servant ID-HGE-VSSL	唤起仆从 ID-HGE-VSSL	l
+Announcement combat ability []: Raise Servant ID-GNT-VSSL	唤起仆从 ID-GNT-VSSL	l
+Announcement combat ability []: Raise Servant ID-TTN-VSSL	唤起仆从 ID-TTN-VSSL	l
+Announcement combat ability []: Charge Emitter	给发射器充能	l
+Announcement combat ability []: Shockwave Emitter	冲击波发射器	l
+Announcement combat ability []: Fire Gun	开枪	l
+Announcement combat ability []: Fire Turret	炮塔开火	l
+Announcement combat ability []: cannon	加农炮	l
+Announcement combat ability []: turret	炮塔	l
+Announcement combat ability []: pod	发射舱	l
+Announcement combat ability []: Rotorgun	转管机枪	l
+Announcement combat ability []: Unlock	解锁	l
+Announcement combat ability []: compile npc_ability	编译非玩家角色能力	l
+
+# 生物与机械的发声。第一人称、第三人称和只听见声音时的名词分别取自 SOUND。
+Announcement combat sentence [unit,ln-action]: {s} {s}!	{s1}{s2}！	l
+Announcement combat sentence [unit,ln-action]: {s} {s}.	{s1}{s2}。	l
+Announcement combat sentence [ln-action]: You {s}!	你{s1}！	l
+Announcement combat sentence [ln-action]: You {s}.	你{s1}。	l
+Announcement combat sentence [ln-sound]: You hear {s}.	你听见了{s1}。	l
+Announcement combat sentence [ln-sound]: You hear {s}!	你听见了{s1}！	l
+Announcement combat ln-sound []: electric humming	电流嗡鸣声	l
+Announcement combat ln-sound []: electric buzzing	电流的嗞嗞声	l
+Announcement combat ln-sound []: electric crackling	电流的噼啪声	l
+Announcement combat ln-sound []: a burst of static	一阵静电噪声	l
+Announcement combat ln-sound []: a garbled transmission	一段失真的通信声	l
+Announcement combat ln-sound []: a high-pitched tone	一声高鸣	l
+Announcement combat ln-sound []: a low-pitched tone	一声低鸣	l
+Announcement combat ln-sound []: metallic rattling	金属碰撞声	l
+Announcement combat ln-sound []: clanking	金属的铿锵声	l
+Announcement combat ln-sound []: whirring	嗡嗡的旋转声	l
+Announcement combat ln-sound []: grinding	刺耳的摩擦声	l
+Announcement combat ln-sound []: burbling	咕噜声	l
+Announcement combat ln-sound []: clicking	咔嗒声	l
+Announcement combat ln-sound []: growling	低吼声	l
+Announcement combat ln-sound []: grunting	哼哼声	l
+Announcement combat ln-sound []: screeching	刺耳的尖啸声	l
+Announcement combat ln-sound []: bellowing	吼叫声	l
+Announcement combat ln-sound []: bleating	咩咩叫声	l
+Announcement combat ln-sound []: buzzing	嗡嗡声	l
+Announcement combat ln-sound []: chittering	吱吱声	l
+Announcement combat ln-sound []: howling	嗥叫声	l
+Announcement combat ln-sound []: roaring	咆哮声	l
+Announcement combat ln-sound []: rumbling	隆隆声	l
+Announcement combat ln-sound []: screaming	尖叫声	l
+Announcement combat ln-sound []: whooping	高亢的呼叫声	l
+Announcement combat ln-action []: burble	发出咕噜声	l
+Announcement combat ln-action []: burbles	发出咕噜声	l
+Announcement combat ln-action []: click	发出咔嗒声	l
+Announcement combat ln-action []: clicks	发出咔嗒声	l
+Announcement combat ln-action []: growl	低吼起来	l
+Announcement combat ln-action []: growls	低吼起来	l
+Announcement combat ln-action []: grunt	哼了一声	l
+Announcement combat ln-action []: grunts	哼了一声	l
+Announcement combat ln-action []: screech	发出一声尖啸	l
+Announcement combat ln-action []: screeches	发出一声尖啸	l
+Announcement combat ln-action []: bellow	吼叫起来	l
+Announcement combat ln-action []: bellows	吼叫起来	l
+Announcement combat ln-action []: bleat	咩咩叫起来	l
+Announcement combat ln-action []: bleats	咩咩叫起来	l
+Announcement combat ln-action []: buzz	发出嗡嗡声	l
+Announcement combat ln-action []: buzzes	发出嗡嗡声	l
+Announcement combat ln-action []: chitter	吱吱叫起来	l
+Announcement combat ln-action []: chitters	吱吱叫起来	l
+Announcement combat ln-action []: howl	嗥叫起来	l
+Announcement combat ln-action []: howls	嗥叫起来	l
+Announcement combat ln-action []: roar	咆哮起来	l
+Announcement combat ln-action []: roars	咆哮起来	l
+Announcement combat ln-action []: rumble	发出隆隆声	l
+Announcement combat ln-action []: rumbles	发出隆隆声	l
+Announcement combat ln-action []: scream	尖叫起来	l
+Announcement combat ln-action []: screams	尖叫起来	l
+Announcement combat ln-action []: whoop	发出一声高亢的呼叫	l
+Announcement combat ln-action []: whoops	发出一声高亢的呼叫	l
+Announcement combat ln-action []: garble	发出一段失真的信号	l
+Announcement combat ln-action []: emits a burst of static	发出一阵静电噪声	l
+Announcement combat ln-action []: emits a garbled transmission	发出一段失真的通信信号	l
+Announcement combat ln-action []: emits a high-pitched tone	发出一声高鸣	l
+Announcement combat ln-action []: emits a low-pitched tone	发出一声低鸣	l
+Announcement combat ln-action []: hum	发出嗡鸣声	l
+Announcement combat ln-action []: hums electrically	发出电流的嗡鸣声	l
+Announcement combat ln-action []: buzz electrically	发出电流的嗞嗞声	l
+Announcement combat ln-action []: crackle	发出噼啪声	l
+Announcement combat ln-action []: crackles electrically	发出电流的噼啪声	l
+Announcement combat ln-action []: rattles its spines	抖动尖刺，发出金属碰撞声	l
+Announcement combat ln-action []: rattle your spines	抖动尖刺，发出金属碰撞声	l
+Announcement combat ln-action []: whirr	嗡嗡地转动起来	l
+Announcement combat ln-action []: whirrs	嗡嗡地转动起来	l
+Announcement combat ln-action []: clank	发出铿锵声	l
+Announcement combat ln-action []: clanks	发出铿锵声	l
+Announcement combat ln-action []: grind	发出刺耳的摩擦声	l
+Announcement combat ln-action []: grinds	发出刺耳的摩擦声	l
+
+# 生物互动、改造和内置武器。带目标的清理动作须解析出双方，不能把名字吞进动词。
+Announcement combat sentence [unit,unit]: {s} clean {s}.	{s1}为{s2}清理身体。	l
+Announcement combat sentence [unit,unit]: {s} cleans {s}.	{s1}为{s2}清理身体。	l
+Announcement combat sentence [unit,unit]: {s} clean {s}!	{s1}为{s2}清理身体！	l
+Announcement combat sentence [unit,unit]: {s} cleans {s}!	{s1}为{s2}清理身体！	l
+Announcement combat sentence [unit,unit]: {s} and {s} clean each other.	{s1}和{s2}互相清理身体。	l
+Announcement combat sentence [unit,unit]: {s} and {s} clean each other!	{s1}和{s2}互相清理身体！	l
+Announcement combat ln-action []: clean	清理了一下身体	l
+Announcement combat ln-action []: cleans	清理了一下身体	l
+Announcement combat ln-action []: clean each other	互相清理身体	l
+Announcement combat ln-action []: clean yourself	清理了一下身体	l
+Announcement combat ln-action []: cleans itself	清理了一下身体	l
+Announcement combat ln-action []: cleans himself	清理了一下身体	l
+Announcement combat ln-action []: cleans herself	清理了一下身体	l
+Announcement combat ln-action []: convulse	浑身抽搐起来	l
+Announcement combat ln-action []: convulses	浑身抽搐起来	l
+Announcement combat ln-action []: compile a program	编译了一个程序	l
+Announcement combat ln-action []: compiles a program	编译了一个程序	l
+Announcement combat ln-action []: open a connection to the Datasphere	接入了数据圈	l
+Announcement combat ln-action []: opens a connection to the Datasphere	接入了数据圈	l
+Announcement combat ln-action []: shudder and begin to move	抖了一下，开始活动	l
+Announcement combat ln-action []: shudders and begins to move	抖了一下，开始活动	l
+Announcement combat sentence [$combat-item]: {s} shudders and begins to move!	{s1}颤动了一下，开始活动！	l
+Announcement combat sentence [$combat-item]: {s} shudders and begins to move.	{s1}颤动了一下，开始活动。	l
+Announcement combat sentence [$combat-item]: {s} shudder and begin to move!	{s1}颤动了一下，开始活动！	l
+Announcement combat sentence [$combat-item]: {s} shudder and begin to move.	{s1}颤动了一下，开始活动。	l
+Announcement combat ln-action []: charge your shockwave emitter	给冲击波发射器充能	l
+Announcement combat ln-action []: charges its shockwave emitter	给冲击波发射器充能	l
+Announcement combat ln-action []: emit a shockwave	释放了一道冲击波	l
+Announcement combat ln-action []: emits a shockwave	释放了一道冲击波	l
+Announcement combat ln-action []: emit thin beams of light that sweep the area	射出细细的光束，扫过四周	l
+Announcement combat ln-action []: emits thin beams of light that sweep the area	射出细细的光束，扫过四周	l
+Announcement combat ln-action []: spin your rotorgun	启动转管机枪的旋转机构	l
+Announcement combat ln-action []: spins its rotorgun	启动转管机枪的旋转机构	l
+Announcement combat ln-action []: launch micromissiles	发射了微型导弹	l
+Announcement combat ln-action []: launches micromissiles	发射了微型导弹	l
+Announcement combat ln-action []: launch missiles	发射了导弹	l
+Announcement combat ln-action []: launches missiles	发射了导弹	l
+Announcement combat ln-action []: fire	开火了	l
+Announcement combat ln-action []: fires	开火了	l
+Announcement combat ln-action []: hit target	命中了目标	l
+Announcement combat ln-action []: hits target	命中了目标	l
+Announcement combat ln-action [ln-gun]: fire your {s}	用{s1}开火	l
+Announcement combat ln-action [ln-gun]: fires its {s}	用{s1}开火	l
+Announcement combat ln-action [ln-gun]: fires their {s}	用{s1}开火	l
+Announcement combat ln-gun []: arm-gun	臂枪	l
+Announcement combat ln-gun []: autogun	自动枪	l
+Announcement combat ln-gun []: autocannon	机关炮	l
+Announcement combat ln-gun []: cannon	加农炮	l
+Announcement combat ln-gun []: pistol	手枪	l
+Announcement combat ln-gun []: plasma cannon	等离子炮	l
+Announcement combat ln-gun []: rifle	步枪	l
+Announcement combat ln-gun []: rotorgun	转管机枪	l
+Announcement combat ln-gun []: turret	炮塔	l
+Announcement combat ln-action []: slash with your blade	挥刃劈砍	l
+Announcement combat ln-action []: slashes with their blade	挥刃劈砍	l
+Announcement combat ln-action []: emit a burst of nanomachines	喷出一团纳米机	l
+Announcement combat ln-action []: emits a burst of nanomachines	喷出一团纳米机	l
+Announcement combat ln-action []: emit a jet of nanomachines	喷出一道纳米机射流	l
+Announcement combat ln-action []: emits a jet of nanomachines	喷出一道纳米机射流	l
+Announcement combat ln-action []: emit tendrils of webbing	喷出缕缕网丝	l
+Announcement combat ln-action []: emits tendrils of webbing	喷出缕缕网丝	l
+Announcement combat ln-action [ln-build]: construct {s}	构造出{s1}	l
+Announcement combat ln-action [ln-build]: constructs {s}	构造出{s1}	l
+Announcement combat ln-build []: an autogun	一支自动枪	l
+Announcement combat ln-build []: a cluster of autoguns	一组自动枪	l
+Announcement combat ln-build []: a battery of autoguns	一列自动枪阵	l
+Announcement combat ln-build []: a blade	一把利刃	l
+Announcement combat ln-build []: a ring of blades	一圈利刃	l
+Announcement combat ln-build []: a cannon	一门加农炮	l
+Announcement combat ln-build []: a rotorgun	一挺转管机枪	l
+Announcement combat ln-build []: a nanite web	一张纳米机网	l
+Announcement combat ln-action []: extrude nanomachine filaments into a corpse	将纳米机细丝伸入一具尸体	l
+Announcement combat ln-action []: extrudes nanomachine filaments into a corpse	将纳米机细丝伸入一具尸体	l
+Announcement combat ln-action []: extrude reparative nanomachine filaments	伸出修复用的纳米机细丝	l
+Announcement combat ln-action []: extrudes reparative nanomachine filaments	伸出修复用的纳米机细丝	l
+Announcement combat ln-action []: concentrate a cloud of active nanites	聚起一团活跃的纳米机云	l
+Announcement combat ln-action []: concentrates a cloud of active nanites	聚起一团活跃的纳米机云	l
+Announcement combat ln-action []: manifest a nanomechanical fog	释放出纳米机雾	l
+Announcement combat ln-action []: manifests a nanomechanical fog	释放出纳米机雾	l
+
+# 病毒变形与伏击。生物名可以包含完整型号，并非普通物品或材料。
+Announcement combat sentence [unit,$creature]: {s} have transformed into a {s}!	{s1}变成了{s2}！	l
+Announcement combat sentence [unit,$creature]: {s} has transformed into a {s}!	{s1}变成了{s2}！	l
+Announcement combat sentence [$creature]: An injured {s} has sprung from ambush!	受伤的{s1}从埋伏中跳了出来！	l
+Announcement combat sentence [$creature]: A {s} has sprung from ambush!	{s1}从埋伏中跳了出来！	l
+Announcement combat sentence [$creature]: There is a {s} hidden away here.	这里藏着{s1}。	l
+
+# ID-EC 弹体、锐化弹和制式弹药走 $combat-item。将液态投射物补入 actor，共用 shot、attack 和闪避语法。
+Announcement combat actor [ln-emission]: the flying {s}	飞来的{s1}	l
+Announcement combat actor [ln-emission]: the spinning {s}	旋转着的{s1}	l
+Announcement combat actor [ln-emission]: the {s}	{s1}	l
+Announcement combat ln-emission []: molten plasma	熔融的等离子体	l
+Announcement combat ln-emission []: glob of molten plasma	一团熔融的等离子体	l
+Announcement combat ln-emission [$catalog-material]: glob of {s}	一团{s1}	l
+Announcement combat ln-shot [$combat-item]: {s}	{s1}	l
+Announcement combat ln-shot [ln-emission]: {s}	{s1}	l
+Announcement combat sentence [$combat-item,$combat-item]: You prepare to shoot {s} in {s}.	你准备发射装在{s2}里的{s1}。	l
+Announcement combat sentence [unit,$combat-item,$combat-item]: You prepare to shoot {s} with {s} in {s}.	你准备朝{s1}发射装在{s3}里的{s2}。	l
+Announcement combat sentence [$combat-item,$combat-item]: You finish loading {s} into {s} and prepare to shoot.	你把{s1}装入{s2}，准备开火。	l
+Announcement combat sentence [$combat-item,$combat-item]: {s} is already loaded with {s} and you prepared to shoot.	{s1}已装好{s2}，你准备开火。	l
+Announcement combat sentence [ln-shot,$combat-item]: You shoot {s} from {s}.	你用{s2}射出{s1}。	l
+Announcement combat sentence [ln-shot,unit,$combat-item]: You shoot {s} at {s} from {s}.	你用{s3}向{s2}射出{s1}。	l
+Announcement combat sentence [ln-shot,$attack-creature-role,$combat-item]: You shoot {s} at {s} from {s}.	你用{s3}向{s2}射出{s1}。	l
+Announcement combat sentence [ln-shot]: The {s} has lodged firmly in the wound!	{s1}深深嵌进了伤口！	l
+Announcement combat sentence [unit,ln-shot]: {s} pull on the embedded {s}.	{s1}拉扯着嵌入体内的{s2}。	l
+Announcement combat sentence [unit,ln-shot]: {s} pulls on the embedded {s}.	{s1}拉扯着嵌入体内的{s2}。	l
+Announcement combat sentence [unit,ln-shot]: {s} pulls out and drops {s}.	{s1}拔出{s2}，丢在地上。	l
+Announcement combat sentence [unit,ln-shot]: {s} pulls out and releases {s}.	{s1}拔出{s2}，松开了手。	l
+Announcement combat sentence [unit,ln-shot]: {s} try to remove {s}.	{s1}试图取出{s2}。	l
+Announcement combat sentence [unit,ln-shot]: {s} tries to remove {s}.	{s1}试图取出{s2}。	l
+
+# 伤害树的组织层。保留原作 nanite sheathe 的拼写；与部位、武器组件和体液分开。
+Announcement combat combat-tissue []: cell wall	细胞壁	l
+Announcement combat combat-tissue []: ceramic exterior	陶瓷外层	l
+Announcement combat combat-tissue []: cheek whiskers	颊须	l
+Announcement combat combat-tissue []: chin whiskers	下颌须	l
+Announcement combat combat-tissue []: computing hardware	计算硬件	l
+Announcement combat combat-tissue []: core matter	核心物质	l
+Announcement combat combat-tissue []: datascreen	数据显示屏	l
+Announcement combat combat-tissue []: datascreens	数据显示屏	l
+Announcement combat combat-tissue []: dermal plating	皮下装甲	l
+Announcement combat combat-tissue []: endoskeleton	内骨骼	l
+Announcement combat combat-tissue []: energy frame	能量框架	l
+Announcement combat combat-tissue []: energy hardware	能源硬件	l
+Announcement combat combat-tissue []: exotic matter	奇异物质	l
+Announcement combat combat-tissue []: exterior shell	外壳	l
+Announcement combat combat-tissue []: eyelashes	睫毛	l
+Announcement combat combat-tissue []: feathers	羽毛	l
+Announcement combat combat-tissue []: frame	机架	l
+Announcement combat combat-tissue []: hardlight	硬光	l
+Announcement combat combat-tissue []: integument	体被	l
+Announcement combat combat-tissue []: membrane	膜	l
+Announcement combat combat-tissue []: membranes	膜	l
+Announcement combat combat-tissue []: metal	金属	l
+Announcement combat combat-tissue []: muscles	肌肉	l
+Announcement combat combat-tissue []: nanite fluid	纳米机流体	l
+Announcement combat combat-tissue []: nanite sheathe	纳米机鞘层	l
+Announcement combat combat-tissue []: organic fiber	有机纤维	l
+Announcement combat combat-tissue []: plastic	塑料	l
+Announcement combat combat-tissue []: plastic exterior	塑料外层	l
+Announcement combat combat-tissue []: protoplasm	原生质	l
+Announcement combat combat-tissue []: scales	鳞片	l
+Announcement combat combat-tissue []: softlight	柔光	l
+Announcement combat combat-tissue []: tissues	组织	l
+Announcement combat combat-tissue []: tubing	管路	l
+
+# 纳米机、等离子体、冷却液及毒液。注入、泼溅、渗漏和喷吐各自使用原生完整句式。
+Announcement combat material [$catalog-material]: {s}	{s1}	l
+Announcement combat material []: molten plasma	熔融的等离子体	l
+Announcement combat material [$catalog-material]: frozen {s}	冻结的{s1}	l
+Announcement combat material [$catalog-material]: boiling {s}	沸腾的{s1}	l
+Announcement combat material [$catalog-material]: molten {s}	熔融的{s1}	l
+Announcement combat fluid [owner,decay,$catalog-material]: {s} {s} {s}	{s1}{s2}{s3}	l
+Announcement combat fluid [owner,$catalog-material]: {s} {s}	{s1}{s2}	l
+Announcement combat fluid [$catalog-material]: {s}	{s1}	l
+Announcement combat fluid []: molten plasma	熔融的等离子体	l
+Announcement combat sentence [unit,material]: {s} are caught in a cloud of {s}!	{s1}被一团{s2}笼罩了！	l
+Announcement combat sentence [unit,material]: {s} is caught in a cloud of {s}!	{s1}被一团{s2}笼罩了！	l
+Announcement combat sentence [unit,material]: {s} are caught in a burst of {s}!	{s1}被喷涌而出的{s2}吞没了！	l
+Announcement combat sentence [unit,material]: {s} is caught in a burst of {s}!	{s1}被喷涌而出的{s2}吞没了！	l
+
+# 编译程序时的投影、空间扭曲和纳米机云。
+Announcement combat ln-action [ln-cloud]: coalesce {s} cloud of nanomachines	凝聚出一团{s1}的纳米机云	l
+Announcement combat ln-action [ln-cloud]: coalesces {s} cloud of nanomachines	凝聚出一团{s1}的纳米机云	l
+Announcement combat ln-cloud []: a faint	若隐若现	l
+Announcement combat ln-cloud []: a thin	稀薄	l
+Announcement combat ln-cloud []: a dense	浓密	l
+Announcement combat ln-cloud []: a roiling	翻涌	l
+Announcement combat ln-cloud []: an immense	巨大	l
+Announcement combat ln-cloud []: a titanic	遮天蔽日	l
+Announcement combat ln-action [ln-group,ln-scale,ln-projection]: project a {s} {s} holographic {s}	投射出{s1}{s2}全息{s3}	l
+Announcement combat ln-action [ln-group,ln-scale,ln-projection]: projects a {s} {s} holographic {s}	投射出{s1}{s2}全息{s3}	l
+Announcement combat ln-action [ln-scale,ln-projection]: project a {s} holographic {s}	投射出一个{s1}全息{s2}	l
+Announcement combat ln-action [ln-scale,ln-projection]: projects a {s} holographic {s}	投射出一个{s1}全息{s2}	l
+Announcement combat ln-projection []: targeting reticule	瞄准标记	l
+Announcement combat ln-projection []: targeting reticules	瞄准标记	l
+Announcement combat ln-projection []: data screen	数据屏	l
+Announcement combat ln-projection []: data screens	数据屏	l
+Announcement combat ln-action [ln-group,ln-warp]: generate a {s} {s} of distorted space	扭曲空间，形成{s1}{s2}	l
+Announcement combat ln-action [ln-group,ln-warp]: generates a {s} {s} of distorted space	扭曲空间，形成{s1}{s2}	l
+Announcement combat ln-action [ln-warp]: generate a {s} of distorted space	扭曲空间，形成{s1}	l
+Announcement combat ln-action [ln-warp]: generates a {s} of distorted space	扭曲空间，形成{s1}	l
+Announcement combat ln-group []: cluster of	一簇	l
+Announcement combat ln-group []: swarm of	一大片	l
+Announcement combat ln-scale []: minute	微型	l
+Announcement combat ln-scale []: tiny	细小	l
+Announcement combat ln-scale []: small	小型	l
+Announcement combat ln-scale []: large	大型	l
+Announcement combat ln-scale []: huge	巨型	l
+Announcement combat ln-scale []: giant	超巨型	l
+Announcement combat ln-scale []: titanic	泰坦级	l
+Announcement combat ln-warp []: pulsing bead	脉动的光珠	l
+Announcement combat ln-warp []: pulsing beads	脉动的光珠	l
+Announcement combat ln-warp [ln-scale]: {s} pulsing orb	{s1}脉动球体	l
+Announcement combat ln-warp [ln-scale]: {s} pulsing orbs	{s1}脉动球体	l
+Announcement combat ln-warp []: writhing strand	扭动的细丝	l
+Announcement combat ln-warp []: writhing strands	扭动的细丝	l
+Announcement combat ln-warp []: writhing cord	扭动的绳索	l
+Announcement combat ln-warp []: writhing cords	扭动的绳索	l
+Announcement combat ln-warp []: writhing tear	扭动的裂口	l
+Announcement combat ln-warp []: writhing tears	扭动的裂口	l
+Announcement combat ln-warp []: writhing gash	扭动的豁口	l
+Announcement combat ln-warp []: writhing gashes	扭动的豁口	l
+Announcement combat ln-warp []: writhing pit	扭动的深坑	l
+Announcement combat ln-warp []: writhing pits	扭动的深坑	l
+Announcement combat ln-warp []: writhing chasm	扭动的深渊	l
+Announcement combat ln-warp []: writhing chasms	扭动的深渊	l
+
+# 嬗变术命中效果。范围程序可同时影响多个目标；带伤害后缀的命中还要接原生伤害树。
+Announcement combat head [unit-list,ln-affected]: {s} are {s}	{s1}{s2}	l
+Announcement combat head [unit,ln-affected]: {s} is {s}	{s1}{s2}	l
+Announcement combat sentence [unit-list,ln-affected]: {s} are {s}.	{s1}{s2}。	l
+Announcement combat ln-action [ln-affected]: are {s}	{s1}	l
+Announcement combat ln-action [ln-affected]: is {s}	{s1}	l
+Announcement combat ln-affected [ln-encirclement]: encircled by {s}	周身浮现出{s1}	l
+Announcement combat ln-affected [ln-encirclement]: orbited by {s}	身边环绕着{s1}	l
+Announcement combat ln-affected [ln-encirclement]: surrounded by {s}	周围出现了{s1}	l
+Announcement combat ln-affected [ln-encirclement]: crowned by {s}	头顶浮现{s1}	l
+Announcement combat ln-affected [ln-scale]: trailed by {s} holographic beads of light	身后跟着一串{s1}全息光珠	l
+Announcement combat ln-affected []: obscured by refracted light	隐没在折射的光线中	l
+Announcement combat ln-affected [ln-intensity]: enveloped by a {s} outline of distorted energy	被一层{s1}的扭曲能量包裹	l
+Announcement combat ln-affected [ln-intensity]: enveloped by a {s} outline of shimmering energy	被一层{s1}的闪烁能量包裹	l
+Announcement combat ln-intensity []: faint	微弱	l
+Announcement combat ln-intensity []: thin	稀薄	l
+Announcement combat ln-intensity []: dense	浓密	l
+Announcement combat ln-intensity []: writhing	扭动	l
+Announcement combat ln-intensity []: thrashing	剧烈震荡	l
+Announcement combat ln-intensity []: roiling	翻涌	l
+Announcement combat ln-encirclement [ln-intensity]: a {s} sphere of crackling energy	一个{s1}的能量球，发出噼啪声	l
+Announcement combat ln-encirclement [ln-intensity]: a {s} sphere of distorted space	一个{s1}的空间扭曲球	l
+Announcement combat ln-encirclement []: a faint shimmer of energy	一层微弱的能量辉光	l
+Announcement combat ln-encirclement []: a thin aura of energy	一层淡淡的能量光晕	l
+Announcement combat ln-encirclement []: a bright aura of energy	一层明亮的能量光晕	l
+Announcement combat ln-encirclement []: a blazing aura of energy	一层炽烈的能量光晕	l
+Announcement combat ln-encirclement []: an intense field of energy	一道强劲的能量场	l
+Announcement combat ln-encirclement []: a blinding corona of energy	一道耀眼的能量光冠	l
+Announcement combat ln-encirclement []: a ring of ocular datafeeds	一圈视觉数据流	l
+Announcement combat ln-encirclement []: a halo of ocular datafeeds	一轮视觉数据流光环	l
+Announcement combat ln-encirclement []: a partial spherical datafeed	一片球面状的数据流	l
+Announcement combat ln-encirclement []: a thin holographic halo	一道纤细的全息光环	l
+Announcement combat ln-encirclement []: a thick holographic halo	一道粗大的全息光环	l
+Announcement combat ln-encirclement []: multiple holographic halos	多道全息光环	l
+Announcement combat ln-encirclement [ln-scale]: {s} glitching holographic needles	闪烁不定的{s1}全息针	l
+Announcement combat ln-encirclement [ln-scale]: {s} amorphous glitching holograms	形态不定的{s1}失真全息影像	l
+Announcement combat ln-encirclement [ln-scale]: {s} screens of glitching data	满是乱码的{s1}数据屏	l
+Announcement combat ln-encirclement [ln-ring]: a thin glitching ring of holographic {s}	一圈闪烁不定的纤细全息{s1}	l
+Announcement combat ln-encirclement [ln-ring]: a thick glitching ring of holographic {s}	一圈闪烁不定的粗大全息{s1}	l
+Announcement combat ln-encirclement [ln-ring]: multiple glitching rings of holographic {s}	数圈闪烁不定的全息{s1}	l
+Announcement combat ln-encirclement [ln-ring]: a thin ring of holographic {s}	一圈纤细的全息{s1}	l
+Announcement combat ln-encirclement [ln-ring]: a thick ring of holographic {s}	一圈粗大的全息{s1}	l
+Announcement combat ln-encirclement [ln-ring]: multiple rings of holographic {s}	数圈全息{s1}	l
+Announcement combat ln-ring []: orbs	光球	l
+Announcement combat ln-ring []: light	光	l
+Announcement combat ln-ring []: shards	碎片	l
+Announcement combat ln-affected []: infested by tiny crawling sparks of electricity	浑身窜动着细小的电火花	l
+Announcement combat ln-affected []: infested by small crawling arcs of electricity	浑身窜动着细小的电弧	l
+Announcement combat ln-affected []: infested by large crawling arcs of electricity	浑身窜动着粗大的电弧	l
+Announcement combat ln-affected [ln-blast]: struck by {s}	被{s1}击中	l
+Announcement combat ln-blast []: a bullet of force	一枚力场弹	l
+Announcement combat ln-blast []: a bolt of force	一道力场束	l
+Announcement combat ln-blast []: a wave of force	一道力场波	l
+Announcement combat ln-blast []: a wall of force	一堵力场墙	l
+Announcement combat ln-blast []: an eruption of energy	一股喷涌的能量	l
+Announcement combat ln-blast []: an storm of energy	一场能量风暴	l
+Announcement combat ln-blast []: a writhing arc of electricity	一道扭动的电弧	l
+Announcement combat ln-blast []: writhing arcs of electricity	数道扭动的电弧	l
+Announcement combat ln-blast []: huge writhing arcs of electricity	数道巨大的扭动电弧	l
+Announcement combat ln-blast []: a writhing tendril of holographic datafeeds	一条扭动的全息数据触须	l
+Announcement combat ln-blast []: writhing tendrils of holographic datafeeds	数条扭动的全息数据触须	l
+Announcement combat ln-blast []: an immense writhing column of holographic datafeeds	一根翻腾的全息数据巨柱	l
+Announcement combat ln-affected []: partially covered by a thin exterior of artificial muscle	部分身体覆上了一层薄薄的人造肌肉	l
+Announcement combat ln-affected []: covered by a thin exterior of artificial muscle	全身覆上了一层薄薄的人造肌肉	l
+Announcement combat ln-affected []: covered by a dense exterior of artificial muscle	全身覆上了一层致密的人造肌肉	l
+Announcement combat ln-affected []: enveloped in thick bundles of artificial muscle	被粗壮的人造肌束包裹	l
+Announcement combat ln-affected []: encased in thick slabs of artificial muscle	被厚实的人造肌肉块包裹	l
+Announcement combat ln-affected []: encased in grotesquely thick slabs of artificial muscle	被厚得骇人的人造肌肉块包裹	l
+Announcement combat ln-action [ln-plating]: become {s} adhering to your body	身上{s1}	l
+Announcement combat ln-action [ln-plating]: becomes {s} adhering to their body	身上{s1}	l
+Announcement combat ln-action []: become encased by thick slabs of metal that obscure your original form	被厚重的金属板裹住，已看不出原形	l
+Announcement combat ln-action []: becomes encased by thick slabs of metal that obscures their original form	被厚重的金属板裹住，已看不出原形	l
+Announcement combat ln-plating []: partially covered by thin strips of metal	部分区域贴上了薄金属条	l
+Announcement combat ln-plating []: partially covered by thin plates of metal	部分区域贴上了薄金属板	l
+Announcement combat ln-plating []: covered by thin plates of metal	覆满了薄金属板	l
+Announcement combat ln-plating []: covered by thick plates of metal	覆满了厚金属板	l
+Announcement combat ln-plating []: encased by thick slabs of metal	裹上了厚重的金属板	l
+Announcement combat ln-action [ln-flash]: emit {s} of holographic light	释放出{s1}全息光	l
+Announcement combat ln-action [ln-flash]: emits {s} of holographic light	释放出{s1}全息光	l
+Announcement combat ln-flash []: a faint wave	一道微弱的	l
+Announcement combat ln-flash []: a flickering wave	一道忽明忽暗的	l
+Announcement combat ln-flash []: a shimmering wave	一道闪烁的	l
+Announcement combat ln-flash []: a glowing wave	一道明亮的	l
+Announcement combat ln-flash []: glowing waves	一波波明亮的	l
+Announcement combat ln-flash []: a glowing field	一片明亮的	l
+Announcement combat ln-action [ln-heat]: emit {s} from your internal reactor	的内置反应堆{s1}	l
+Announcement combat ln-action [ln-heat]: emits {s} from their internal reactor	的内置反应堆{s1}	l
+Announcement combat ln-heat []: faint amounts of heat exhaust	散出些许余热	l
+Announcement combat ln-heat []: visible amounts of heat exhaust	排出肉眼可见的热气	l
+Announcement combat ln-heat []: large amounts of heat exhaust	排出大量热气	l
+Announcement combat ln-heat []: large amounts of heat exhaust and a slight glow	排出大量热气，泛起微光	l
+Announcement combat ln-heat []: massive amounts of heat exhaust and glow	喷出滚滚热浪，发出光芒	l
+Announcement combat ln-heat []: massive amounts of heat exhaust and glows	喷出滚滚热浪，发出光芒	l
+Announcement combat ln-heat []: massive amounts of heat exhaust and emit a blinding glow	喷出滚滚热浪，迸发出刺眼的强光	l
+Announcement combat ln-heat []: massive amounts of heat exhaust and emits a blinding glow	喷出滚滚热浪，迸发出刺眼的强光	l
+# 强化敏捷、速度：位置取自动词，大小和数量取自推进器名词，避免重复“身体／背部”。
+Announcement combat ln-action [ln-thrust]: extrude {s} on the back of your body	从背部伸出{s1}	l
+Announcement combat ln-action [ln-thrust]: extrudes {s} on the back of their body	从背部伸出{s1}	l
+Announcement combat ln-action [ln-thrust]: extrude {s} on the back and limbs of your body	从背部和四肢伸出{s1}	l
+Announcement combat ln-action [ln-thrust]: extrudes {s} on the back and limbs of their body	从背部和四肢伸出{s1}	l
+Announcement combat ln-action [ln-thrust]: extrude {s} from the tips of your limbs	从四肢末端伸出{s1}	l
+Announcement combat ln-action [ln-thrust]: extrudes {s} from the tips of their limbs	从四肢末端伸出{s1}	l
+Announcement combat ln-action [ln-thrust]: extrude {s} from parts of your body	从身上几处伸出{s1}	l
+Announcement combat ln-action [ln-thrust]: extrudes {s} from parts of their body	从身上几处伸出{s1}	l
+Announcement combat ln-action [ln-thrust]: extrude {s} from all over your body	从全身各处伸出{s1}	l
+Announcement combat ln-action [ln-thrust]: extrudes {s} from all over their body	从全身各处伸出{s1}	l
+Announcement combat ln-action [ln-thrust]: extrude {s} from every surface of your body	从整个体表伸出{s1}	l
+Announcement combat ln-action [ln-thrust]: extrudes {s} from every surface of their body	从整个体表伸出{s1}	l
+Announcement combat ln-action []: extrude massive thruster arrays across your entire body	全身展开庞大的推进器阵列	l
+Announcement combat ln-action []: extrudes massive thruster arrays across their entire body	全身展开庞大的推进器阵列	l
+Announcement combat ln-thrust []: a small thruster rocket	一枚小型推进火箭	l
+Announcement combat ln-thrust []: a large thruster rocket	一枚大型推进火箭	l
+Announcement combat ln-thrust []: several large thruster rockets	几枚大型推进火箭	l
+Announcement combat ln-thrust []: multiple large thruster rockets	多枚大型推进火箭	l
+Announcement combat ln-thrust []: several small thruster rockets	几枚小型推进火箭	l
+Announcement combat ln-thrust []: multiple small thruster rockets	多枚小型推进火箭	l
+Announcement combat ln-thrust []: many small thruster rockets	许多小型推进火箭	l
+Announcement combat ln-thrust []: countless small thruster rockets	无数小型推进火箭	l
+
+# 冒险对话。问候、完整答话、任职经历分别走原生的语义域。
+Announcement combat spoken-greeting [speech-person]: Hey. It's {s}.	嘿，是我，{s1}。	l
+Announcement combat spoken-greeting [speech-person]: Hey. I'm {s}.	嘿，我是{s1}。	l
+Announcement combat spoken-greeting [speech-person]: Hey. Name's {s}.	嘿，我叫{s1}。	l
+Announcement combat spoken-greeting [speech-person]: Hello. I'm {s}.	你好，我是{s1}。	l
+Announcement combat spoken-greeting [speech-person]: Hello. It's {s}.	你好，是我，{s1}。	l
+Announcement combat spoken-greeting [speech-person]: Hello. Name's {s}.	你好，我叫{s1}。	l
+Announcement combat spoken-greeting [speech-first-name]: {s}... Strange.	{s1}……这名字真怪。	l
+Announcement combat spoken-greeting []: A baby! It looks so healthy!	是个小宝宝！看起来真健康！	l
+Announcement combat spoken-sentence []: Ace!	好极了！	l
+Announcement combat spoken-sentence []: Excellent!	太棒了！	l
+Announcement combat spoken-sentence []: That's encouraging news.	这消息真让人振奋。	l
+Announcement combat spoken-sentence []: Excellent news.	真是个好消息。	l
+Announcement combat spoken-sentence []: How fortuitous.	真是走运。	l
+Announcement combat spoken-sentence []: What a pleasant surprise.	真是意外之喜。	l
+Announcement combat spoken-sentence []: Great news.	好消息。	l
+Announcement combat spoken-sentence []: Good.	好。	l
+Announcement combat spoken-sentence []: Thank you.	谢谢。	l
+
+# 职业、年资与家庭。NUMBER 可能是英文基数或十进制；ORDINAL 与基数分开解析。
+Announcement combat ln-cardinal [$number]: {s}	{s1}	l
+Announcement combat ln-cardinal [$digits]: {s}	{s1}	l
+Announcement combat speech-race-profession []: security officer	安保员	l
+Announcement combat speech-race-profession []: contract fighter	雇佣兵	l
+Announcement combat speech-race-profession []: drifter	流浪者	l
+Announcement combat speech-race-profession [speech-race,$office]: {s} {s}	{s1}{s2}	l
+Announcement combat spoken-sentence [ln-cardinal]: I'm {s}!	我{s1}岁了！	l
+Announcement combat spoken-sentence [speech-race-profession]: I am a {s}.	我是一名{s1}。	l
+Announcement combat spoken-sentence [speech-race-profession]: I am an {s}.	我是一名{s1}。	l
+Announcement combat spoken-sentence [work-ordinal,speech-race-profession]: This is my {s} year as a {s}.	这是我当{s2}的第{s1}年。	l
+Announcement combat spoken-sentence [work-ordinal,speech-race-profession]: This is my {s} year as an {s}.	这是我当{s2}的第{s1}年。	l
+Announcement combat spoken-sentence [speech-race-profession]: Use to be a {s}.	我以前是个{s1}。	l
+Announcement combat spoken-sentence [speech-race-profession]: Use to be an {s}.	我以前是个{s1}。	l
+Announcement combat spoken-sentence [speech-race-profession,ln-cardinal]: I was a {s} for {s} years.	我当过{s2}年{s1}。	l
+Announcement combat spoken-sentence [speech-race-profession,ln-cardinal]: I was an {s} for {s} years.	我当过{s2}年{s1}。	l
+I am a security officer.	我是安保员。	hPD
+Cause trouble and no one will miss you.	敢在这儿闹事，你消失了也没人会惦记。	hPD
+Start problems and you'll be dealt with.	敢惹麻烦，就等着被收拾吧。	hPD
+Remember to obey the law.	记得遵守法律。	hPD
+Respect the people here if you know what's good for you.	识相点，对这儿的人客气些。	hPD
+Best to mind your surroundings here.	在这儿最好留心四周。	hPD
+This area is under surveillance.	本区域处于监控之下。	hPD
+This place is under protection.	这里有人守护。	hPD
+I used to be a contract fighter.	我以前是个雇佣兵。	hPD
+I used to be in the involuntary indent business.	我以前做的是强迫人签卖身契的生意。	hPD
+I used to pull goods and sell them on the low	我以前偷东西，再暗地里销赃。	hPD
+I used to pull goods and sell them on the low.	我以前偷东西，再暗地里销赃。	hPD
+I used to be a drifter.	我以前四处漂泊。	hPD
+Used to deal with carns out in the megastructure.	我以前在巨构体里对付那些肉食兽。	hPD
+I've been going it alone for as long as I can remember	从记事起，我就一直独来独往。	hPD
+I've been going it alone for as long as I can remember.	从记事起，我就一直独来独往。	hPD
+Been solo since I could walk	从学会走路起，我就是一个人了。	hPD
+Been solo since I could walk.	从学会走路起，我就是一个人了。	hPD
+Never had a family	我从来就没有家人。	hPD
+Never had a family.	我从来就没有家人。	hPD
+
+# 挑衅与战绩。原生战报和对话都可能直接转发击杀者的整句。
+Die, trash!	去死吧，垃圾！	hPD
+Get wasted!	受死吧！	hPD
+Get bagged!	等着装进裹尸袋吧！	hPD
+You're a walking corpse!	你已经是具行尸走肉了！	hPD
+You've already signed your death warrant!	你已经给自己判了死刑！	hPD
+Make your last moments count!	好好珍惜这最后几秒吧！	hPD
+Get recycled!	等着被回收吧！	hPD
+Announcement combat spoken-sentence []: You're dead!	你死定了！	l
+Announcement combat spoken-sentence []: You're already dead!	你已经死了！	l
+Announcement combat spoken-sentence []: Die, worm!	去死吧，虫豸！	l
+Announcement combat spoken-sentence []: Die!	受死吧！	l
+Announcement combat spoken-sentence []: Get ready to die!	准备受死吧！	l
+Announcement combat spoken-sentence []: Die, scum!	去死吧，人渣！	l
+Announcement combat spoken-sentence []: Fresh meat!	新鲜的肉！	l
+Announcement combat spoken-sentence []: Bad luck comin' in here!	你闯进这里，算你倒霉！	l
+Announcement combat spoken-sentence [ln-cardinal,speech-race,speech-place]: I have taken down {s} {s} while patroling {s}.	我在{s3}巡逻时干掉了{s1}只{s2}。	l
+Announcement combat spoken-sentence [boast-raw-victim,speech-race]: I'm the one who wasted {s}, the {s}.	干掉那个{s2}{s1}的人就是我。	l
+Announcement combat spoken-sentence [speech-race,boast-raw-victim]: I took out that {s}, {s}.	那个{s1}{s2}是我干掉的。	l
+Announcement combat spoken-sentence [speech-race,boast-raw-victim]: I handled the {s} designated {s}.	代号为{s2}的{s1}是我解决的。	l
+Announcement combat spoken-sentence [boast-raw-victim]: I'm the one who wasted {s}, the .	干掉{s1}的人就是我。	l
+Announcement combat spoken-sentence [boast-raw-victim]: I took out that , {s}.	{s1}是我干掉的。	l
+Announcement combat spoken-sentence [boast-raw-victim]: I handled the designated {s}.	代号为{s1}的家伙是我解决的。	l
+Announcement combat sentence [ln-cardinal,speech-race,speech-place]: I have taken down {s} {s} while patroling {s}.	我在{s3}巡逻时干掉了{s1}只{s2}。	l
+Announcement combat sentence [boast-raw-victim,speech-race]: I'm the one who wasted {s}, the {s}.	干掉那个{s2}{s1}的人就是我。	l
+Announcement combat sentence [speech-race,boast-raw-victim]: I took out that {s}, {s}.	那个{s1}{s2}是我干掉的。	l
+Announcement combat sentence [speech-race,boast-raw-victim]: I handled the {s} designated {s}.	代号为{s2}的{s1}是我解决的。	l
+Announcement combat sentence [boast-raw-victim]: I'm the one who wasted {s}, the .	干掉{s1}的人就是我。	l
+Announcement combat sentence [boast-raw-victim]: I took out that , {s}.	{s1}是我干掉的。	l
+Announcement combat sentence [boast-raw-victim]: I handled the designated {s}.	代号为{s1}的家伙是我解决的。	l
+Announcement combat spoken-sentence [ln-slayer,boast-victim]: I am the {s} of {s}!	我就是{s2}的{s1}！	l
+Announcement combat spoken-sentence [ln-slayer,boast-victim,boast-slain-clause]: I am the {s} of {s}, {s}!	我就是{s2}的{s1}，{s3}！	l
+Announcement combat spoken-sentence [ln-slayer,boast-victim]: I am the {s} of {s}, !	我就是{s2}的{s1}！	l
+Announcement combat spoken-sentence [ln-slayer,boast-slain-clause]: I am the {s} of , {s}!	我就是那家伙的{s1}，{s2}！	l
+Announcement combat spoken-sentence [ln-slayer]: I am the {s} of !	我就是那家伙的{s1}！	l
+Announcement combat spoken-sentence [ln-slayer]: I am the {s} of , !	我就是那家伙的{s1}！	l
+Announcement combat sentence [ln-slayer,boast-victim]: I am the {s} of {s}!	我就是{s2}的{s1}！	l
+Announcement combat sentence [ln-slayer,boast-victim,boast-slain-clause]: I am the {s} of {s}, {s}!	我就是{s2}的{s1}，{s3}！	l
+Announcement combat sentence [ln-slayer,boast-victim]: I am the {s} of {s}, !	我就是{s2}的{s1}！	l
+Announcement combat sentence [ln-slayer,boast-slain-clause]: I am the {s} of , {s}!	我就是那家伙的{s1}，{s2}！	l
+Announcement combat sentence [ln-slayer]: I am the {s} of !	我就是那家伙的{s1}！	l
+Announcement combat sentence [ln-slayer]: I am the {s} of , !	我就是那家伙的{s1}！	l
+Announcement combat ln-slayer []: hunter	猎杀者	l
+Announcement combat ln-slayer []: eliminator	清除者	l
+Announcement combat ln-slayer []: assassin	暗杀者	l
+Announcement combat ln-slayer []: dominator	支配者	l
+Announcement combat ln-slayer []: eviscerator	剖腹者	l
+Announcement combat ln-slayer []: obliterator	毁灭者	l
+Announcement combat boast-slain-clause [threat-possessive]: who wasn't worth the energy spent wasting {s}	干掉{s1}都嫌浪费能量	l
+Announcement combat boast-slain-clause []: worthless rubble under my boot	不过是我靴底一堆没用的碎石	l
+Announcement combat boast-slain-clause []: who wasn't even worth recycling	那家伙连回收的价值都没有	l
+Announcement combat boast-slain-clause []: who was nothing but trash	那家伙就是个垃圾	l
+Announcement combat boast-slain-clause []: who led a pointless life and died a pointless death	那家伙活得毫无意义，死得也毫无意义	l
+Announcement combat boast-slain-clause []: who won't be reaching the peak in this life	那家伙这辈子都到不了顶峰了	l
+Announcement combat boast-slain-clause [threat-possessive,threat-possessive]: who thought {s} was much stronger than {s} really was	{s1}还以为自己有多强呢，结果{s2}根本不堪一击	l
+Announcement combat boast-slain-clause []: who shouldn't have talked so big for someone so small	那么个小不点，也敢口出狂言	l
+Announcement combat boast-slain-clause []: who died the moment they stepped up to me	那家伙刚上前挑衅我就没命了	l
+Announcement combat boast-slain-clause []: trash better off recycled	那种垃圾还不如拿去回收	l
+Announcement combat boast-slain-clause []: just another meal for the autocleaners	不过是自动清扫机的又一顿饭	l
+
+# 狩猎、雇佣、劫掠、漂泊。保留 RAW 中的巡逻拼法和工作年限。
+Announcement combat spoken-sentence [speech-place,ln-cardinal]: I've been bagging meat and metal in {s} for {s} years.	我在{s1}猎杀血肉生物和机械体，已经干了{s2}年。	l
+Announcement combat spoken-sentence [speech-place]: I bag meat and metal in {s}.	我在{s1}猎杀血肉生物和机械体。	l
+Announcement combat spoken-sentence [speech-place,ln-cardinal]: I've been a contract fighter in {s} for {s} years.	我在{s1}当了{s2}年雇佣兵。	l
+Announcement combat spoken-sentence [speech-place]: I'm looking to do some contract fighting in {s}.	我想在{s1}找点雇佣兵的活儿。	l
+Announcement combat spoken-sentence [speech-place]: I'm selling my arms in {s}.	我在{s1}靠替人打仗谋生。	l
+Announcement combat spoken-sentence [speech-place]: Looking to make some blood money in {s}.	我想到{s1}挣点卖命钱。	l
+Announcement combat spoken-sentence [speech-place]: Selling arms in {s}.	在{s1}拿钱替人打仗。	l
+Announcement combat spoken-sentence [speech-place]: Fighter for hire over at {s}.	我在{s1}给人当打手。	l
+Announcement combat spoken-sentence [speech-place]: I'm a contract fighter over in {s}.	我是{s1}那边的雇佣兵。	l
+Announcement combat spoken-sentence [ln-cardinal]: Hunted carns out in the megastructure for {s} years.	我在巨构体里猎了{s1}年肉食兽。	l
+Announcement combat spoken-sentence [ln-cardinal]: I spent {s} years as a contract fighter.	我干了{s1}年雇佣兵。	l
+Announcement combat spoken-sentence [ln-cardinal]: I was a contract fighter for {s} years.	我当过{s1}年雇佣兵。	l
+Announcement combat spoken-sentence [ln-cardinal]: Sold involuntary indent contracts for {s} years.	我贩卖了{s1}年的强制卖身契。	l
+Announcement combat spoken-sentence [ln-cardinal]: I spent {s} years putting goods on the low.	我暗地里销了{s1}年赃。	l
+Announcement combat spoken-sentence [ln-cardinal]: I was a drifter for {s} years.	我在外漂泊了{s1}年。	l
+Announcement combat spoken-sentence [ln-cardinal,speech-place]: For {s} years, I've been selling involuntary indents to {s}.	我往{s2}贩卖契奴，已经干了{s1}年。	l
+Announcement combat spoken-sentence [speech-place]: I round up involuntary indents and bring them back to {s}.	我抓人当契奴，再把他们带回{s1}。	l
+Announcement combat spoken-sentence [speech-place,ln-cardinal]: I've been pulling goods and smuggling them to {s} for {s} years.	我偷来货物，走私到{s1}，已经干了{s2}年。	l
+Announcement combat spoken-sentence [speech-place]: I pull goods and bring them back to {s}.	我偷了货物就带回{s1}。	l
+Announcement combat spoken-sentence [speech-place,ln-cardinal]: I've drifted through {s} for {s} years.	我在{s1}一带漂泊了{s2}年。	l
+Announcement combat spoken-sentence [speech-place]: I'm a drifter across {s}.	我在{s1}一带流浪。	l
+
+# 寻人和委托。委托方可以是人物或组织；地点与建筑物各占一个完整名称字段。
+Announcement combat spoken-sentence [ln-employer]: {s} has been putting out contracts lately.	{s1}最近在发布委托。	l
+Announcement combat spoken-sentence [ln-employer]: {s} has been putting out contracts lately	{s1}最近在发布委托。	l
+Announcement combat ln-employer [speech-person]: {s}	{s1}	l
+Announcement combat ln-employer [speech-place]: {s}	{s1}	l
+Announcement combat spoken-sentence [ln-seeker]: Find {s}.	{s1}。	l
+Announcement combat spoken-sentence [ln-seeker]: Find {s}	{s1}。	l
+Announcement combat spoken-sentence [ln-employer,ln-seeker]: {s} has been putting out contracts lately, find {s}.	{s1}最近在发布委托，{s2}。	l
+Announcement combat spoken-sentence [ln-employer,ln-seeker]: {s} has been putting out contracts lately, find {s}	{s1}最近在发布委托，{s2}。	l
+Announcement combat spoken-sentence [ln-employer,ln-seeker]: {s} has been putting out contracts lately. Find {s}.	{s1}最近在发布委托。{s2}。	l
+Announcement combat ln-seeker [speech-person,speech-place,speech-place]: {s} at {s} over in {s}	去{s3}的{s2}找{s1}	l
+Announcement combat ln-seeker [speech-person,speech-place,speech-place]: {s} here in {s} at {s}	就在这儿，去{s2}的{s3}找{s1}	l
+Announcement combat ln-seeker [speech-person,speech-place]: {s} here in {s}	就在{s2}这儿找{s1}	l
+Announcement combat ln-seeker [speech-person,speech-place]: {s} over in {s}	去{s2}那边找{s1}	l
+Announcement combat ln-seeker [speech-person,subject-pronoun]: {s}, wherever {s} might be	不管{s2}在哪里，都去找找{s1}	l
+Announcement combat ln-seeker [speech-person,speech-place]: {s} at over in {s}	去{s2}那边找{s1}	l
+Announcement combat ln-seeker [speech-person,speech-place]: {s} here in {s} at	就在{s2}这儿找{s1}	l
+Announcement combat ln-seeker [speech-person,speech-place]: {s} here in at {s}	就在这里的{s2}找{s1}	l
+
+# 建筑传闻。借用原生构件、地点、理由和神职领域词表，处理可缺省的两项说明。
+Announcement combat spoken-sentence [speech-architecture-element,speech-place,speech-sphere,speech-person]: Word has it that the {s} of {s} can be thought of as the antithesis of {s} for the glory of {s}.	听说，{s2}的{s1}可视为{s3}的对立面，以彰显{s4}的荣耀。	l
+Announcement combat spoken-sentence [speech-architecture-element,speech-place,speech-architecture-justification,speech-sphere,speech-person]: Word has it that the {s} of {s} {s} {s} for the glory of {s}.	听说，{s2}的{s1}{s3}{s4}，以彰显{s5}的荣耀。	l
+Announcement combat spoken-sentence [speech-architecture-element,speech-place,speech-sphere,speech-person]: Word has it that the {s} of {s} {s} for the glory of {s}.	听说，{s2}的{s1}与{s3}有关，以彰显{s4}的荣耀。	l
+Announcement combat spoken-sentence [speech-architecture-element,speech-place,speech-architecture-justification,speech-person]: Word has it that the {s} of {s} {s} for the glory of {s}.	听说，{s2}的{s1}{s3}某个未具名的概念，以彰显{s4}的荣耀。	l
+Announcement combat spoken-sentence [speech-architecture-element,speech-place,speech-person]: Word has it that the {s} of {s} for the glory of {s}.	听说，{s2}的{s1}是为了彰显{s3}的荣耀。	l
+
+# 神职问候与入会。组织名不同于神名；领域缺省时沿用原生的模糊概念。
+Announcement combat spoken-greeting [speech-person]: You stand in an area watched by {s}.	你脚下这片区域由{s1}守护。	l
+Announcement combat spoken-greeting [speech-person]: The antiviral programs of {s} watch over us.	{s1}的防病毒程序守护着我们。	l
+Announcement combat spoken-greeting [speech-sphere]: You speak to the servant of a {s}-blessed Infodeity.	与你说话的是一位信息神的仆从。这位神灵蒙受了{s1}的赐福。	l
+Announcement combat spoken-greeting [speech-person]: The sensory systems of {s} are upon you.	{s1}的感知系统正在注视着你。	l
+Announcement combat spoken-greeting [speech-person]: I parse data for {s} this day, hello.	你好。我今天为{s1}解析数据。	l
+Announcement combat spoken-greeting [speech-place,speech-sphere,speech-person]: Welcome to {s}. The {s}-blessed infodeity {s} is now your guardian.	欢迎加入{s1}。从今往后，蒙受{s2}赐福的信息神{s3}将守护你。	l
+Announcement combat spoken-greeting [speech-place,speech-person]: Welcome to {s}. The -blessed infodeity {s} is now your guardian.	欢迎加入{s1}。从今往后，信息神{s2}将守护你。	l
+Announcement combat spoken-greeting [speech-place,speech-sphere]: Welcome to {s}. The {s}-blessed infodeity is now your guardian.	欢迎加入{s1}。从今往后，蒙受{s2}赐福的信息神将守护你。	l
+Announcement combat spoken-greeting []: You speak to the servant of a -blessed Infodeity.	与你说话的是一位信息神的仆从。	l
+Announcement combat spoken-sentence [speech-person]: The -blessed infodeity {s} is now your guardian.	从今往后，信息神{s1}将守护你。	l
+Announcement combat spoken-sentence [speech-sphere]: The {s}-blessed infodeity is now your guardian.	从今往后，蒙受{s1}赐福的信息神将守护你。	l
+Announcement combat spoken-sentence [speech-sphere,speech-person]: The {s}-blessed infodeity {s} is now your guardian.	从今往后，蒙受{s1}赐福的信息神{s2}将守护你。	l
+
+# 告别语由开头、劝告、祈愿三段抽取；已有成员使用独立引导语。领域型末段自带句点。
+Announcement combat spoken-sentence [ln-preamble,ln-advice,ln-injunction]: {s} {s} {s}	{s1}{s2}{s3}	l
+Announcement combat spoken-sentence [ln-advice,ln-injunction]: {s} {s}	{s1}{s2}	l
+Announcement combat ln-injunction [ln-devotion]: {s}..	{s1}。	l
+Announcement combat ln-injunction [ln-devotion]: {s}.	{s1}。	l
+Announcement combat ln-injunction [ln-devotion]: {s}!	{s1}！	l
+Announcement combat ln-injunction [ln-devotion]: {s}	{s1}。	l
+Announcement combat ln-preamble []: when plumbing the Datasphere,	深入探索数据圈时，	l
+Announcement combat ln-preamble []: when traveling in unregulated lands,	在无人管辖的地带旅行时，	l
+Announcement combat ln-preamble []: when maintaining your equipment,	保养装备时，	l
+Announcement combat ln-preamble []: the infopredators grow restless, so	信息掠食者正蠢蠢欲动，所以	l
+Announcement combat ln-preamble []: for optimal neural integrity,	为确保神经系统完好，	l
+Announcement combat ln-preamble []: please remember;	请牢记：	l
+Announcement combat ln-preamble []: the Datasphere is beside us at all times, so	数据圈与我们常在，所以	l
+Announcement combat ln-preamble []: in such chaotic times	在这动荡的时代，	l
+Announcement combat ln-preamble []: I am told to remind you,	我奉命提醒你，	l
+Announcement combat ln-preamble []: It is by our patron's will,	遵照庇护者的旨意，	l
+Announcement combat ln-preamble []: should you find yourself under digital assault,	遭受数字攻击时，	l
+Announcement combat ln-preamble []: when you return to our patron's security network,	重回庇护者的安全网络时，	l
+Announcement combat ln-preamble []: as the megastructure shifts,	巨构体变动之际，	l
+Announcement combat ln-preamble []: to prevent corruption,	为防止数据损坏，	l
+Announcement combat ln-advice []: don't forget to	别忘了	l
+Announcement combat ln-advice []: always remember to	切记要	l
+Announcement combat ln-advice []: it is optimal to	最好	l
+Announcement combat ln-advice []: you should	你应当	l
+Announcement combat ln-advice []: you must	你务必	l
+Announcement combat ln-advice []: safety demands that you	为了安全，你必须	l
+Announcement combat ln-advice []: even for a moment	哪怕只是一瞬，也要	l
+Announcement combat ln-advice []: the state advises you	当局建议你	l
+Announcement combat ln-advice []: record my words and	记下我的话，并	l
+Announcement combat ln-advice []: remember to	记得	l
+Announcement combat ln-advice []: show respect and	请心怀敬意，	l
+Announcement combat ln-advice []: simply	只管	l
+Announcement combat ln-advice []: it is enough to	你只需	l
+Announcement combat ln-advice []: your task is simple;	你的任务很简单：	l
+Announcement combat ln-advice []: just	只要	l
+Announcement combat ln-advice []: all you need is to	你只需要	l
+Announcement combat ln-devotion [ln-deity]: spread the benevolence of {s}	传扬{s1}的恩德	l
+Announcement combat ln-devotion [ln-deity]: be mindful of {s}	将{s1}记在心上	l
+Announcement combat ln-devotion [ln-deity]: remember to trust in {s}	信赖{s1}	l
+Announcement combat ln-devotion [ln-deity]: report all unregulated datalinks to {s}	向{s1}报告一切未经监管的数据链路	l
+Announcement combat ln-devotion [ln-deity]: respect the will of {s}	尊重{s1}的意志	l
+Announcement combat ln-devotion [ln-deity]: contribute some hardware to {s}	向{s1}捐献一些硬件	l
+Announcement combat ln-deity [speech-sphere]: our {s}-class Infodeity	我们的{s1}级信息神	l
+Announcement combat ln-deity []: our -class Infodeity	我们的信息神	l
+Announcement combat ln-deity [speech-person]: {s}	{s1}	l
+
+# 近战武器的主动组件和一、三人称动词。
+# 带组件的命中先解析整段 attack：点燃的是刃，启动的是推进器。未给出武器时沿用下方动词。
+Announcement combat attack [attack-verb,unit,object,equipment]: explosively {s} {s} in the {s} with the thrusters of {s}	启动{s4}的推进器，{s1}{s2}的{s3}	l
+Announcement combat attack [attack-verb,unit,object,equipment]: explosively {s} {s} by the {s} with the thrusters of {s}	启动{s4}的推进器，{s1}{s2}的{s3}	l
+Announcement combat attack [attack-verb,unit,object,equipment]: ignite the blade and {s} {s} in the {s} with {s}	点燃{s4}的刃口，{s1}{s2}的{s3}	l
+Announcement combat attack [attack-verb,unit,object,equipment]: ignite the blade and {s} {s} by the {s} with {s}	点燃{s4}的刃口，{s1}{s2}的{s3}	l
+Announcement combat attack [attack-verb,unit,object,equipment]: ignite the whip and {s} {s} in the {s} with the edged form of {s}	点燃{s4}的鞭刃，{s1}{s2}的{s3}	l
+Announcement combat attack [attack-verb,unit,object,equipment]: ignite the whip and {s} {s} by the {s} with the edged form of {s}	点燃{s4}的鞭刃，{s1}{s2}的{s3}	l
+Announcement combat equipment [owner,ln-gun]: {s} {s}	{s1}{s2}	l
+Announcement combat attack-verb []: invade	侵入	l
+Announcement combat attack-verb []: invades	侵入	l
+Announcement combat attack-verb []: shoot	射击	l
+Announcement combat attack-verb []: shoots	射击	l
+Announcement combat attack-verb []: emit a shockwave towards	发出冲击波轰向	l
+Announcement combat attack-verb []: emits a shockwave towards	发出冲击波轰向	l
+Announcement combat attack-verb []: explosively bash	加速猛砸	l
+Announcement combat attack-verb []: explosively bashes	加速猛砸	l
+Announcement combat attack-verb []: explosively hack	加速劈砍	l
+Announcement combat attack-verb []: explosively hacks	加速劈砍	l
+Announcement combat attack-verb []: explosively slash	加速挥斩	l
+Announcement combat attack-verb []: explosively slashes	加速挥斩	l
+Announcement combat attack-verb []: explosively stab	加速猛刺	l
+Announcement combat attack-verb []: explosively stabs	加速猛刺	l
+Announcement combat attack-verb []: ignite the blade and hack	点燃刀刃，劈砍	l
+Announcement combat attack-verb []: ignite the blade and hacks	点燃刀刃，劈砍	l
+Announcement combat attack-verb []: ignite the blade and slash	点燃刀刃，挥斩	l
+Announcement combat attack-verb []: ignite the blade and slashes	点燃刀刃，挥斩	l
+Announcement combat attack-verb []: ignite the blade and stab	点燃刀刃，刺向	l
+Announcement combat attack-verb []: ignite the blade and stabs	点燃刀刃，刺向	l
+Announcement combat attack-verb []: ignite the whip and lash	点燃长鞭，抽打	l
+Announcement combat attack-verb []: ignite the whip and lashes	点燃长鞭，抽打	l
+Announcement combat weapon-part []: activated grinder	运转中的研磨头	l
+Announcement combat weapon-part []: inactive grinder	停转的研磨头	l
+Announcement combat weapon-part []: directed shockwave emitter	定向冲击波发射器	l
+Announcement combat weapon-part []: undermounted directed shockwave emitter	下挂式定向冲击波发射器	l
+Announcement combat weapon-part []: thrusters	推进器	l
+Announcement combat weapon-part []: stock	枪托	l
+Announcement combat weapon-part []: head	锤头	l
+Announcement combat weapon-part []: axe-head	斧刃	l
+Announcement combat weapon-part []: energy blade	能量刃	l
+Announcement combat weapon-part []: bayonet	刺刀	l
+Announcement combat weapon-part []: fist	拳套	l
+Announcement combat weapon-part []: blunted form	钝击形态	l
+Announcement combat weapon-part []: edged form	利刃形态	l
+
+# 日志书名及知识主题。正文中的人名和物品仍由各自的语义域处理。
+Personal Log: {b}	个人日志：{b}	hbti
+Instructional Log: {b}	教学日志：{b}	hbti
+Instructional Log: Combat Programming	教学日志：战斗编程	hbi
+Instructional Log: Core Programming	教学日志：核心编程	hbi
+Instructional Log: Hypertechnological Matter Transmutation	教学日志：超科技物质嬗变	hbi
+Instructional Log: Digital Programs	教学日志：数字程序	hbi
+Instructional Log: Info-Life Assimilation	教学日志：信息生命同化	hbi
+Instructional Log: Inductive Core Creation	教学日志：感应式核心制造	hbi
+Instructional Log: Transcendent Core Creation	教学日志：超脱核心制造	hbi
+Instructional Log: Universal Core Creation	教学日志：通用核心制造	hbi
+
+# 部分手艺界面的原料直接取自动态反应的原料代号。
+# 蓝图配方的 A 是消耗的Ｎ物质，B 是保留的合成器。代号本身不代表某种材料。
+# 实际物品和用量由括号内的需求字段给出。
+Adventure crafting reagent: A	原料	l
+Adventure crafting reagent: B	用具	l
+Adventure crafting reagent: container	容器	l
+Adventure crafting reagent: plant	植物	l
+Adventure crafting reagent: fiber plant	纤维植物	l
+Adventure crafting reagent: boulder	岩块	l
+Adventure crafting reagent: rocks	碎石	l
+Adventure crafting reagent: scroll rollers	卷轴杆	l
+Adventure crafting reagent: raw hide	生皮	l
+Adventure crafting reagent: tanned hide	熟皮	l
+Adventure crafting reagent: pick	镐	l
+Adventure crafting reagent: pearl	珍珠	l
+Adventure crafting reagent: vermin	小动物	l
+Adventure crafting reagent: shell	壳	l
+Workshop recipe: reagent tablet	片剂	l
+Adventure crafting reagent: tablet	片剂	l
+Adventure crafting reagent: scrap	废料	l
+Adventure crafting reagent: power	动力包	l
+Adventure crafting reagent: factory	工厂	l
+Adventure crafting reagent: resource	材料	l
+Adventure crafting reagent: plastic	塑料	l
+Adventure crafting reagent: block	块材	l
+
+# 仅为 ASCII 界面分行绘制、无法取得完整物品的情况提供短标签。
+Schematic -	蓝图：	liw
+exo-loader ID-	搬运外骨骼 ID-	liwp
+exo-loaders ID-	搬运外骨骼 ID-	liwp
+civstave type-	民用警棍 type-	liwp
+civstaves type-	民用警棍 type-	liwp
+civsword type-	民用剑 type-	liwp
+civswords type-	民用剑 type-	liwp
+civlance type-	民用矛 type-	liwp
+civlances type-	民用矛 type-	liwp
+civpistol type-	民用手枪 type-	liwp
+civpistols type-	民用手枪 type-	liwp
+ID-EC bullet	ID-EC 子弹	liw
+ID-EC magrod	ID-EC 磁轨弹	liw
+ID-EC small sabot	ID-EC 小型脱壳弹	liw
+ID-EC large sabot	ID-EC 大型脱壳弹	liw
+ID-EC micromissile	ID-EC 微型导弹	liw
+ID-EC shell	ID-EC 炮弹	liw
+ID-EC missile	ID-EC 导弹	liw
+pistol ID-	手枪 ID-	liwp
+pistols ID-	手枪 ID-	liwp
+rifle ID-	步枪 ID-	liwp
+rifles ID-	步枪 ID-	liwp
+carbine ID-	卡宾枪 ID-	liwp
+carbines ID-	卡宾枪 ID-	liwp
+shotgun ID-	霰弹枪 ID-	liwp
+shotguns ID-	霰弹枪 ID-	liwp
+sniper ID-	狙击枪 ID-	liwp
+snipers ID-	狙击枪 ID-	liwp
+cannon ID-	加农炮 ID-	liwp
+cannons ID-	加农炮 ID-	liwp
+handcannon ID-	手炮 ID-	liwp
+handcannons ID-	手炮 ID-	liwp
+rotorgun ID-	转管机枪 ID-	liwp
+rotorguns ID-	转管机枪 ID-	liwp
+missile launcher ID-	导弹发射器 ID-	liwp
+missile launchers ID-	导弹发射器 ID-	liwp
+coreguard ID-	躯干甲 ID-	liwp
+underguard ID-	内甲 ID-	liwp
+underguards ID-	内甲 ID-	liwp
+manipguard ID-	臂甲 ID-	liwp
+manipguards ID-	臂甲 ID-	liwp
+stanceguard ID-	腿甲 ID-	liwp
+stanceguards ID-	腿甲 ID-	liwp
+headguard ID-	头盔 ID-	liwp
+headguards ID-	头盔 ID-	liwp
+faceguard ID-	面甲 ID-	liwp
+faceguards ID-	面甲 ID-	liwp
+shield ID-	盾牌 ID-	liwp
+shields ID-	盾牌 ID-	liwp
+blank N-core ID-	空白Ｎ核心 ID-	liwp
+blank N-cores ID-	空白Ｎ核心 ID-	liwp
+N-mass ID-	Ｎ物质团 ID-	liwp
+N-mass node ID-	Ｎ物质团节点 ID-	liwp
+light structure ID-	轻型结构 ID-	liwp
+median structure ID-	中型结构 ID-	liwp
+heavy structure ID-	重型结构 ID-	liwp
+structural scarring ID-	结构损伤带 ID-	liwp
+structural foundation ID-	结构地基 ID-	liwp
+structural scaffolding ID-	支撑框架 ID-	liwp
+basic machinery ID-	基础机械 ID-	liwp
+advanced machinery ID-	高级机械 ID-	liwp
+native stone ID-	原生岩 ID-	liwp
+plastcrete ID-	塑凝土 ID-	liwp
+slag ID-	炉渣 ID-	liwp
+computing core ID-	计算核心 ID-	liwp
+computing bank ID-	计算机组 ID-	liwp
+computing channel ID-	计算通道 ID-	liwp
+computing filament ID-	计算纤丝 ID-	liwp
+energy reactor ID-	能源反应堆 ID-	liwp
+energy vault ID-	储能库 ID-	liwp
+energy cabling ID-	输能电缆 ID-	liwp
+energy wiring ID-	输能线路 ID-	liwp
+biomachine locus ID-	生物机械中枢 ID-	liwp
+biomachine artery ID-	生物机械动脉 ID-	liwp
+biomachinery ID-	生物机械 ID-	liwp
+biomass ID-	生物质 ID-	liwp
+light structure scrap ID-	轻型结构废料 ID-	liwp
+median structure scrap ID-	中型结构废料 ID-	liwp
+heavy structure scrap ID-	重型结构废料 ID-	liwp
+basic machinery scrap ID-	基础机械废料 ID-	liwp
+advanced machinery scrap ID-	高级机械废料 ID-	liwp
+plastcrete scrap ID-	塑凝土废料 ID-	liwp
+structural scarring scrap ID-	结构损伤带废料 ID-	liwp
+structural foundation scrap ID-	结构地基废料 ID-	liwp
+structural scaffolding scrap ID-	支撑框架废料 ID-	liwp
+computing core scrap ID-	计算核心废料 ID-	liwp
+computing bank scrap ID-	计算机组废料 ID-	liwp
+computing channel scrap ID-	计算通道废料 ID-	liwp
+computing filament scrap ID-	计算纤丝废料 ID-	liwp
+energy reactor scrap ID-	能源反应堆废料 ID-	liwp
+energy vault scrap ID-	储能库废料 ID-	liwp
+energy cabling scrap ID-	输能电缆废料 ID-	liwp
+energy wiring scrap ID-	输能线路废料 ID-	liwp
+native stone chunk ID-	原生岩块 ID-	liwp
+slag chunk ID-	炉渣块 ID-	liwp
+biomachine locus sample ID-	生物机械中枢样本 ID-	liwp
+biomachine artery sample ID-	生物机械动脉样本 ID-	liwp
+biomachinery sample ID-	生物机械样本 ID-	liwp
+biomass sample ID-	生物质样本 ID-	liwp
+
+waraxe ID-	战斧 ID-	liwp
+waraxes ID-	战斧 ID-	liwp
+greataxe ID-	巨斧 ID-	liwp
+greataxes ID-	巨斧 ID-	liwp
+warglaive ID-	战刃 ID-	liwp
+warglaives ID-	战刃 ID-	liwp
+greatglaive ID-	巨型战刃 ID-	liwp
+greatglaives ID-	巨型战刃 ID-	liwp
+warhammer ID-	战锤 ID-	liwp
+warhammers ID-	战锤 ID-	liwp
+greathammer ID-	巨锤 ID-	liwp
+greathammers ID-	巨锤 ID-	liwp
+warlance ID-	战矛 ID-	liwp
+warlances ID-	战矛 ID-	liwp
+greatlance ID-	巨矛 ID-	liwp
+greatlances ID-	巨矛 ID-	liwp
+warmace ID-	战钉锤 ID-	liwp
+warmaces ID-	战钉锤 ID-	liwp
+greatmace ID-	巨型钉锤 ID-	liwp
+greatmaces ID-	巨型钉锤 ID-	liwp
+warstave ID-	战杖 ID-	liwp
+warstaves ID-	战杖 ID-	liwp
+greatstave ID-	巨杖 ID-	liwp
+greatstaves ID-	巨杖 ID-	liwp
+warsword ID-	战剑 ID-	liwp
+warswords ID-	战剑 ID-	liwp
+greatsword ID-	巨剑 ID-	liwp
+greatswords ID-	巨剑 ID-	liwp
+warwhip ID-	战鞭 ID-	liwp
+warwhips ID-	战鞭 ID-	liwp
+greatwhip ID-	巨鞭 ID-	liwp
+greatwhips ID-	巨鞭 ID-	liwp
+dagger type-	匕首 type-	liwp
+daggers type-	匕首 type-	liwp
+magrod ID-	磁轨弹 ID-	liwp
+magrods ID-	磁轨弹 ID-	liwp
+sabot ID-	脱壳弹 ID-	liwp
+sabots ID-	脱壳弹 ID-	liwp
+micromissile ID-	微型导弹 ID-	liwp
+micromissiles ID-	微型导弹 ID-	liwp
+missile ID-	导弹 ID-	liwp
+missiles ID-	导弹 ID-	liwp
+bullet ID-	子弹 ID-	liwp
+bullets ID-	子弹 ID-	liwp
+shell ID-	炮弹 ID-	liwp
+shells ID-	炮弹 ID-	liwp
+canister ID-	霰弹筒 ID-	liwp
+canisters ID-	霰弹筒 ID-	liwp
+
+# 建筑、工坊标题及工作类别
+N-Matter Incubator	Ｎ物质孵化器	l
+Transcendence Chamber	超脱舱	l
+Manufacturing Block	制造区块	l
+Scrap Refinery	废料精炼厂	l
+A large, complex chamber that creates ideal conditions for N-matter to reproduce, provided it is fed. A vital part of any settlement.	这座大型孵化舱构造复杂，只要不断投喂，就能为Ｎ物质的繁殖提供理想条件。任何聚居地都离不开它。	lj
+A transcendence chamber can create materials containing the blueprints for enhanced bodies, weapons, and other upgrades. These can be used to obtain transhuman abilities, or leave humanity behind entirely.	超脱舱能制造载有强化躯体、武器和其他升级蓝图的材料。借助这些材料，你可以获得超越人类的能力，甚至彻底脱离人类形态。	lj
+A modular manufacturing block which creates various advanced products.	能制造各类先进产品的模块化制造区块。	lj
+A crude refinery of scrapped-together machinery that painstakingly sifts through refuse for what few resources remain.	用废旧机械拼成的简陋精炼厂，能从垃圾中一点点筛出残存的少量资源。	lj
+Architecture Disassembling	拆解建筑结构	l
+Antiviral Software	防病毒软件	l
+N-matter Breeding	Ｎ物质培育	l
+Blank Tablets	空白片剂	l
+Polymer Reweaving	聚合物再编织	l
+Farm Kits	农场套件	l
+Factory Kits	工厂套件	l
+N-life schematic	N生命体蓝图	l
+
+# 工坊的反应及分类说明
+Architecture is a generic term for the living, ever-shifting body of the megastructure. It can be smelted for rare material, or disassembled into craftable scrap.	“建筑结构”是巨构体那不断变化的活体躯壳的统称。可以熔炼它来提取稀有材料，也可以将它拆成可供制作的废料。	lj
+Superstructure is an amalgamation of struts, tubes, alloy panels, and wires, sparse and light-weight. Little scrap or materials can be gained here.	轻型结构由支架、管道、合金板和线缆拼成，稀疏而轻巧，能回收的材料很少。每拆解3份轻型结构废料，可回收1份古代合金。	lj
+Infrastructure is solid architecture of endless walls, floors, and ceilings, its tubed and wired innards, humming machinery obscured by flat metal paneling. A respectable source of scrap and resources.	中型结构由绵延不绝的墙壁、地板和天花板构成。平整的金属板下布满管线和嗡嗡运转的机器。每拆解2份中型结构废料，可回收1份古代合金。	lj
+Infrastructure is bulky, intimidating architecture, its thrumming engines obscured by warped and bulbous walls that strain to hold the contents of its mechanical interior. The best scrap and resources come from here.	重型结构庞大得令人望而生畏。墙壁扭曲鼓胀，几乎包不住内部的机械，墙后引擎隆隆作响。这里的资源最丰富，每拆解1份重型结构废料就能回收1份古代合金。	lj
+Metal mesh functions similarly to leather, providing better protection but no insulation.	金属网的用途与皮革相似，防护更强，但不保温。	lj
+Some artificial life forms found in exceptionally cold regions have energy-dense tissues which can be processed into fuel.	某些生活在极寒地区的人造生命体有能量密度极高的组织，可将其加工成燃料。	lj
+Energetic compound is a universal power source easily transmuted into consumable fuel items.	含能化合物是一种通用能源，很容易转化成可消耗的燃料。	lj
+Energetic compound can be refined into a synthesized chemical battery which can sustain both organics and machines, though the former may experience lethal side effects.	含能化合物可以精炼成合成化学电池，为有机生物和机器供能。不过，对前者而言，副作用可能致命。	lj
+Just things to keep the mood up.	做些能让大家开心的东西。	lj
+Create and refine textiles.	制作并精加工纺织品。	lj
+N-Matter is programmable matter which adheres to machinery to grant it biological properties such as self-repair and evolution. It cannot be produced, only bred, and making more requires taking extant N-matter and feeding it other substances.	Ｎ物质是一种可编程物质，能附着在机械上，赋予其自我修复和进化等生物特性。它只能培育，不能凭空制造。向孵化器中已有的Ｎ物质投喂含能化合物、超构合金和计算基质，就能使其增殖。	lj
+Create empty data packets which can be easily stored and encoded with various transmutation programs. Once a tablet is encoded, it can be consumed to obtain a new ability or improved body. It is recommended to lock the intended recipient in a room with the finished tablet until it is consumed.	制作便于保存的空白数据包，供日后写入各种嬗变程序。服下写好程序的片剂即可获得新能力或强化身体。建议将服用者和成品片剂一起锁在房间里，直至服下。	lj
+Creates consumable datachips that provide protection from hacking. A higher number means stronger protection.	制作能抵御入侵的一次性数据芯片。数字越大，防护越强。	lj
+Obtain a specific N-life body.	获得指定N生命体的躯体。	lj
+A blank tablet which an individual can encode into a proper tier-1 program.	一枚空白片剂，可供个人写入完整的1级程序。	lj
+A blank tablet which an individual can encode into a proper tier-2 program.	一枚空白片剂，可供个人写入完整的2级程序。	lj
+A blank tablet which an individual can encode into a proper tier-3 program.	一枚空白片剂，可供个人写入完整的3级程序。	lj
+A blank tablet which an individual can encode into a proper tier-5 program.	一枚空白片剂，可供个人写入完整的5级程序。	lj
+A blank tablet which an individual can encode into a proper tier-6 program.	一枚空白片剂，可供个人写入完整的6级程序。	lj
+A blank tablet which an individual can encode into a proper tier-8 program.	一枚空白片剂，可供个人写入完整的8级程序。	lj
+A blank tablet which an individual can encode into a proper tier-9 program.	一枚空白片剂，可供个人写入完整的9级程序。	lj
+A blank tablet which an individual can encode into a proper tier-10 program.	一枚空白片剂，可供个人写入完整的10级程序。	lj
+
+# 工坊原料：反应类别、产物和试剂代号只在对应字段匹配。
+Workshop recipe: reaction class BLOODMEAT	血肉	l
+Workshop recipe: reaction class LIGHTMEAT	硬光组织	l
+Workshop recipe: reaction class IS_BIOFUEL	生物燃料	l
+Workshop recipe: reaction class HEAVY_STRUCTURE	重型结构	l
+Workshop recipe: reaction class MIDDLE_STRUCTURE	中型结构	l
+Workshop recipe: reaction class LIGHT_STRUCTURE	轻型结构	l
+Workshop recipe: reaction class PLASTCRETE	塑凝土	l
+Workshop recipe: reaction class CAN_GLAZE	可上釉材料	l
+Workshop recipe: reaction class PAPER_SLURRY	纸浆	l
+Workshop recipe: reaction class PAPER_PLANT	造纸植物	l
+Workshop recipe: reaction class FAT	脂肪	l
+Workshop recipe: reaction class TALLOW	动物油脂	l
+Workshop recipe: reaction class WAX	蜡	l
+Workshop recipe: reaction product BAG_ITEM	袋装物	l
+Workshop recipe: reaction product DRINK_MAT	饮品	l
+Workshop recipe: reaction product FIRED_MAT	烧制品	l
+Workshop recipe: reaction product GLAZE_MAT	釉料	l
+Workshop recipe: reaction product HONEYCOMB_PRESS_MAT	蜂蜜	l
+Workshop recipe: reaction product PRESS_LIQUID_MAT	压榨液	l
+Workshop recipe: reaction product PRESS_PAPER_MAT	纸张	l
+Workshop recipe: reaction product RENDER_MAT	炼制油脂	l
+Workshop recipe: reaction product SOAP_MAT	肥皂	l
+Workshop recipe: reagent power	动力包	l
+Workshop recipe: reagent factory	工厂	l
+Workshop recipe: reagent scrap	废料	l
+Workshop recipe: reagent resource	材料	l
+Workshop recipe: reagent plastic	塑料	l
+Workshop recipe: reagent block	块材	l
+
+# 冒险模式：制作窗口中独立的描述、原料和产品字段
+Adventure crafting description: Make advanced devices for various needs.	制造适应各种需求的先进设备。	l
+Adventure crafting description: A necessity for any traveller, multitools can do just about anything.	多功能工具几乎无所不能，是旅人必备之物。	l
+Adventure crafting description: A machine used to convert and create materials, including N-matter.	用于转化和制造材料的机器，连Ｎ物质也能加工。	l
+Adventure crafting description: A machine used synthesize food, drinks, and drugs.	用于合成食物、饮品和药物的机器。	l
+Adventure crafting description: A must-have for anyone who doesn't want to run out of ammo in the wasteland. Or other things, for that matter.	要是不想在荒原上耗尽弹药，就一定得带上它。其实，怕耗光别的东西也一样。	l
+Adventure crafting description: The refinery is used to create materials and technology.	精炼机可用于制造材料和科技产品。	l
+Adventure crafting description: Use the synthesizer to brew drinks and make drugs.	用合成器酿造饮品、制作药物。	l
+Adventure crafting description: Use the 3D printer to create ammunition.	用三维打印机制造弹药。	l
+Adventure crafting description: Use the 3D printer to create arm armor.	用三维打印机制造臂甲。	l
+Adventure crafting description: Use the 3D printer to create armor.	用三维打印机制造护甲。	l
+Adventure crafting description: Use the 3D printer to create faceguards.	用三维打印机制造面甲。	l
+Adventure crafting description: Use the 3D printer to create furniture and other useful items.	用三维打印机制造家具和其他实用品。	l
+Adventure crafting description: Use the 3D printer to create headguards.	用三维打印机制造头盔。	l
+Adventure crafting description: Use the 3D printer to create heavy melee weapons.	用三维打印机制造重型近战武器。	l
+Adventure crafting description: Use the 3D printer to create heavy ranged weapons.	用三维打印机制造重型远程武器。	l
+Adventure crafting description: Use the 3D printer to create leg armor.	用三维打印机制造腿甲。	l
+Adventure crafting description: Use the 3D printer to create light melee weapons.	用三维打印机制造轻型近战武器。	l
+Adventure crafting description: Use the 3D printer to create light ranged weapons.	用三维打印机制造轻型远程武器。	l
+Adventure crafting description: Use the 3D printer to create shields.	用三维打印机制造盾牌。	l
+Adventure crafting description: Make crafts from leather using a sharp weapon or tool.	用锋利的武器或工具制作皮革工艺品。	l
+Adventure crafting description: Make crafts from bone using a sharp weapon or tool.	用锋利的武器或工具制作骨制工艺品。	l
+Adventure crafting description: Make crafts from stone using a sharp weapon or tool.	用锋利的武器或工具制作石制工艺品。	l
+Adventure crafting description: Make furniture at a carpenter's workshop using logs and a sharp tool.	用原木和锋利的工具在木匠工坊制作家具。	l
+Adventure crafting description: Decorate objects with gems or bone.	用宝石或骨头装饰物品。	l
+Adventure crafting description: Obtain a specific N-life body.	获得指定Ｎ生命体的躯体。	l
+Adventure crafting reaction: scroll rollers	卷轴杆	l
+Adventure crafting reaction: figurine	小塑像	l
+Adventure crafting reaction: ring	戒指	l
+Adventure crafting reaction: earring	耳环	l
+Adventure crafting reaction: scepter	权杖	l
+Adventure crafting reaction: amulet	护身符	l
+Adventure crafting reaction: bracelet	手镯	l
+Adventure crafting reaction: crown	头冠	l
+Adventure crafting reaction: carve stone scepter	雕刻石制权杖	l
+Adventure crafting reaction: carve stone crown	雕刻石制头冠	l
+Adventure crafting reaction: carve stone cabochon	雕刻石制弧面宝石	l
+Adventure crafting reaction: make stone scroll rollers	制作石制卷轴杆	l
+Adventure crafting reaction: make parchment scroll	制作羊皮纸卷轴	l
+Adventure crafting reaction: make paper scroll	制作纸卷轴	l
+Adventure crafting reaction: butcher live vermin	宰杀活害兽	l
+Adventure crafting reaction: break boulder into small rocks	将巨石敲成小石块	l
+Adventure crafting reaction: make boulder from small rocks	用小石块拼成巨石	l
+Adventure crafting reaction: tan a hide	鞣制兽皮	l
+Adventure crafting reaction: sew leather backpack	缝制皮背包	l
+Adventure crafting reaction: sew leather waterskin	缝制皮水袋	l
+Adventure crafting reaction: sew leather quiver	缝制皮箭袋	l
+Adventure crafting reaction: sew shoes	缝制鞋子	l
+Adventure crafting reaction: sew high boots	缝制长靴	l
+Adventure crafting reaction: sew low boots	缝制短靴	l
+Adventure crafting reaction: sew sandals	缝制凉鞋	l
+Adventure crafting reaction: decorate with large gem	用大宝石装饰	l
+Adventure crafting reaction: decorate with small gem	用小宝石装饰	l
+Adventure crafting reaction: decorate with bone	用骨头装饰	l
+Adventure crafting reaction: decorate with horn	用角装饰	l
+Adventure crafting reaction: decorate with ivory	用象牙装饰	l
+Adventure crafting reaction: decorate with shell	用壳装饰	l
+Adventure crafting reaction: decorate with pearl	用珍珠装饰	l
+Adventure crafting requirement: packet	材料包	l
+Adventure crafting requirement: packets	材料包	l
+Adventure crafting requirement: power pack	动力包	l
+Adventure crafting requirement: power packs	动力包	l
+Adventure crafting requirement: multitool	多功能工具	l
+Adventure crafting requirement: portable refinery	便携精炼机	l
+Adventure crafting requirement: portable synthesizer	便携合成器	l
+Adventure crafting requirement: portable mass printer	便携物质打印机	l
+Adventure crafting requirement: portable 3D printer	便携三维打印机	l
+Adventure crafting requirement: N-matter packet	Ｎ物质包	l
+Adventure crafting requirement: N-matter packets	Ｎ物质包	l
+Adventure crafting requirement: energetic compound power pack	含能化合物动力包	l
+Adventure crafting requirement: energetic compound power packs	含能化合物动力包	l
+Adventure crafting requirement: computing substrate packet	计算基质包	l
+Adventure crafting requirement: computing substrate packets	计算基质包	l
+Adventure crafting requirement: energetic compound packet	含能化合物包	l
+Adventure crafting requirement: energetic compound packets	含能化合物包	l
+Adventure crafting requirement: meta-alloy packet	超构合金包	l
+Adventure crafting requirement: meta-alloy packets	超构合金包	l
+Adventure crafting requirement: hyper-alloy packet	超级合金包	l
+Adventure crafting requirement: hyper-alloy packets	超级合金包	l
+Adventure crafting requirement: hyperbiology packet	超生体包	l
+Adventure crafting requirement: hyperbiology packets	超生体包	l
+Adventure crafting requirement: hardlight packet	硬光包	l
+Adventure crafting requirement: hardlight packets	硬光包	l
+Adventure crafting requirement: compute casing packet	计算基质包	l
+Adventure crafting requirement: compute casing packets	计算基质包	l
+Adventure crafting requirement: energy casing packet	含能化合物包	l
+Adventure crafting requirement: energy casing packets	含能化合物包	l
+Adventure crafting requirement: meta-tech packet	超构合金包	l
+Adventure crafting requirement: meta-tech packets	超构合金包	l
+Adventure crafting requirement: hyper-tech packet	超级合金包	l
+Adventure crafting requirement: hyper-tech packets	超级合金包	l
+
+# 原模组工具、民用防身武器及乐器的完整介绍
+A small amount of some material resource, used in crafting.	一小包供制作物品使用的原料。	lP
+A container for energy, used in crafting.	供制作物品时使用的储能容器。	lP
+A portable material refinery that can produce exotic alloys and other rare materials, albeit inefficiently.	一台便携式材料精炼机，可以生产特殊合金和其他稀有材料，只是效率不高。	lP
+A synthesizer that can make more delicate exotic materials, though inefficiently.	一台能制造更为精细的特殊材料的合成器，只是效率不高。	lP
+A machine that can make weapons, armor, and other tools from raw materials.	一台可以用原材料制造武器、护甲和其他工具的机器。	lP
+A convenient item in the form of a handle with a programmable extension that can eject from its case as a knife, wrench, screwdriver, piece of cutlery, and many other small hand tools as needed.	一件手柄状的便携工具，内置可编程的伸缩部件。它能按需从外壳中弹出，变成小刀、扳手、螺丝刀、餐具等各种小型手持工具。	lP
+A style of pocket with a plastic-lined interior that can store liquid, food, and normal items, and can easily be adhered to clothing.	一种衬有塑料内层的口袋，可以装液体、食物和一般物品，也很容易贴到衣服上。	lP
+A light-class powered exoskeleton used to transport goods, excellent for stockpiles of low-weight items.	一种用来搬运货物的轻型动力外骨骼，尤其适合存放轻物品的堆放区。	lP
+A medium-class powered exoskeleton used to transport goods, excellent for stockpiles of moderate-weight items.	一种用来搬运货物的中型动力外骨骼，尤其适合存放中等重量物品的堆放区。	lP
+A heavy-class powered exoskeleton used to transport goods, excellent for stockpiles of high-weight items.	一种用来搬运货物的重型动力外骨骼，尤其适合存放重物的堆放区。	lP
+A baton-like weapon with a blunt head, used for self-defense by civilians.	一件棍头钝圆的警棍状武器，供平民防身。	lP
+A baton-like weapon with a spiked head, used for self-defense by civilians.	一件棍头带刺的警棍状武器，供平民防身。	lP
+A simple sword with a blade that can cut and stab, used for self-defense by civilians.	一把既能劈砍又能刺击的简易剑，供平民防身。	lP
+A narrow sword with a blade designed for stabbing, used for self-defense by civilians.	一把专为刺击设计的窄刃剑，供平民防身。	lP
+A broad sword with a flat-tipped blade built for hacking, used for self-defense by civilians.	一把专为劈砍设计的平头阔剑，供平民防身。	lP
+A simple spear with a tip designed for stabbing, used for self-defense by civilians.	一支矛尖专为刺击设计的简易矛，供平民防身。	lP
+A holdout pistol that fires a cloud of shrapnel, used for self-defense by civilians.	一把能喷射出一蓬弹片的袖珍手枪，供平民防身。	lP
+A holdout pistol that fires a retractable pile-bunker rod, used for self-defense by civilians.	一把能弹出伸缩式冲击桩的袖珍手枪，供平民防身。	lP
+A holdout pistol that fires a pulse of concussive energy, used for self-defense by civilians.	一把能发射震荡能量脉冲的袖珍手枪，供平民防身。	lP
+A staff tipped with a microphone-like device that can amplify, distort, or otherwise alter the singer's voice, creating thrumming chants or eerie wailing to accompany other music or function by itself.	一根顶端装有麦克风状装置的长杖，可以放大、扭曲或以其他方式改变歌声，发出低沉的吟唱或诡异的哀鸣，既可伴奏也可独奏。	lP
+A staff tipped with a microphone-like device paired with a large back-mounted speaker that can amplify, distort, or otherwise alter the singer's voice, creating thrumming chants or eerie wailing to accompany other music or function by itself.	一根顶端装有麦克风状装置的长杖，配有大型背负式扬声器。它可以放大、扭曲或以其他方式改变歌声，发出低沉的吟唱或诡异的哀鸣，既可伴奏也可独奏。	lP
+A small horn-like instrument with a control panel affixed to its side which can alter the tone or pitch of the sound emitted, moving from deep and rumbling to shrill and raucous.	一件小型号角状乐器，侧面的控制面板可以改变音色或音高，从低沉的轰鸣一直调到尖厉的嘶鸣。	lP
+A large horn-like instrument with a control panel affixed to its side which can alter the tone or pitch of the sound emitted, moving from deep and rumbling to shrill and raucous.	一件大型号角状乐器，侧面的控制面板可以改变音色或音高，从低沉的轰鸣一直调到尖厉的嘶鸣。	lP
+A series of drums and speakers which are affixed to the user by the waist, used to create a light percussive sound.	一套固定在演奏者腰间的鼓和扬声器，用来奏出轻快的打击声。	lP
+A series of drums and speakers which are stood on the ground, used to create a heavy percussive sound.	一套架在地上的鼓和扬声器，用来奏出厚重的打击声。	lP
+A small metal frame attached to a series of strings that produce a melody when plucked. Integrated speakers can amplify and distort the noise, changing it from mellow and organic to a metallic growl.	一个小型金属框架，上面绷着一组琴弦，拨动便能奏出旋律。内置扬声器能放大琴声并使之失真，让醇厚自然的乐音变成金属般的低吼。	lP
+A large metal frame attached to a series of strings that produce a melody when plucked. Integrated speakers can amplify and distort the noise, changing it from mellow and organic to a metallic growl.	一个大型金属框架，上面绷着一组琴弦，拨动便能奏出旋律。内置扬声器能放大琴声并使之失真，让醇厚自然的乐音变成金属般的低吼。	lP
+A small keyboard which can be worn and played on the waist, using either the natural tones of its mechanisms or amplified and distorted through built-in speakers.	一架可以系在腰间演奏的小型键盘琴。既能奏出机械结构本身的原音，也能通过内置扬声器放大声音，产生失真效果。	lP
+A large keyboard which is stood on the groundd, using either the natural tones of its mechanisms or amplified and distorted through built-in speakers.	一架放在地上演奏的大型键盘琴。既能奏出机械结构本身的原音，也能通过内置扬声器放大声音，产生失真效果。	lP
+
+# 植物、食材与工厂的偏好理由
+Preference reason: affordable quality	物美价廉	l
+Preference reason: basic nutrients	所含的基础营养	l
+Preference reason: cheap use in cooking	烹饪时成本低廉	l
+Preference reason: easy source of real meat	能轻松提供真正的肉	l
+Preference reason: fishy odor	鱼腥味	l
+Preference reason: good quality	优良的品质	l
+Preference reason: reliable protein	能稳定提供蛋白质	l
+Preference reason: savory taste	鲜美的滋味	l
+Preference reason: squirming movement	蠕动的模样	l
+Preference reason: sweet taste	甘甜的滋味	l
+Preference reason: use in cooking	烹饪用途	l
+Preference reason: utility for making fabric	可用来织布	l
+Preference reason: utility for making paper	可用来造纸	l
+Preference reason: utility for making soap and oil	可用来制皂和榨油	l
+
+# 材料及网络塔数据芯片赋予的状态
+hazardous chemical poisoning	危险化学品中毒	l
+nanomachine infection	纳米机械感染	l
+nanomachine consumption	纳米机械侵蚀	l
+polymerid sting	聚合虫蜇伤	l
+chemical stimulation	药物兴奋	l
+chemical euphoria	药物欣快感	l
+tripping	致幻状态	l
+10-day severity-1 firewall	一级防火墙（持续10天）	l
+10-day severity-2 firewall	二级防火墙（持续10天）	l
+10-day severity-3 firewall	三级防火墙（持续10天）	l
+
+# 生物、种姓和分行显示的档案字段
+land barge	陆行驳船	liw
+land barges	陆行驳船	liw
+automachine	自主机械	liw
+automachines	自主机械	liw
+plasmoid	等离子体	liw
+plasmoids	等离子体	liw
+A huge treaded vehicle used for transporting goods across the Megastructures.	一种用来在巨构体各处运送货物的巨型履带车。	lP
+A template for hardlight constructs.	硬光构装体模板。	lP
+A template for plasma constructs.	等离子构装体模板。	lP
+A template for macrocell organisms.	巨细胞生物模板。	lP
+A living organism.	一个活生生的有机体。	lP
+A template for mechanical constructs.	机械构装体模板。	lP
+An autonomous machine.	一台能自主行动的机器。	lP
+A pool of nanites.	一池纳米机。	lP
+Preference reason: rugged utility and simple needs	皮实耐用，容易饲养	l
+Preference reason: versatility and low cost	用途广泛，成本低廉	l
+locaste ID-	低种姓人 ID-	liwp
+locastes ID-	低种姓人 ID-	liwp
+hicaste ID-	高种姓人 ID-	liwp
+hicastes ID-	高种姓人 ID-	liwp
+nucaste ID-	新种姓人 ID-	liwp
+nucastes ID-	新种姓人 ID-	liwp
+cycaste ID-	机化种姓人 ID-	liwp
+cycastes ID-	机化种姓人 ID-	liwp
+excaste ID-	脱籍种 ID-	liwp
+excastes ID-	脱籍种 ID-	liwp
+outcaste ID-	弃民 ID-	liwp
+outcastes ID-	弃民 ID-	liwp
+chimera ID-	嵌合兽 ID-	liwp
+chimeras ID-	嵌合兽 ID-	liwp
+protochimera ID-	原始嵌合兽 ID-	liwp
+protochimeras ID-	原始嵌合兽 ID-	liwp
+macrocell ID-	巨细胞 ID-	liwp
+macrocells ID-	巨细胞 ID-	liwp
+polymerid ID-	聚合虫 ID-	liwp
+polymerids ID-	聚合虫 ID-	liwp
+biomorph ID-	生物智体 ID-	liwp
+biomorphs ID-	生物智体 ID-	liwp
+bioframe ID-	生物机甲 ID-	liwp
+bioframes ID-	生物机甲 ID-	liwp
+biodrone ID-	生物无人机 ID-	liwp
+biodrones ID-	生物无人机 ID-	liwp
+biodeity ID-	生物机神 ID-	liwp
+biodeities ID-	生物机神 ID-	liwp
+biocalamity ID-	生物灾厄 ID-	liwp
+biocalamities ID-	生物灾厄 ID-	liwp
+biomech ID-	生物机械 ID-	liwp
+biomechs ID-	生物机械 ID-	liwp
+demimorph ID-	半机械智体 ID-	liwp
+demimorphs ID-	半机械智体 ID-	liwp
+demiframe ID-	半机械机甲 ID-	liwp
+demiframes ID-	半机械机甲 ID-	liwp
+demidrone ID-	半机械无人机 ID-	liwp
+demidrones ID-	半机械无人机 ID-	liwp
+demideity ID-	半机械神 ID-	liwp
+demideities ID-	半机械神 ID-	liwp
+demicalamity ID-	半机械灾厄 ID-	liwp
+demicalamities ID-	半机械灾厄 ID-	liwp
+demimech ID-	半机械体 ID-	liwp
+demimechs ID-	半机械体 ID-	liwp
+cybermorph ID-	机械智体 ID-	liwp
+cybermorphs ID-	机械智体 ID-	liwp
+cyberframe ID-	机械战甲 ID-	liwp
+cyberframes ID-	机械战甲 ID-	liwp
+cyberdrone ID-	机械无人机 ID-	liwp
+cyberdrones ID-	机械无人机 ID-	liwp
+cyberdeity ID-	机械神 ID-	liwp
+cyberdeities ID-	机械神 ID-	liwp
+cybercalamity ID-	机械灾厄 ID-	liwp
+cybercalamities ID-	机械灾厄 ID-	liwp
+cybermech ID-	机械体 ID-	liwp
+cybermechs ID-	机械体 ID-	liwp
+nanomorph ID-	纳米智体 ID-	liwp
+nanomorphs ID-	纳米智体 ID-	liwp
+nanoframe ID-	纳米机甲 ID-	liwp
+nanoframes ID-	纳米机甲 ID-	liwp
+nanodrone ID-	纳米无人机 ID-	liwp
+nanodrones ID-	纳米无人机 ID-	liwp
+nanodeity ID-	纳米机神 ID-	liwp
+nanodeities ID-	纳米机神 ID-	liwp
+nanocalamity ID-	纳米灾厄 ID-	liwp
+nanocalamities ID-	纳米灾厄 ID-	liwp
+nanomech ID-	纳米机械体 ID-	liwp
+nanomechs ID-	纳米机械体 ID-	liwp
+holomorph ID-	全息智体 ID-	liwp
+holomorphs ID-	全息智体 ID-	liwp
+holoframe ID-	全息机甲 ID-	liwp
+holoframes ID-	全息机甲 ID-	liwp
+holodrone ID-	全息无人机 ID-	liwp
+holodrones ID-	全息无人机 ID-	liwp
+holodeity ID-	全息机神 ID-	liwp
+holodeities ID-	全息机神 ID-	liwp
+holocalamity ID-	全息灾厄 ID-	liwp
+holocalamities ID-	全息灾厄 ID-	liwp
+holomech ID-	全息机械体 ID-	liwp
+holomechs ID-	全息机械体 ID-	liwp
+plasmorph ID-	等离子智体 ID-	liwp
+plasmorphs ID-	等离子智体 ID-	liwp
+plasmaframe ID-	等离子机甲 ID-	liwp
+plasmaframes ID-	等离子机甲 ID-	liwp
+plasmadrone ID-	等离子无人机 ID-	liwp
+plasmadrones ID-	等离子无人机 ID-	liwp
+plasmadeity ID-	等离子机神 ID-	liwp
+plasmadeities ID-	等离子机神 ID-	liwp
+plasmacalamity ID-	等离子灾厄 ID-	liwp
+plasmacalamities ID-	等离子灾厄 ID-	liwp
+plasmech ID-	等离子机械体 ID-	liwp
+plasmechs ID-	等离子机械体 ID-	liwp
+/TYPE =	/类型：	l
+/DESC =	/外形：	l
+/RATING =	/评级：	l
+/HISTORY =	/沿革：	l
+/THREAT_RANK =	/威胁等级：	l
+/DIGITAL_AFFINITY =	/数字亲和：	l
+/ENERGY_AFFINITY =	/能量亲和：	l
+/NANITE_AFFINITY =	/纳米机亲和：	l
+/ APPROX_STAT=	/属性估值：	l
+/ APPROX_SPEED=	/速度估值：	l
+/APPROX_MASS =	/质量估值：	l
+/ ARMAMENTS =	/武装：	l
+/SPECIATION =	/物种起源：	l
+It was born from failed experiments, ambient N-matter sparking feral nanotechne colonies into half-formed life.	它诞生于失败的实验。周围的N物质激活了失控的纳米机群，催生出这种尚未成形的生命。	lP
+It is classified as Sophontic;	评级为智性体。	l
+It is classified as Hostile;	评级为敌对型。	l
+It is classified as a Vessel;	评级为载体型。	l
+It is classified as Deviant;	评级为离群型。	l
+It is classified as an Avatar;	评级为化身。	l
+It is classified as an Incursion,	评级为侵入体，	l
+It is classified as Dangerous;	评级为危险型。	l
+It is classified as Benign;	评级为温顺型。	l
+It is classified as Hazardous;	评级为高危型。	l
+It is classified as Problematic;	评级为滋扰型。	l
+It is classified as Existential;	评级为存亡威胁。	l
+It is classified as Ambient;	评级为环境型。	l
+It is classified as Vermin;	评级为害物型。	l
+It is classified as Domestic;	评级为家养型。	l
+It is classified as a Companion;	评级为伴侣型。	l
+It is classified as a Laborer;	评级为劳工型。	l
+It is classified as a Weapon;	评级为武器型。	l
+It is classified as Military;	评级为军用型。	l
+It is classified as a Hunter;	评级为狩猎型。	l
+It is classified as Vehicular;	评级为载具型。	l
+It is classified as a Carrier;	评级为驮运型。	l
+It is classified as Nomadic;	评级为游牧型。	l
+It is classified as a Servant;	评级为仆役型。	l
+It is classified as Sanitation;	评级为清洁型。	l
+It is classified as Product;	评级为生产型。	l

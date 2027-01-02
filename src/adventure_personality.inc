@@ -1,18 +1,52 @@
 // The preview uses three plain curses_text_boxst vectors, not the rich-text
 // boxes of the in-game unit sheet. Own the whole retained document before
 // word matching, including sentences below the current scroll position.
+#ifdef _WIN32
+void Overlay::append_adventure_personality_description(std::vector<Match> &matches, int only_y) const {
+#else
 void Overlay::append_adventure_personality_description(std::vector<std::string> &rows,
         std::vector<Match> &matches, int only_y, const unsigned char *raw) const {
+#endif
     if (!gps_ || !face_ || gps_->tile_pixel_x <= 0 || gps_->tile_pixel_y <= 0) return;
     const auto cache = native_adventure_personality_cache();
     if (!cache) return;
     std::unordered_map<uintptr_t, size_t> row_indices;
     for (size_t index = 0; index < cache->rows.size(); ++index)
         row_indices.emplace(cache->rows[index].address, index);
-    const NativePanelBorders borders(*gps_);
-    const uint64_t epoch = captured_native_drawn_text_epoch();
     struct Viewport { int left, right, top, bottom, first; };
     std::optional<Viewport> viewport;
+#ifdef _WIN32
+    // Each vector element is submitted at y = 17 + index - pers_scroll_y.
+    // The renderer can submit one extra row on the upper border. Never
+    // require it (or a blank paragraph) to survive on the composed grid.
+    constexpr int top = 17;
+    const int count = static_cast<int>(cache->rows.size());
+    if (cache->scroll >= count) return;
+    int32_t grid_height = 0;
+    if (!native_history_copy(native_reference_address(native_history_profile_base(), 0x23cd788),
+            grid_height) || grid_height <= 0 || grid_height > 1000) grid_height = gps_->dimy;
+    const int bottom = std::min({grid_height - 18, top + count - cache->scroll,
+        static_cast<int>(gps_->dimy)});
+    if (bottom <= top) return;
+    const auto draws = captured_native_drawn_text_view(false);
+    std::vector<const NativeDrawnTextRow *> submitted;
+    for (const auto &draw : draws) {
+        const auto site = draw.adventure_setup_writer;
+        if (site != 0x62fe85 && site != 0x62ff4b && site != 0x630015) continue;
+        const auto found = row_indices.find(draw.address);
+        if (found == row_indices.end() || draw.draw_grid != gps_->screen ||
+                draw.draw_dimx != gps_->dimx || draw.draw_dimy != gps_->dimy ||
+                draw.x < 2 || draw.x >= gps_->dimx || draw.y < top - 1 || draw.y >= bottom ||
+                draw.y != top + static_cast<int>(found->second) - cache->scroll ||
+                draw.source.empty() || !cache->rows[found->second].source.starts_with(draw.source))
+            continue;
+        if (!viewport) viewport = Viewport{draw.x, std::min<int>(gps_->dimx, draw.x + 78),
+            top, bottom, cache->scroll};
+        if (draw.x == viewport->left) submitted.push_back(&draw);
+    }
+#else
+    const NativePanelBorders borders(*gps_);
+    const uint64_t epoch = captured_native_drawn_text_epoch();
     for (const auto &snapshot : {captured_native_drawn_text_snapshot(false),
                                 captured_native_drawn_text_snapshot(true)}) {
         for (const auto &draw : *snapshot) {
@@ -48,6 +82,7 @@ void Overlay::append_adventure_personality_description(std::vector<std::string> 
         }
         if (viewport) break;
     }
+#endif
     if (!viewport) return;
     const auto &pane = *viewport;
     const int width = pane.right - pane.left;
@@ -66,12 +101,25 @@ void Overlay::append_adventure_personality_description(std::vector<std::string> 
     const SDL_Rect clip{origin_x + pane.left * gps_->tile_pixel_x,
         origin_y + pane.top * gps_->tile_pixel_y,
         width * gps_->tile_pixel_x, height * gps_->tile_pixel_y};
+#ifdef _WIN32
+    for (const auto *draw : submitted) {
+        if (only_y >= 0 && only_y != draw->y) continue;
+        const int length = std::min(width, static_cast<int>(draw->source.size()));
+        Match ink{pane.left, draw->y, length, kAdventureCreationDescriptionRule, {},
+            draw->source.substr(0, length)};
+        ink.native_map_text_top = false;
+        if (draw->y == pane.top - 1)
+            ink.native_picture_caption_box = SDL_Rect{pane.left - 2, pane.top - 1, 81, height + 2};
+        matches.push_back(std::move(ink));
+    }
+#else
     for (int y = pane.top; y < pane.bottom; ++y) {
         if (only_y < 0 || only_y == y)
             matches.push_back({pane.left, y, width, kAdventureCreationDescriptionRule, {},
                 rows[y].substr(pane.left, width)});
         std::fill_n(rows[y].begin() + pane.left, width, ' ');
     }
+#endif
     const auto foreground_rgb = [&](int color) {
         if (color < 0) color = 7 | 64;
         const int palette = (color & 7) + ((color & 64) ? 8 : 0);
@@ -85,6 +133,9 @@ void Overlay::append_adventure_personality_description(std::vector<std::string> 
         if (only_y >= 0 && only_y != y) continue;
         Match match{pane.left, y, 0, kAdventureCreationDescriptionRule,
             layout.lines[static_cast<size_t>(first_line + line)], {}};
+#ifdef _WIN32
+        match.native_map_text_top = false;
+#endif
         match.translation_result = layout.translation_result;
         match.language_converted = config_.language == "zh-Hant";
         match.layout_x = pane.left;
@@ -107,6 +158,24 @@ void Overlay::append_adventure_personality_description(std::vector<std::string> 
     }
 }
 
+static void layout_adventure_facet_label(Match &match, std::string_view text) {
+    match.layout_left = false;
+    match.layout_right = text.starts_with("-->");
+    if (match.layout_right) return;
+    const std::string_view translated = match.target;
+    const std::string_view separator = translated.find(" ↔ ") != std::string_view::npos
+        ? " ↔ " : " - ";
+    size_t from = 0;
+    for (size_t at = translated.find(separator); at != std::string_view::npos;
+            at = translated.find(separator, from)) {
+        match.layout_justified_parts.emplace_back(trim_view(translated.substr(from, at - from)));
+        match.layout_justified_parts.emplace_back(trim_view(separator));
+        from = at + separator.size();
+    }
+    if (from) match.layout_justified_parts.emplace_back(trim_view(translated.substr(from)));
+}
+
+#ifndef _WIN32
 // The native creator writes 29-byte facet descriptions at x=1, then starts
 // its seven rating slots at x=29 (PE 53.16: 0x62edc4..0x62f873). The first
 // slot overwrites the last description byte. Recover meaning from the actual
@@ -289,29 +358,8 @@ void Overlay::append_adventure_personality_matches(std::vector<std::string> &row
             const size_t first = matches.size();
             append_captured(draw.x, draw.y, visible, *target, draw.x, right);
             if (!facet) continue;
-            std::vector<std::string> parts;
-            if (!text.starts_with("-->")) {
-                const std::string_view translated = *target;
-                const std::string_view separator = translated.find(" \xE2\x86\x94 ")
-                        != std::string_view::npos ? " \xE2\x86\x94 " : " - ";
-                size_t from = 0;
-                for (size_t at = translated.find(separator); at != std::string_view::npos;
-                        at = translated.find(separator, from)) {
-                    parts.emplace_back(trim_view(translated.substr(from, at - from)));
-                    parts.emplace_back(trim_view(separator));
-                    from = at + separator.size();
-                }
-                parts.emplace_back(trim_view(translated.substr(from)));
-            }
-            for (size_t index = first; index < matches.size(); ++index) {
-                // Keep one source owner, including both native half-font rows.
-                // Paint endpoints and separators only after the whole label
-                // has been cleared, so the right side cannot erase the left.
-                Match &match = matches[index];
-                match.layout_left = false;
-                match.layout_right = text.starts_with("-->");
-                if (parts.size() >= 3) match.layout_justified_parts = parts;
-            }
+            for (size_t index = first; index < matches.size(); ++index)
+                layout_adventure_facet_label(matches[index], text);
         }
     }
 }
@@ -392,3 +440,4 @@ void Overlay::layout_adventure_personality_actions(SDL_Renderer *renderer) {
         match.layout_line_height_pixels = tile_h;
     }
 }
+#endif

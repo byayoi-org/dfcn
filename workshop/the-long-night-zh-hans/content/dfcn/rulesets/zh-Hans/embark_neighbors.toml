@@ -1,0 +1,71 @@
+base = "embark_neighbors"
+
+# 键由选址面板的原生对象给出，不参与通用界面分词。
+[[rulesets]]
+name = "field"
+[rulesets.rules]
+"heading" = "邻近政权："
+"nearest" = "最近地点："
+
+[[rulesets]]
+name = "relation"
+[rulesets.rules]
+"no_trade" = "不通商"
+"hostile" = "敌对"
+"war" = "交战中"
+
+[[rulesets]]
+name = "population"
+[rulesets.rules]
+"few" = "寥寥数人"
+"few dozen" = "十几至二十余人"
+"some dozens" = "数十人"
+"dozens" = "数十人"
+"a hundred" = "约百人"
+"over a hundred" = "百余人"
+"a few hundred" = "几百人"
+"hundreds" = "数百人"
+"a thousand" = "一千人"
+"2k" = "两千人"
+"3k" = "三千人"
+"4k" = "四千人"
+"5k" = "五千人"
+"6k" = "六千人"
+"7k" = "七千人"
+"8k" = "八千人"
+"9k" = "九千人"
+"thousands" = "数千人"
+"10k" = "一万人"
+"20k" = "两万人"
+"30k" = "三万人"
+"40k" = "四万人"
+"50k" = "五万人"
+"60k" = "六万人"
+"70k" = "七万人"
+"80k" = "八万人"
+"90k" = "九万人"
+"hundred thousand" = "十万人"
+"hundred thousands" = "数十万人"
+"one million" = "一百万人"
+"millions" = "数百万人"
+
+[[rulesets]]
+name = "direction"
+[rulesets.rules]
+"N" = "向北"
+"S" = "向南"
+"E" = "向东"
+"W" = "向西"
+"NE" = "向东北"
+"NW" = "向西北"
+"SE" = "向东南"
+"SW" = "向西南"
+
+[[rulesets]]
+name = "duration"
+[rulesets.rules]
+"here" = "此处"
+"short" = "很近"
+"half" = "约半天路程"
+"one" = "约一天路程"
+"many" = "天路程"

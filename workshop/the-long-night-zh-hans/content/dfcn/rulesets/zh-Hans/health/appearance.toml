@@ -1,0 +1,45 @@
+base = "health::appearance"
+
+# APP_MOD_NOUN and TLCM_NOUN fields from the generated castes.
+[[rulesets]]
+name = "noun"
+[rulesets.rules]
+"ceramic" = "陶瓷"
+"ceramic exterior" = "陶瓷外层"
+"core" = "核心"
+"dermal plating" = "皮下装甲"
+"dermal text projection" = "皮肤上的文字投影"
+"endoskeleton" = "内骨骼"
+"exterior plating" = "外部装甲"
+"eye sockets" = "眼窝"
+"eye spots" = "眼斑"
+"eye-lenses" = "眼部透镜"
+"eyelights" = "眼灯"
+"faceplate" = "面甲"
+"flesh" = "血肉"
+"hair emissions" = "发丝状光束"
+"hair projections" = "毛发投影"
+"integument" = "体被"
+"integument and endoskeleton" = "体被和内骨骼"
+"lenses" = "透镜"
+"machinery" = "机械组件"
+"nanomachine colonies" = "纳米机械集群"
+"nose bridge" = "鼻梁"
+"ocular lights" = "眼部灯光"
+"plastic" = "塑料"
+"plastic exterior" = "塑料外层"
+"primary eyes" = "主眼"
+"protoplasm" = "原生质"
+"sensory pits" = "感应窝"
+"shell" = "外壳"
+"surface" = "表面"
+
+# THICKNESS and DENSE describe armor layers, not hair or limbs.
+[[rulesets]]
+name = "dermal plating"
+[rulesets.rules]
+"thin" = "薄"
+"thick" = "厚"
+"slender" = "纤薄"
+"dense" = "致密"
+"sparse" = "稀疏"

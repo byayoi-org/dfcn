@@ -1,0 +1,24 @@
+base = "materials"
+
+[[rulesets]]
+name = "resource_name"
+[rulesets.rules]
+"{the_long_night::megastructure}" = "{the_long_night::megastructure}"
+
+# 成品材料使用 STATE_NAME_ADJ 的完整名称，编号不属于后面的物品名。
+[[rulesets]]
+name = "finished_adjective"
+[rulesets.rules]
+"{the_long_night::megastructure}" = "{the_long_night::megastructure}"
+"{the_long_night::structure}" = "{the_long_night::structure}"
+
+[[rulesets]]
+[rulesets.rules]
+"{::menu::the_long_night::schematic}" = "{::menu::the_long_night::schematic}"
+"{::menu::the_long_night_programs::program}" = "{::menu::the_long_night_programs::program}"
+
+[[rulesets]]
+name = "adjective"
+[rulesets.rules]
+"{::menu::the_long_night::schematic}" = "{::menu::the_long_night::schematic}"
+"{::menu::the_long_night_programs::program}" = "{::menu::the_long_night_programs::program}"

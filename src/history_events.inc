@@ -220,6 +220,9 @@ std::optional<std::vector<LegendsTextPiece>> Overlay::translate_history_event(
     const auto figure_species = [&](const NativeHistorySubject &figure)
             -> std::optional<std::string> {
         if (auto known = translate_creature_descriptor(figure.species)) return known;
+        if (config_.compositional_rules)
+            if (auto species = legends_raw_field(figure.species, "::legends_entity::species"))
+                return species;
         const auto curse = event.texts.find("figure.curse_suffix." + std::to_string(figure.id));
         const auto label = curse != event.texts.end() && !curse->second.empty()
             ? std::optional<std::string>(curse->second)
@@ -257,6 +260,27 @@ std::optional<std::vector<LegendsTextPiece>> Overlay::translate_history_event(
         preserved_fields.push_back(std::make_shared<const dfcn::TranslationResult>(std::move(species_result)));
         return preserved_fields.back()->target;
     };
+    // Worldgen can publish the artifact before its written_content is
+    // available. A log's complete [NAME] can already be bound to one of
+    // this event's figures. Never assume that the subject is the author.
+    const auto event_log_figure_title = [&](std::string_view title) -> std::optional<std::string> {
+        if (!config_.compositional_rules) return std::nullopt;
+        const auto log = split_book_log_title(title);
+        if (!log) return std::nullopt;
+        const NativeHistorySubject *match = nullptr;
+        for (const auto &candidate : event.subjects) {
+            if (candidate.kind != NativeHistoryObjectKind::Figure || candidate.id < 0 ||
+                    !book_log_figure_matches(candidate.name, log->subject)) continue;
+            if (match && match->id != candidate.id) return std::nullopt;
+            match = &candidate;
+        }
+        if (!match) return std::nullopt;
+        // Translate just the name. Species, profession and the figure link
+        // belong to the actor, not to this artifact's colored title link.
+        auto person = translate_history_name(match->name, true);
+        if (!person || person->empty()) return std::nullopt;
+        return log->label + *person;
+    };
     const auto subject = [&](NativeHistoryObjectKind kind, int32_t id, bool include_species = true,
                             int32_t subid = -1, bool prefer_name = true)
             -> std::optional<Pieces> {
@@ -282,10 +306,14 @@ std::optional<std::vector<LegendsTextPiece>> Overlay::translate_history_event(
         const bool artifact_title = kind == NativeHistoryObjectKind::Artifact &&
             found->name.has_name && !found->name.first_name.empty() &&
             (found->name.nickname.empty() || found->name.nickname_mode == 1);
-        // An artifact record can outlive its backing item. In that case
-        // only an actual written work establishes that first_name is a
-        // title. An artifact ID is never a written_content ID.
-        if (artifact_title && found->native_type < 0)
+        // A complete mod log with a bound figure can survive its backing
+        // item. Otherwise require a real work for an untyped artifact.
+        // An artifact ID is never a written_content ID.
+        if (artifact_title && found->native_type != 2)
+            name = event_log_figure_title(found->name.first_name);
+        if (artifact_title && !name && (found->native_type < 0 ||
+                (found->native_type == 0 && config_.compositional_rules &&
+                 split_book_log_title(found->name.first_name))))
             name = translate_known_book_title(found->name.first_name);
         if (unnamed_figure) {
             // b92f10 uses the typed creature label itself when the historical
@@ -346,12 +374,19 @@ std::optional<std::vector<LegendsTextPiece>> Overlay::translate_history_event(
                 name.emplace();
                 for (const auto &part : *translated) *name += part.target;
             }
+        } else if (kind == NativeHistoryObjectKind::Construction && found->name.has_name) {
+            // The event owns the construction's full WORD/POS even when
+            // the map clipped its English title. Use the same scoped head.
+            if (const auto title = reconstruct_site_english_name(found->name))
+                name = translate_extension_heading(*title, "::generated_names::construction");
+            if (!name) name = translate_history_name(found->name);
         } else if (kind == NativeHistoryObjectKind::WrittenContent && found->raw_title.empty()) {
             // An existing written work may have no title. Missing works
             // already use label_key above; a blank title is not a failed name.
             name = translate_legends_term("Untitled");
         } else if (kind == NativeHistoryObjectKind::WrittenContent) {
             name = translate_legends_book(found->raw_title, 0, id);
+            if (!name) name = event_log_figure_title(found->raw_title);
             if (!name) name = preserve_field(found->raw_title, "work-title");
         }
         else if (kind == NativeHistoryObjectKind::Poem || kind == NativeHistoryObjectKind::Music ||
@@ -426,7 +461,14 @@ std::optional<std::vector<LegendsTextPiece>> Overlay::translate_history_event(
                     if (!native.empty()) native += ' ';
                     native += token.source;
                 }
-                if (!native.empty()) {
+                if (kind == NativeHistoryObjectKind::Artifact && !native.empty()) {
+                    // A surviving artifact link can be the only title left.
+                    // The event template already supplies its sentence stop.
+                    auto title = trim_view(native);
+                    if (title.ends_with('.') && !title.ends_with("...")) title.remove_suffix(1);
+                    name = event_log_figure_title(title);
+                }
+                if (!name && !native.empty()) {
                     name = preserve_field(native, "native-subject");
                     preserved_reference = true;
                 }
@@ -699,6 +741,13 @@ std::optional<std::vector<LegendsTextPiece>> Overlay::translate_history_event(
     const auto join = [](Pieces &destination, const Pieces &parts) {
         destination.insert(destination.end(), parts.begin(), parts.end());
     };
+    const auto raw_field = [&](std::string_view source, const std::string &scope)
+            -> std::optional<Pieces> {
+        if (!config_.compositional_rules) return std::nullopt;
+        if (auto label = legends_raw_field(source, scope))
+            return Pieces{piece(*label, neutral)};
+        return std::nullopt;
+    };
     const auto story = [&](int32_t id) -> std::optional<Pieces> {
         const auto found = event.children.find(id);
         if (found == event.children.end() || !found->second) return std::nullopt;
@@ -929,7 +978,11 @@ std::optional<std::vector<LegendsTextPiece>> Overlay::translate_history_event(
             for (const auto &part : *parts) result += part.target;
             return result;
         };
-        auto translated = literal(source);
+        // Slab inscriptions and written knowledge refer to the same IS_NAME
+        // as a learned/taught secret. Do not reparse saved, authored writing.
+        auto translated = kind == NativeSourceText::Name && config_.compositional_rules
+            ? legends_raw_field(source, "::legends_interactions::secret") : std::nullopt;
+        if (!translated) translated = literal(source);
         // Native writers capitalize a stored name at sentence start. Undo
         // only that initial ASCII case for a whole-field vocabulary lookup;
         // proper names and the rest of their original spelling stay intact.

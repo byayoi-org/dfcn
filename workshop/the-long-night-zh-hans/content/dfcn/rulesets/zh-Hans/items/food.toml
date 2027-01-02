@@ -1,0 +1,12 @@
+base = "items::food"
+
+[[rulesets]]
+name = "type"
+[rulesets.rules]
+"meal cubes" = "口粮方块"
+"meal bar" = "口粮棒"
+"meal bar pack" = "口粮棒包"
+"meal brick" = "压缩口粮砖"
+"meal cake" = "口粮饼"
+"soup container" = "罐装汤"
+"gel container" = "罐装凝胶"

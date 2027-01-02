@@ -1,0 +1,34 @@
+base = "creatures::description::the_long_night::machine::flight"
+
+[[rulesets]]
+[rulesets.rules]
+"{count} broad, tapering wing-like projections float behind its body." = "身后悬浮着{count}宽阔的翼形投影，翼尖逐渐收窄。"
+"{count} thin wing-like projections float behind its body." = "身后悬浮着{count}轻薄的翼形投影。"
+"{count} wing-like projections with feather-like detailing float behind its body." = "身后悬浮着{count}翼形投影，连羽毛的纹理都清晰可见。"
+"{count} entomoptic wings are affixed to its upper body." = "上身装有{count}仿虫扑翼。"
+"{count} foldable jet-wings are built into its upper body." = "上身内置了{count}折叠式喷气翼。"
+"{count} skeletal ornithoptic wings are affixed to its upper body, writhing with unknown energies to sustain flight." = "上身装有{count}骨架状仿鸟扑翼，靠未知能量的驱动扭动着，维持飞行。"
+"A pair of metallic wings with stiff, blade-like feathers grow from its back." = "背部长着一对金属翅膀，羽毛坚硬如刀刃。"
+"{pairs} wings made of trailing energy emerg from its back." = "背后伸出{pairs}由缕缕能量组成的翅膀。"
+"{pairs} wings with stiff, blade-like metallic feathers grow from its back." = "背部长着{pairs}翅膀，金属羽毛坚硬如刀刃。"
+"{pairs} wings with wispy, trailing metallic feathers grow from its back." = "背部长着{pairs}翅膀，细如游丝的金属羽毛向后飘曳。"
+"A rotor engine is affixed to its upper body." = "上身装有一台旋翼引擎。"
+"Two rotor engines are affixed to its upper body." = "上身装有两台旋翼引擎。"
+"An antigravity engine is nestled in its internals, with enough power for flight." = "体内装有一台反重力引擎，功率足以支撑飞行。"
+"Four masses of tendrils emerge from centrail points on its back, spread out like wings and emitting propulsive energy." = "背部中央伸出四簇触须，如翅膀般展开，喷射能量推动身体前进。"
+"Two masses of tendrils emerge from centrail points on its back, spread out like wings and emitting propulsive energy." = "背部中央伸出两簇触须，如翅膀般展开，喷射能量推动身体前进。"
+"It has two foldable wings combining armored shell and stretched membrane, thrusters extruding near the area they connect to the torso, and a pair of humanoid arms that end in" = "它有一对由装甲外壳和绷紧的翼膜组成的折叠翼，翼根附近伸出推进器，另有一双类人手臂，末端是"
+"It has two large, foldable wings combining armored shell and stretched membrane, thrusters extruding near the area they connect to the torso." = "它有一对由装甲外壳和绷紧的翼膜组成的大型折叠翼，翼根附近伸出推进器。"
+"It has two large, foldable wings combining armored shell and stretched membrane, thrusters extruding near the area they connect to the torso" = "它有一对由装甲外壳和绷紧的翼膜组成的大型折叠翼，翼根附近伸出推进器。"
+
+[[rulesets]]
+name = "count"
+[rulesets.rules]
+"A pair of" = "一对"
+"Four" = "四片"
+
+[[rulesets]]
+name = "pairs"
+[rulesets.rules]
+"A pair of" = "一对"
+"Two pairs of" = "两对"

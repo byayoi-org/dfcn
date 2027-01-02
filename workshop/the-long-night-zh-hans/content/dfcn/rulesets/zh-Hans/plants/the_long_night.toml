@@ -1,0 +1,251 @@
+base = "plants::the_long_night"
+
+# 农场、工厂和野生资源都由 PLANT 表示。名称、种源和加工后的材料分开处理。
+[[rulesets]]
+[rulesets.rules]
+"{singular}" = "{singular}"
+"{plural}" = "{plural}"
+"O-factory (laminate)" = "露天工厂（层压片）"
+
+[[rulesets]]
+name = "singular"
+[rulesets.rules]
+"{single_plant}" = "{single_plant}"
+"{factory}" = "{factory}"
+
+[[rulesets]]
+name = "adjective"
+[rulesets.rules]
+"{single_plant}" = "{single_plant}"
+"{factory_common}" = "{factory_common}"
+# O_FACTORY_PAPER 的 NAME 是 paper，NAME_PLURAL 和 ADJ 却使用 laminate。
+"O-factory (laminate)" = "露天工厂（层压片）"
+
+[[rulesets]]
+name = "single_plant"
+[rulesets.rules]
+"{invariant}" = "{invariant}"
+"{single_tower}" = "{single_tower}"
+"{farm_or_wild} grub" = "{farm_or_wild}蛴螬"
+"{farm_or_wild} fungus" = "{farm_or_wild}真菌"
+"{farm} fish" = "{farm}鱼"
+"{farm} vegetable" = "{farm}蔬菜"
+"{wild} fleshmat" = "{wild}肉毯"
+"wild indoor root" = "室内野生块根"
+"wild outdoor vegetable" = "露天野生蔬菜"
+"wild outdoor crop" = "露天野生作物"
+
+[[rulesets]]
+name = "plural"
+[rulesets.rules]
+"{invariant}" = "{invariant}"
+"{plural_tower}" = "{plural_tower}"
+"{farm_or_wild} grubs" = "{farm_or_wild}蛴螬"
+"{farm_or_wild} fungi" = "{farm_or_wild}真菌"
+"{farm} fishes" = "{farm}鱼"
+"{farm} vegetables" = "{farm}蔬菜"
+"{wild} fleshmats" = "{wild}肉毯"
+"wild indoor roots" = "室内野生块根"
+"wild outdoor vegetables" = "露天野生蔬菜"
+"wild outdoor crops" = "露天野生作物"
+"I-factories (fiber)" = "室内工厂（纤维）"
+"I-factories (paper)" = "室内工厂（纸张）"
+"I-factories (oil)" = "室内工厂（油料）"
+"O-factories (fiber)" = "露天工厂（纤维）"
+"O-factories (laminate)" = "露天工厂（层压片）"
+"O-factories (oil)" = "露天工厂（油料）"
+
+# 只保留实际 NAME_PLURAL 与 NAME 同形的资源。例如两个野生鱼种均为
+# fish，而农场鱼为 fishes；室内野生作物是 crop，露天则是 crops。
+[[rulesets]]
+name = "invariant"
+[rulesets.rules]
+"{farm_or_wild} vermin" = "{farm_or_wild}害虫"
+"{farm_or_wild} algae" = "{farm_or_wild}藻类"
+"{farm_or_wild} fruit" = "{farm_or_wild}水果"
+"{farm} bread" = "{farm}面包"
+"{farm} meat" = "{farm}肉"
+"{wild} fish" = "{wild}鱼"
+"wild indoor crop" = "室内野生作物"
+"ballistic polymer salvage" = "可回收防弹聚合物"
+"rugged polymer salvage" = "可回收耐磨聚合物"
+"laminate fiber salvage" = "可回收层压纤维"
+"thermal fiber salvage" = "可回收隔热纤维"
+"indoor alloymat salvage" = "室内可回收合金毡"
+"indoor oil salvage" = "室内可回收油料"
+"outdoor oil salvage" = "露天可回收油料"
+"outdoor plastmold salvage" = "露天可回收模塑料"
+"plastcrete structural growth" = "塑凝土增生结构"
+"lichen" = "地衣"
+"moss" = "苔藓"
+
+[[rulesets]]
+name = "farm_or_wild"
+[rulesets.rules]
+"{farm}" = "{farm}"
+"{wild}" = "{wild}"
+
+[[rulesets]]
+name = "farm"
+[rulesets.rules]
+"I-farm" = "室内农场"
+"O-farm" = "露天农场"
+
+[[rulesets]]
+name = "factory"
+[rulesets.rules]
+"{factory_common}" = "{factory_common}"
+"O-factory (paper)" = "露天工厂（纸张）"
+
+[[rulesets]]
+name = "factory_common"
+[rulesets.rules]
+"{plant} (fiber)" = "{plant}（纤维）"
+"{plant} (oil)" = "{plant}（油料）"
+"I-factory (paper)" = "室内工厂（纸张）"
+
+[[rulesets]]
+name = "plant"
+[rulesets.rules]
+"I-factory" = "室内工厂"
+"O-factory" = "露天工厂"
+
+[[rulesets]]
+name = "wild"
+[rulesets.rules]
+"wild indoor" = "室内野生"
+"wild outdoor" = "露天野生"
+
+[[rulesets]]
+name = "seed"
+[rulesets.rules]
+"{farm} algae sample" = "{farm}藻类样本"
+"{farm} bread yeast" = "{farm}面包酵母"
+"{farm} fish egg" = "{farm}鱼卵"
+"{farm} fish eggs" = "{farm}鱼卵"
+"{farm} fruit seed" = "{farm}水果种子"
+"{farm} fruit seeds" = "{farm}水果种子"
+"{farm} fungus sample" = "{farm}真菌样本"
+"{farm} grub egg" = "{farm}蛴螬卵"
+"{farm} grub eggs" = "{farm}蛴螬卵"
+"{farm} meat tissue" = "{farm}肉组织"
+"{farm} vegetable seed" = "{farm}蔬菜种子"
+"{farm} vermin pup" = "{farm}害虫幼体"
+"{farm} vermin pups" = "{farm}害虫幼体"
+"{factory} kits" = "{factory}套件"
+
+[[rulesets]]
+name = "tower"
+[rulesets.rules]
+"{single_tower}" = "{single_tower}"
+"{plural_tower}" = "{plural_tower}"
+
+[[rulesets]]
+name = "single_tower"
+[rulesets.rules]
+"scrap tower" = "废料塔"
+"structural pillar" = "承重柱"
+"fungus-covered tower" = "长满真菌的塔"
+"moss-covered tower" = "长满苔藓的塔"
+"lichen-covered tower" = "长满地衣的塔"
+"grade-1 network tower" = "一级网络塔"
+"grade-2 network tower" = "二级网络塔"
+"grade-3 network tower" = "三级网络塔"
+
+[[rulesets]]
+name = "plural_tower"
+[rulesets.rules]
+"scrap towers" = "废料塔"
+"structural pillars" = "承重柱"
+"fungus-covered towers" = "长满真菌的塔"
+"moss-covered towers" = "长满苔藓的塔"
+"lichen-covered towers" = "长满地衣的塔"
+"grade-1 network towers" = "一级网络塔"
+"grade-2 network towers" = "二级网络塔"
+"grade-3 network towers" = "三级网络塔"
+
+# 以下只接受原生 plant_raw.id，绝不从通用名称规则反向猜测 ID。
+# 即使英文名称同形（例如所有塑凝土地表），每个实际 RAW 仍有自己的键。
+[[rulesets]]
+name = "raw_name"
+[rulesets.rules]
+# plant_trees.txt
+"BUILDINGRUINS" = "废料塔"
+"PILLAR" = "承重柱"
+"MOSS_TOWER" = "长满苔藓的塔"
+"LICHEN_TREE" = "长满地衣的塔"
+"FUNGUS_TREE" = "长满真菌的塔"
+"CONNECTION1" = "一级网络塔"
+"CONNECTION2" = "二级网络塔"
+"CONNECTION3" = "三级网络塔"
+# plant_grasses.txt
+"MOSS1" = "苔藓"
+"MOSS2" = "地衣"
+"TILE1" = "塑凝土增生结构"
+"TILE2" = "塑凝土增生结构"
+"CONCRETE1" = "塑凝土增生结构"
+"CONCRETE2" = "塑凝土增生结构"
+"CONCRETE3" = "塑凝土增生结构"
+"CONCRETE4" = "塑凝土增生结构"
+"PLASTCRETEUNDER" = "塑凝土增生结构"
+# plant_crops_factory_inside / outside：ID 对应 NAME，非 ADJ。
+"I_FACTORY_FIBER" = "室内工厂（纤维）"
+"I_FACTORY_PAPER" = "室内工厂（纸张）"
+"I_FACTORY_OIL" = "室内工厂（油料）"
+"O_FACTORY_FIBER" = "露天工厂（纤维）"
+"O_FACTORY_PAPER" = "露天工厂（纸张）"
+"O_FACTORY_OIL" = "露天工厂（油料）"
+# plant_crops_farm_inside / outside
+"I_FARM_VERMIN" = "室内农场害虫"
+"I_FARM_GRUB" = "室内农场蛴螬"
+"I_FARM_FUNGUS" = "室内农场真菌"
+"I_FARM_ALGAE" = "室内农场藻类"
+"I_FARM_BREAD" = "室内农场面包"
+"I_FARM_FISH" = "室内农场鱼"
+"I_FARM_VEGETABLE" = "室内农场蔬菜"
+"I_FARM_FRUIT" = "室内农场水果"
+"I_FARM_CATTLE" = "室内农场肉"
+"O_FARM_VERMIN" = "露天农场害虫"
+"O_FARM_GRUB" = "露天农场蛴螬"
+"O_FARM_FUNGUS" = "露天农场真菌"
+"O_FARM_ALGAE" = "露天农场藻类"
+"O_FARM_BREAD" = "露天农场面包"
+"O_FARM_FISH" = "露天农场鱼"
+"O_FARM_VEGETABLE" = "露天农场蔬菜"
+"O_FARM_FRUIT" = "露天农场水果"
+"O_FARM_CATTLE" = "露天农场肉"
+# plant_crops_native_indoor / outdoor
+"WILD_INDOOR_VERMIN" = "室内野生害虫"
+"WILD_INDOOR_GRUB" = "室内野生蛴螬"
+"WILD_INDOOR_FUNGUS" = "室内野生真菌"
+"WILD_INDOOR_ALGAE" = "室内野生藻类"
+"WILD_INDOOR_CROP" = "室内野生作物"
+"WILD_INDOOR_FISH" = "室内野生鱼"
+"WILD_INDOOR_VEGETABLE" = "室内野生块根"
+"WILD_INDOOR_FRUIT" = "室内野生水果"
+"WILD_INDOOR_CATTLE" = "室内野生肉毯"
+"WILD_INDOOR_FIBER" = "可回收隔热纤维"
+"WILD_INDOOR_FIBER2" = "可回收层压纤维"
+"WILD_INDOOR_PAPER" = "室内可回收合金毡"
+"WILD_INDOOR_OIL" = "室内可回收油料"
+"WILD_OUTDOOR_VERMIN" = "露天野生害虫"
+"WILD_OUTDOOR_GRUB" = "露天野生蛴螬"
+"WILD_OUTDOOR_FUNGUS" = "露天野生真菌"
+"WILD_OUTDOOR_ALGAE" = "露天野生藻类"
+"WILD_OUTDOOR_CROP" = "露天野生作物"
+"WILD_OUTDOOR_FISH" = "露天野生鱼"
+"WILD_OUTDOOR_VEGETABLE" = "露天野生蔬菜"
+"WILD_OUTDOOR_FRUIT" = "露天野生水果"
+"WILD_OUTDOOR_CATTLE" = "露天野生肉毯"
+"WILD_OUTDOOR_FIBER" = "可回收耐磨聚合物"
+"WILD_OUTDOOR_FIBER2" = "可回收防弹聚合物"
+"WILD_OUTDOOR_PAPER" = "露天可回收模塑料"
+"WILD_OUTDOOR_OIL" = "露天可回收油料"
+
+# GROWTH 归所属植物所有。FRUIT 自身不能确定芯片的级别。
+[[rulesets]]
+name = "raw_growth"
+[rulesets.rules]
+"CONNECTION1:FRUIT" = "一级防火墙数据芯片"
+"CONNECTION2:FRUIT" = "二级防火墙数据芯片"
+"CONNECTION3:FRUIT" = "三级防火墙数据芯片"

@@ -113973,6 +113973,7 @@ Adventure action target: tree	树	h
 Adventure action: Propel away	击退	l
 Adventure action: Spray juice	喷射汁液	l
 Adventure action: Spray vapor	喷射蒸气	l
+Adventure awaits!  The party:	冒险正在召唤！队伍成员：
 Adventure companion: Visible:	可见：	wl
 Adventure item action: Ignite	点火	h
 Adventure movement: Excellent	极好	l
@@ -164167,6 +164168,7 @@ Potash Makers	制草碱者	wi
 Potash Making	制草碱	wi
 Practice fire	进行训练射击	hP
 Practice fire	进行训练射击	wi
+Pray/Meditate	祷告／冥想	w
 Procession of	游行	hEi
 Pump Operator	泵机操作员	wi
 Purge in {p}.	{p1}清洗事件。	htEi
@@ -164211,6 +164213,7 @@ Spatial Sense	空间感知	wi
 Spears/Spikes	长矛/尖刺	wi
 Specify glass	指定玻璃	wli
 Specify plant	指定植物	wli
+Squad members	小队成员	wi
 Status of {p}	状态：{p1}	hPt
 Stay occupied	保持忙碌	w
 Stone Carvers	石雕师	wi
@@ -168835,6 +168838,7 @@ Spearmasters	持矛主宰	wi
 Specify horn	指定角	wli
 Specify size	指定尺寸	wli
 Specify type	指定类型	wli
+Squad member	小队成员	wi
 Stair mining	挖掘楼梯	wo
 Stayed Alive	活了下来	w
 Stone Blocks	石块

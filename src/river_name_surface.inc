@@ -11,7 +11,8 @@ std::optional<NativeHistoryName> Overlay::resolve_river_surface_name(
     // Include every raw form, even when its Chinese sense is absent. Using
     // only the translated editor vocabulary would hide an untranslated
     // homograph and make an ambiguous English spelling appear unique.
-    if (river_surface_revision_ != river_names_revision_) {
+    const auto revision = RULESETS.resource_revision();
+    if (river_surface_revision_ != revision || river_surface_forms_.empty()) {
         river_surface_forms_.clear();
         river_surface_name_cache_.clear();
         for (const auto &[id, forms] : history_english_name_forms_)
@@ -20,7 +21,7 @@ std::optional<NativeHistoryName> Overlay::resolve_river_surface_name(
                 river_surface_forms_[forms[pos]].push_back(
                     NativeHistoryWord{id, static_cast<int16_t>(pos), true, forms[pos]});
             }
-        river_surface_revision_ = river_names_revision_;
+        river_surface_revision_ = revision;
     }
     const std::string folded = lower(std::string(source));
     if (const auto cached = river_surface_name_cache_.find(folded);
@@ -43,10 +44,28 @@ std::optional<NativeHistoryName> Overlay::resolve_river_surface_name(
     };
     const auto forms = [&](std::string_view text, unsigned allowed) {
         std::vector<const NativeHistoryWord *> result;
-        const auto found = river_surface_forms_.find(std::string(text));
-        if (found != river_surface_forms_.end())
-            for (const auto &word : found->second)
-                if (allowed & (1u << unsigned(word.part_of_speech))) result.push_back(&word);
+        auto found = river_surface_forms_.find(std::string(text));
+        if (found == river_surface_forms_.end()) {
+            // Only explicit RAW form -> WORD records license an extension
+            // parse. A translated noun alone cannot prove number or POS.
+            static constexpr struct { const char *scope; int16_t pos; } pools[] = {
+                {"::generated_names::surface_noun", 0},
+                {"::generated_names::surface_plural", 1},
+                {"::generated_names::surface_adjective", 2},
+                {"::generated_names::surface_prefix", 3},
+                {"::generated_names::surface_gerund", 8},
+            };
+            std::vector<NativeHistoryWord> additional;
+            for (const auto &pool : pools) {
+                const auto id = generated_name_term(pool.scope, text);
+                if (id && !id->empty() && !history_english_name_forms_.contains(*id))
+                    additional.push_back({*id, pool.pos, true, std::string(text)});
+            }
+            if (additional.empty()) return result;
+            found = river_surface_forms_.emplace(std::string(text), std::move(additional)).first;
+        }
+        for (const auto &word : found->second)
+            if (allowed & (1u << unsigned(word.part_of_speech))) result.push_back(&word);
         return result;
     };
     // These are the native pools' POS supersets. Position flags can only
@@ -168,7 +187,9 @@ std::optional<NativeHistoryName> Overlay::resolve_river_surface_name(
         }
     }
     std::optional<NativeHistoryName> result;
-    if (candidates.size() == 1) {
+    if (candidates.size() == 1 && std::any_of(candidates.front().begin(), candidates.front().end(),
+            [&](const auto &word) { return !word.id.empty() &&
+                !history_english_name_forms_.contains(word.id); })) {
         NativeHistoryName name;
         name.has_name = true;
         name.type = 20;

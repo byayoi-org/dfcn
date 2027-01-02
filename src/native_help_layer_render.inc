@@ -97,6 +97,7 @@ static void native_help_reset_frame(void *renderer) {
     native_notification_begin_frame();
 #ifdef _WIN32
     native_fortress_popup_begin_frame();
+    native_species_begin_frame();
 #endif
     native_announcement_log_begin_frame();
     auto &layer = g_native_help_layer;
@@ -137,6 +138,9 @@ static void native_help_begin_frame(void *renderer) {
     TranslationStateScope translation("共用 · 帧缓冲交换");
     // Only restore unfinished output bindings before native arrays swap.
     // Keep the last completed layer available until the producer takes over.
+#ifdef _WIN32
+    native_species_end_card();
+#endif
     native_tooltip_restore_output();
     native_petition_restore_output();
     native_designation_restore_output();
@@ -183,6 +187,9 @@ static void native_help_produce_frame() {
         // scope before this producer returns to the native display handshake.
         struct FinishNotifications {
             ~FinishNotifications() {
+#ifdef _WIN32
+                native_species_end_card();
+#endif
                 native_petition_end_draw();
                 native_embark_civilization_end_draw();
                 native_designation_end_draw();
@@ -511,6 +518,23 @@ static void native_ui_paint_grid(NativeUiLayerStorage &layer, SDL_Renderer *rend
                 const size_t cell = static_cast<size_t>(x) * gps->dimy + y;
                 const size_t at = cell * 8;
                 const auto expected = static_cast<unsigned char>(source[i]);
+                if (match.native_map_text_top) {
+                    if (expected == ' ') continue;
+                    auto *slot = layer.foreground.planes[*match.native_map_text_top ? 1 : 0].screen.data() + at;
+                    mask.saved.emplace_back(slot, *slot);
+                    *slot = ' ';
+                    continue;
+                }
+#ifdef _WIN32
+                if (match.rule == kNativeNobleDescriptionRule && &layer == &g_native_info_layer) {
+                    // This addst owns a base-plane span, not font artwork.
+                    // Save it for subsequent presents without comparing glyphs.
+                    auto *slot = layer.foreground.planes[0].screen.data() + at;
+                    mask.saved.emplace_back(slot, *slot);
+                    *slot = ' ';
+                    continue;
+                }
+#endif
                 const NativeAnnouncementLogCaptionBackdrop *backdrop = nullptr;
                 if (log_layer) {
                     const auto &row = caption_rows[y];

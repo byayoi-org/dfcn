@@ -150,22 +150,93 @@ static NativeMissionAssignmentName capture_native_mission_assignment_name(
 }
 #endif
 
-static std::pair<uintptr_t, uintptr_t> native_world_civilization_owner() {
+static uintptr_t native_world_report_panel(int32_t expected) {
     const uintptr_t screen = native_current_viewscreen();
     int32_t mode = -1;
+    return screen && native_history_object_is(screen, "viewscreen_worldst") &&
+        native_history_copy(native_history_object_member(screen,
+            "viewscreen_worldst", "view_mode"), mode) && mode == expected ? screen : 0;
+}
+
+static std::pair<uintptr_t, uintptr_t> native_world_civilization_owner() {
+    const auto screen = native_world_report_panel(1);
     uintptr_t entity = 0;
     // The world renderer's civilization branch is view_mode == 1. Its
     // detail producers use last_hover_ent and the associated relnem/relag
     // vectors. Read that object identity while each NativeString is alive;
     // text content and screen borders never establish this panel's owner.
-    if (!screen || !native_history_object_is(screen, "viewscreen_worldst") ||
-            !native_history_copy(native_history_object_member(screen,
-                "viewscreen_worldst", "view_mode"), mode) || mode != 1 ||
-            !native_history_copy(native_history_object_member(screen,
+    if (!screen || !native_history_copy(native_history_object_member(screen,
                 "viewscreen_worldst", "last_hover_ent"), entity) || !entity)
         return {};
     return {screen, entity};
 }
+
+#ifdef _WIN32
+// viewscreen_worldst::render, civlist loop. The identity writer takes
+// &text at frame+0xd50. Its index already includes the clamped scroll.
+// Resolve the pointer through the panel vector as well as the producer's
+// saved local; no row positions or spelling take part in entity selection.
+static std::shared_ptr<const NativeWorldCivilizationIdentity>
+capture_native_world_civilization_identity(uintptr_t screen, uintptr_t text) {
+    if (!screen || text < 0xd50 + 0x6c) return {};
+    const auto frame = text - 0xd50;
+    NativeBorrowedVector<uintptr_t> entries;
+    int32_t index = -1, right = 0;
+    uintptr_t entity = 0;
+    if (!native_history_read_vector(native_history_object_member(screen,
+            "viewscreen_worldst", "civlist", sizeof(entries)), entries) ||
+            !native_history_copy(frame - 0x10, index) || index < 0 ||
+            !native_history_copy(frame - 0x60, entity) || !entity ||
+            native_history_vector_at(entries, index) != entity ||
+            !native_history_copy(frame - 0x6c, right) || right <= 0 || right > 1000) return {};
+    auto result = std::make_shared<NativeWorldCivilizationIdentity>();
+    result->right = right;
+    const auto base = native_history_profile_base();
+    const auto name = native_history_object_field(entity, "historical_entity", 0x20);
+    if (!name || !capture_native_history_name(base, name, result->name) ||
+            !capture_native_history_entity_name_context(base, entity, result->name) ||
+            (result->name.has_name && !capture_native_history_original_name(
+                base, name, result->name.native_name))) return {};
+    int16_t race = -1;
+    NativeBorrowedVector<uintptr_t> creatures;
+    if (native_history_copy(native_history_object_member(entity,
+            "historical_entity", "race", sizeof(race)), race) && race >= 0 &&
+            native_history_read_vector(native_history_global(0x24eca68), creatures)) {
+        const auto raw = native_history_vector_at(creatures, race);
+        if (raw) native_history_copy_string(native_history_object_field(
+            raw, "creature_raw", 0x20, sizeof(NativeString)), result->species);
+    }
+    return result;
+}
+
+// The official writer reuses a single string for every name and office.
+// Bind it before the iterator advances; the full figure may be wider than
+// the name column or share its visible prefix with another office holder.
+static std::shared_ptr<const NativeHistoryName> capture_native_world_official(
+        uintptr_t screen, uintptr_t text) {
+    if (!screen || text < 0xe90) return {};
+    const auto frame = text - 0xe90;
+    NativeBorrowedVector<uintptr_t> members;
+    uintptr_t it = 0, end = 0;
+    if (!native_history_read_vector(native_history_object_member(screen,
+            "viewscreen_worldst", "relnem", sizeof(members)), members) ||
+            !native_history_copy(frame + 0x68, it) ||
+            !native_history_copy(frame + 0x108, end) ||
+            end != reinterpret_cast<uintptr_t>(members.end) || it >= end ||
+            it < reinterpret_cast<uintptr_t>(members.begin) || (end-it) % sizeof(uintptr_t))
+        return {};
+    uintptr_t nemesis = 0, figure = 0;
+    if (!native_history_copy(it, nemesis) || !nemesis ||
+            !native_history_copy(nemesis + 0x10, figure) || !figure) return {};
+    const auto base = native_history_profile_base();
+    const auto address = native_history_object_field(figure, "historical_figure", 0x38);
+    auto name = std::make_shared<NativeHistoryName>();
+    if (!address || !capture_native_history_name(base, address, *name) || !name->has_name ||
+            (name->first_name.empty() &&
+                !capture_native_history_original_name(base, address, name->native_name))) return {};
+    return name;
+}
+#endif
 
 static std::optional<std::vector<std::string>> native_world_site_rumor_lines(bool expanded_only) {
     const uintptr_t screen = native_current_viewscreen();

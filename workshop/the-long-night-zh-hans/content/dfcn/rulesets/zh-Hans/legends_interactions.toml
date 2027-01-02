@@ -1,0 +1,101 @@
+base = "legends_interactions"
+
+# IS_HIST_STRING_1 夹在两名历史人物之间。字段由原生事件按 ID 绑定，
+# 不从画面文字猜姓名、地点或受事者。句末标点由外层历史事件补上。
+[[rulesets]]
+name = "action"
+[rulesets.rules]
+"{action::actor} the infodeity was challenged in the Datasphere by {action::target}{action::after}" = "{action::target}在数据圈中挑战了信息神{action::actor}{action::after}"
+"{action::actor} the infodeity was challenged in the Datasphere by {action::target}{action::after} in {action::place}" = "{action::target}在{action::place}通过数据圈挑战了信息神{action::actor}{action::after}"
+"{action::actor} consumed the nanite-infused blood of {action::target}{action::after}" = "{action::actor}饮下了{action::target}含有纳米机的血液{action::after}"
+"{action::actor} consumed the nanite-infused blood of {action::target}{action::after} in {action::place}" = "{action::actor}在{action::place}饮下了{action::target}含有纳米机的血液{action::after}"
+"{action::actor} was hacked while communing with {action::target}{action::after}" = "{action::actor}在与{action::target}沟通时遭到入侵{action::after}"
+"{action::actor} was hacked while communing with {action::target}{action::after} in {action::place}" = "{action::actor}在{action::place}与{action::target}沟通时遭到入侵{action::after}"
+"{action::actor} hacked {action::target}{action::after}" = "{action::actor}入侵了{action::target}{action::after}"
+"{action::actor} hacked {action::target}{action::after} in {action::place}" = "{action::actor}在{action::place}入侵了{action::target}{action::after}"
+
+# 只接收 compose_bound_rule 提供的字段。after 在绑定前以完整原文翻译。
+[[rulesets]]
+name = "action::actor"
+
+[[rulesets]]
+name = "action::target"
+
+[[rulesets]]
+name = "action::after"
+
+[[rulesets]]
+name = "action::place"
+
+[[rulesets]]
+name = "after"
+[rulesets.rules]
+"who obtained the program {program}" = "，并获得了程序{program}"
+"who gained Core Program- Passive Signature Detection from them" = "，并从这位信息神那里获得了核心程序「被动特征侦测」"
+"was inducted as a {form}" = "，随后转化为{form}"
+"and gained their power" = "，获得了对方的力量"
+# werebeast_generator.lua 的神谕和攻击分别作用于前后两名人物。
+"and become the host of a viral entity" = "，成了病毒实体的宿主"
+", converting them to the host of a viral entity" = "，使其成为病毒实体的宿主"
+
+# IS_NAME 用于学艺、传授、书籍引用和石板铭文。程序不使用配方的效果说明。
+[[rulesets]]
+name = "secret"
+[rulesets.rules]
+"{program}" = "程序{program}"
+"the Core Program- Passive Signature Detection" = "核心程序「被动特征侦测」"
+"Core Program- Passive Signature Detection" = "核心程序「被动特征侦测」"
+"secrets of the {form}" = "{form}的奥秘"
+"the secrets of the {form}" = "{form}的奥秘"
+"{::menu::the_long_night_programs::design} ({::menu::the_long_night_programs::rating})" = "{::menu::the_long_night_programs::design}（{::menu::the_long_night_programs::rating}）"
+"experimentation of the {::menu::the_long_night_programs::machine}s ({::menu::the_long_night_programs::rating})" = "{::menu::the_long_night_programs::machine}实验（{::menu::the_long_night_programs::rating}）"
+"{topic}" = "{topic}"
+"Instructional Log: {topic}" = "教学日志：{topic}"
+"Instructional Log: {program}" = "教学日志：程序{program}"
+"Instructional Log: secrets of the {form}" = "教学日志：{form}的奥秘"
+"Instructional Log: the Core Program- Passive Signature Detection" = "教学日志：核心程序「被动特征侦测」"
+
+# 仅限书籍的 TEXT_SET。作品的主题仍取这本书所指的人物、组织或地点。
+[[rulesets]]
+name = "log_prefix"
+[rulesets.rules]
+"Instructional Log:" = "教学日志："
+"Personal Log:" = "个人日志："
+
+# 巨构体材料不是造纸植物。卷轴、抄本与石板保留材料的完整资源编号。
+[[rulesets]]
+name = "writing_material"
+[rulesets.rules]
+"{::materials::the_long_night::megastructure}" = "{::materials::the_long_night::megastructure}"
+
+[[rulesets]]
+name = "written_item"
+[rulesets.rules]
+"{writing_material} {::items::book::kind}" = "{writing_material} {::items::book::kind}"
+"{writing_material}-bound {::items::book::codex_kind}" = "{writing_material} 装订的{::items::book::codex_kind}"
+"{writing_material} slab" = "{writing_material} 石板"
+"{writing_material} slabs" = "{writing_material} 石板"
+
+[[rulesets]]
+name = "program"
+[rulesets.rules]
+"{::menu::the_long_night_programs::program}" = "{::menu::the_long_night_programs::program}"
+
+# specific_transformation.lua 先取 CASTE_NAME，没有时退回 NAME。
+# 与蓝图共用完整型号，保留实验、表型和武器配置后缀。
+[[rulesets]]
+name = "form"
+[rulesets.rules]
+"{::menu::the_long_night::blueprint_body}" = "{::menu::the_long_night::blueprint_body}"
+
+[[rulesets]]
+name = "topic"
+[rulesets.rules]
+"Combat Programming" = "战斗编程"
+"Core Programming" = "核心编程"
+"Hypertechnological Matter Transmutation" = "超科技物质嬗变"
+"Digital Programs" = "数字程序"
+"Info-Life Assimilation" = "信息生命同化"
+"Inductive Core Creation" = "感应式核心制造"
+"Transcendent Core Creation" = "超脱核心制造"
+"Universal Core Creation" = "通用核心制造"

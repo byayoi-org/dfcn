@@ -9,6 +9,7 @@ static int32_t g_native_character_active_sub_tab = -1;
 static const unsigned char *g_native_character_background_grid = nullptr;
 static const unsigned char *g_native_character_background_top_grid = nullptr;
 static SDL_Rect g_native_character_panel{};
+static SDL_Rect g_native_character_customize_button{};
 static std::vector<SDL_Rect> g_native_character_previous_frames;
 
 static bool native_character_open() noexcept {
@@ -41,6 +42,24 @@ static std::optional<int32_t> native_character_sub_tab(const graphicst *graphics
     return g_native_character_active_sub_tab;
 }
 
+static bool native_character_work_details_open(const graphicst *graphics) noexcept {
+    if (native_character_sub_tab(graphics) != 5 || !native_character_open() ||
+            g_native_character_active_id < 0) return false;
+    const auto sheet = g_native_character_owner;
+    int32_t unit = -1, page = -1, labor = -1;
+#ifdef _WIN32
+    // UNIT case 5 dispatches on the field following the personality
+    // box vector and its width, not the selected work detail index.
+    const uintptr_t field = sheet + 0x1ac4;
+#else
+    const auto field = native_history_object_member(sheet, "view_sheets_interfacest",
+        "unit_labor_active_tab", sizeof(labor));
+#endif
+    return field && native_history_copy(sheet + 0xc, unit) && unit == g_native_character_active_id &&
+        native_history_copy(sheet + 0xc0, page) && page == 5 &&
+        native_history_copy(field, labor) && labor == 0;
+}
+
 static bool native_character_inventory_page(const graphicst *graphics) noexcept {
 #ifdef _WIN32
     // native_character_open already selected an open UNIT sheet. Its
@@ -66,6 +85,34 @@ static uintptr_t native_sheet_draw_origin() {
         return 0;
     }();
     return origin;
+}
+
+// The nickname control is button_large_unit_sheet[0], not a text label.
+// The UNIT header submits its title immediately after the 4x3 tile loop.
+// Read the loop's own origin from that live frame, including the different
+// prepare-embark placement. The edit branch has different title writers.
+static void capture_character_customize_button(uintptr_t source, uintptr_t caller) {
+    const auto origin = native_sheet_draw_origin();
+    if (!origin || caller < origin) return;
+    const auto call = caller - origin;
+    if (call != 0x15bbef && call != 0x15bab0) return;
+    const size_t slot = call == 0x15bbef ? 0x3da0 : 0x3d20;
+    if (source < slot || !native_character_open() || g_native_character_active_id < 0) return;
+    const auto frame = source - slot;
+    uintptr_t sheet = 0, unit = 0;
+    int32_t id = -1, mode = -1, x = -1, y = -1;
+    if (frame > UINTPTR_MAX - 0xb268 ||
+            !native_history_copy(frame + 0xb260, sheet) || sheet != g_native_character_owner ||
+            !native_history_copy(frame + 0xa8, unit) || !unit ||
+            !native_history_copy(native_history_object_member(unit, "unit", "id", 4), id) ||
+            id != g_native_character_active_id ||
+            !native_history_copy(native_history_global(0x189c298), mode) || mode == 1 ||
+            !native_history_copy(frame + 0x4e8, x) || !native_history_copy(frame + 0x103c, y))
+        return;
+    const auto &panel = g_native_character_panel;
+    if (x >= panel.x && y >= panel.y && x <= panel.x + panel.w - 4 &&
+            y <= panel.y + panel.h - 3)
+        g_native_character_customize_button = {x, y, 4, 3};
 }
 
 static std::optional<NativeUnitInventoryCaption> native_character_inventory_caption(

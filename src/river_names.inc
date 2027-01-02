@@ -1,7 +1,11 @@
+#include "river_name_surface.inc"
+
 bool Overlay::load_river_names() {
     ++river_names_revision_;
     river_name_cache_.clear();
     river_name_cache_world_.clear();
+    river_surface_forms_.clear();
+    river_surface_name_cache_.clear();
     return river_names_.load(runtime::data_path(), english_character_names_);
 }
 
@@ -15,13 +19,49 @@ std::string Overlay::native_name_word_gloss(const NativeHistoryWord &word) const
 }
 
 RiverNames::Result Overlay::localize_river_name(const NativeHistoryName &name,
-        RiverNames::InputKind kind) const {
+        RiverNames::InputKind kind, bool site_surface) const {
     const TavernFoodHead *tavern_head = nullptr;
     const auto &head = name.words[5];
     if (kind == RiverNames::InputKind::SiteSlots && name.tavern_name &&
             (head.part_of_speech == 0 || head.part_of_speech == 1)) {
         const auto food = tavern_food_heads_.find(head.id);
         if (food != tavern_food_heads_.end()) tavern_head = &food->second;
+    }
+    std::array<std::string, 7> extension;
+    const bool site = kind == RiverNames::InputKind::SiteSlots && (name.site_id >= 0 || site_surface);
+    const bool river = kind == RiverNames::InputKind::NativeSlots && name.type == 20;
+    // The slot compositor is also used for squads, inns and works. Those
+    // callers must not acquire a place sense, even for an identical spelling.
+    if ((site || river) && config_.compositional_rules &&
+            name.first_name.empty() && name.nickname.empty() &&
+            RULESETS.has_rules("::generated_names::word")) {
+        // Let an extension supply a concise adjectival reading only when
+        // this place actually contains a non-core WORD. Ordinary vanilla
+        // sites and any homographic noun retain their original senses.
+        const bool extension_site = site && std::any_of(name.words.begin(), name.words.end(),
+            [&](const auto &word) { return word.has_form && !word.id.empty() &&
+                !history_english_name_forms_.contains(word.id); });
+        for (size_t i = 0; i < name.words.size(); ++i) {
+            const auto &word = name.words[i];
+            if (!word.has_form || word.id.empty() || word.english_form.empty() ||
+                    word.part_of_speech < 0 || word.part_of_speech > 8) continue;
+            if (extension_site && word.part_of_speech == 2) {
+                if (auto adjective = generated_name_term("::generated_names::modifier", word.english_form)) {
+                    extension[i] = *adjective;
+                    continue;
+                }
+            }
+            if (history_english_name_forms_.contains(word.id) &&
+                    !native_name_word_gloss(word).empty()) continue;
+            std::optional<std::string> term;
+            if (word.part_of_speech <= 1 && (i == 5 || i == 1))
+                term = generated_name_term(site ? "::generated_names::site" :
+                    "::generated_names::river", word.english_form);
+            if (!term && word.id.find('_') != std::string::npos)
+                term = generated_name_term("::generated_names::word", word.id);
+            if (!term) term = generated_name_modifier(word.english_form, word.part_of_speech == 2);
+            if (term) extension[i] = *term;
+        }
     }
     auto result = river_names_.semantic(name, english_character_names_,
         [&](const NativeHistoryWord &word) { return native_name_word_gloss(word); },
@@ -42,7 +82,8 @@ RiverNames::Result Overlay::localize_river_name(const NativeHistoryName &name,
             token.roots = {{left.english_form, left.part_of_speech},
                 {right.english_form, right.part_of_speech}};
             return english_name_transliterator_.name(token.spelling, {token});
-        }, kind, tavern_head ? std::string_view(tavern_head->meaning) : std::string_view{});
+        }, kind, tavern_head ? std::string_view(tavern_head->meaning) : std::string_view{},
+        extension);
     // The site grammar selects H, A and Q against the food sense at their normal
     // lexical widths. N is the final, direct root of the nominal (including H-N).
     // Expand only that root to the tavern's sign, before the title is assembled.
@@ -53,13 +94,20 @@ RiverNames::Result Overlay::localize_river_name(const NativeHistoryName &name,
 }
 
 std::string Overlay::translate_river_text(std::string_view source, RiverSize category) const {
-    // A river-owned string without WORD/POS cannot establish native groups.
-    // Preserve it as missing input instead of guessing boundaries or doing
-    // whole-name phonetic fallback. Known category labels still own G.
+    // A complete English field can recover a unique extension-bearing slot
+    // tree. Never infer a watercourse identity, size or native spelling.
     RiverNameIdentity identity;
     identity.size = category;
     source = trim_view(source);
-    return source.empty() ? "" : native_text_to_utf8(source) + river_names_.generic(identity);
+    if (source.empty()) return {};
+    const auto generic = river_names_.generic(identity);
+    if (config_.compositional_rules && RULESETS.has_rules("::generated_names::surface_noun"))
+        if (const auto name = resolve_river_surface_name(source)) {
+            const auto result = localize_river_name(*name);
+            if (result.issues.empty())
+                if (auto text = result.display(generic); !text.empty()) return text;
+        }
+    return native_text_to_utf8(source) + generic;
 }
 
 std::string Overlay::translate_river_name(const RiverNameIdentity &identity,
@@ -80,6 +128,8 @@ std::string Overlay::translate_river_name(const RiverNameIdentity &identity,
     }
     std::string key = std::to_string(identity.index) + "\t" +
         std::to_string(river_names_revision_) + "\t" + std::to_string(int(field)) + "\t" +
+        std::to_string(RULESETS.resource_revision()) + "\t" +
+        std::to_string(config_.compositional_rules) + "\t" +
         std::to_string(name.language) + "\t" + std::to_string(int(identity.size)) + "\t" +
         std::to_string(int(identity.terrain)) + "\t" + identity.generic_style + "\t" +
         std::to_string(identity.finalized) + "\t" +

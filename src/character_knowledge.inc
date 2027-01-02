@@ -8,8 +8,6 @@ static KnowledgeTitleSites native_knowledge_title_sites() {
 #endif
 
 // Claim complete knowledge records before ordinary word rules can split them.
-// A draw's own form/work wins; a visible kind can still select the right
-// grammar when only the rendered title is available.
 void Overlay::append_character_knowledge_matches(std::vector<std::string> &rows,
         std::vector<Match> &matches, int only_y,
         const unsigned char *screen_override) const {
@@ -17,6 +15,15 @@ void Overlay::append_character_knowledge_matches(std::vector<std::string> &rows,
     if (!gps_ || gps_->dimx <= 0 || gps_->dimy <= 0 ||
         rows.size() != static_cast<size_t>(gps_->dimy)) return;
 
+#ifdef _WIN32
+    // Only the character producer's private sheet owns these NativeStrings.
+    // No tab labels or visible spelling are needed to discover the list.
+    const auto bounds = native_character_read_bounds(*gps_);
+    const auto title_draw = native_knowledge_title_sites().draw_return;
+    if (!title_draw || !native_character_open() || bounds.w <= 0 || bounds.h <= 0) return;
+    const int tab_y = bounds.y - 1, bottom = bounds.y + bounds.h;
+    const int left = bounds.x, right = left + bounds.w;
+#else
     // Context always belongs to this composed frame. Per-layer suppression
     // still claims only bytes present in its own matching copy below.
     std::vector<std::string> context(gps_->dimy,
@@ -68,6 +75,7 @@ void Overlay::append_character_knowledge_matches(std::vector<std::string> &rows,
     const int right = frame ? frame->right : gps_->dimx;
     const int bottom = frame ? frame->bottom : gps_->dimy;
     if (left >= right) return;
+#endif
 
     constexpr uint32_t top_half = 1u << 3;
     constexpr uint32_t bottom_half = 1u << 4;
@@ -79,6 +87,8 @@ void Overlay::append_character_knowledge_matches(std::vector<std::string> &rows,
         int height = 1;
         uint32_t half = 0;
         std::string source;
+        int foreground = -1;
+        int clip_right = -1;
     };
     // The title producer owns one complete string even when it contains
     // punctuation or multiple spaces that usually separate screen fields.
@@ -89,32 +99,49 @@ void Overlay::append_character_knowledge_matches(std::vector<std::string> &rows,
     };
     std::vector<std::optional<NativeTitle>> native_titles(bottom);
 #ifdef _WIN32
-    const auto title_draw = native_knowledge_title_sites().draw_return;
+    std::vector<std::optional<Field>> fields(bottom);
     for (bool top : {false, true}) {
+        const auto *grid = top ? gps_->screen_top : gps_->screen;
+        if (!grid || (screen_override && screen_override != grid)) continue;
+        const auto *flags = top ? gps_->screentexpos_top_flag : gps_->screentexpos_flag;
         for (const auto &draw : captured_native_drawn_text_view(top)) {
-            if (!title_draw || draw.native_caller != title_draw || draw.source.empty() ||
-                    draw.draw_grid != (top ? gps_->screen_top : gps_->screen) ||
+            // In the renderer's second switch, every discipline, form and
+            // written genre is drawn immediately below its own title.
+            const bool title = draw.native_caller == title_draw;
+            if (!title && (draw.native_caller < title_draw + (0x170b13 - 0x170a4c) ||
+                           draw.native_caller > title_draw + (0x1717e2 - 0x170a4c))) continue;
+            if (!draw.address || draw.editable_text || draw.source.empty() ||
+                    draw.draw_grid != grid || draw.top_layer != top ||
                     draw.draw_dimx != gps_->dimx || draw.draw_dimy != gps_->dimy ||
                     draw.y <= tab_y || draw.y >= bottom || draw.x < left || draw.x >= right ||
-                    draw.source.size() > static_cast<size_t>(right - draw.x) ||
-                    context[draw.y].compare(draw.x, draw.source.size(), draw.source) != 0) continue;
-            native_titles[draw.y] = NativeTitle{{draw.x,
-                draw.x + static_cast<int>(draw.source.size()), draw.source}, draw.complete_source,
-                draw.character_knowledge};
-            const auto *flags = top ? gps_->screentexpos_top_flag : gps_->screentexpos_flag;
+                    draw.source.size() > static_cast<size_t>(right - draw.x)) continue;
+            const int end = draw.x + static_cast<int>(draw.source.size());
+            const int limit = draw.draw_clip
+                ? std::min(right, draw.draw_clip->x + draw.draw_clip->w) : right;
+            if (end > limit) continue;
+            if (title) native_titles[draw.y] = NativeTitle{{draw.x, end, draw.source},
+                draw.complete_source, draw.character_knowledge};
             const size_t ink = draw.source.find_first_not_of(' ');
-            if (!flags || ink == std::string::npos) continue;
+            if (ink == std::string::npos) continue;
             const size_t cell = (static_cast<size_t>(draw.x) + ink) * gps_->dimy;
-            const auto half = flags[cell + draw.y] & half_mask;
+            const uint32_t half = flags ? flags[cell + draw.y] & half_mask : 0;
+            fields[draw.y] = Field{draw.x, draw.y, end, 1, half, draw.source,
+                draw.foreground_rgb, limit};
             if (half != top_half && half != bottom_half) continue;
             const int other = draw.y + (half == top_half ? 1 : -1);
             if (other > tab_y && other < bottom &&
-                    (flags[cell + other] & half_mask) == (half_mask ^ half) &&
-                    context[other].compare(draw.x, draw.source.size(), draw.source) == 0)
-                native_titles[other] = native_titles[draw.y];
+                    (flags[cell + other] & half_mask) == (half_mask ^ half)) {
+                fields[other] = Field{draw.x, other, end, 1, half_mask ^ half,
+                    draw.source, draw.foreground_rgb, limit};
+                if (title) native_titles[other] = native_titles[draw.y];
+            }
         }
     }
-#endif
+    const auto physical_field = [&](int y) -> std::optional<Field> {
+        if (y <= tab_y || y >= bottom) return std::nullopt;
+        return fields[y];
+    };
+#else
     const auto physical_field = [&](int y) -> std::optional<Field> {
         if (y <= tab_y || y >= bottom) return std::nullopt;
         // View buttons and the scrollbar share the title's physical row.
@@ -161,6 +188,7 @@ void Overlay::append_character_knowledge_matches(std::vector<std::string> &rows,
         if (half == UINT32_MAX) return std::nullopt;
         return Field{x, y, end, 1, half, context[y].substr(x, end - x)};
     };
+#endif
     const auto logical_field = [&](int y) -> std::optional<Field> {
         auto field = physical_field(y);
         if (!field || field->half == 0) return field;
@@ -175,21 +203,32 @@ void Overlay::append_character_knowledge_matches(std::vector<std::string> &rows,
         return field;
     };
 
+#ifndef _WIN32
     const auto captures = captured_clipped_captions();
+#endif
     for (int y = tab_y + 1; y < bottom; ++y) {
+#ifdef _WIN32
+        if (!native_titles[y]) continue;
+#endif
         const auto title = logical_field(y);
         if (!title || title->y != y) continue;
         const auto &draw = native_titles[y];
         const auto *subject = draw ? draw->subject.get() : nullptr;
         auto kind = logical_field(y + title->height);
         if (kind && (kind->y != y + title->height || native_titles[kind->y] ||
+#ifdef _WIN32
+                kind->x != title->x)) kind.reset();
+#else
                 !is_character_knowledge_kind(kind->source))) kind.reset();
+#endif
         // The last visible title may have its kind below the viewport.
         if (!subject && !kind) continue;
         std::string complete = title->source;
         if (draw && !draw->complete.empty() && draw->complete != title->source) {
             complete = draw->complete;
-        } else if (complete.size() <= 3 || complete.ends_with("...")) {
+        }
+#ifndef _WIN32
+        else if (complete.size() <= 3 || complete.ends_with("...")) {
             std::optional<std::string> captured;
             bool ambiguous = false;
             for (const auto &capture : captures) {
@@ -204,6 +243,7 @@ void Overlay::append_character_knowledge_matches(std::vector<std::string> &rows,
             }
             if (captured && !ambiguous) complete = *captured;
         }
+#endif
         // Research activities and this list use the same 294 short topics.
         // The list capitalizes the first letter. Bind the folded full title
         // before any global literal or generated-name fallback can turn
@@ -246,8 +286,9 @@ void Overlay::append_character_knowledge_matches(std::vector<std::string> &rows,
             bool representative = false;
             for (int row_y = field.y; row_y < field.y + field.height; ++row_y) {
                 std::string &row = rows[static_cast<size_t>(row_y)];
-                if (field.end > static_cast<int>(row.size()) ||
-                    row.compare(field.x, field.source.size(), field.source) != 0) continue;
+                if (field.end > static_cast<int>(row.size())) continue;
+#ifndef _WIN32
+                if (row.compare(field.x, field.source.size(), field.source) != 0) continue;
                 // A matching text byte in a hidden layer is insufficient:
                 // every visible glyph must belong to this actual draw layer.
                 bool owns_layer = true;
@@ -263,14 +304,20 @@ void Overlay::append_character_knowledge_matches(std::vector<std::string> &rows,
                     }
                 }
                 if (!owns_layer) continue;
+#endif
                 std::fill_n(row.begin() + field.x, field.source.size(), ' ');
                 if (only_y >= 0 && only_y != row_y) continue;
                 Match match{field.x, row_y, field.end - field.x,
                     rule, target, field.source};
                 match.layout_x = column;
-                match.layout_length = right - column;
-                match.layout_clip_right = right;
+                match.layout_clip_right = field.clip_right >= 0 ? field.clip_right : right;
+                match.layout_length = match.layout_clip_right - column;
                 match.layout_left = true;
+#ifdef _WIN32
+                match.layout_y = row_y;
+                match.layout_foreground_rgb = field.foreground;
+                match.layout_prepared = true;
+#endif
                 match.native_hover_untranslated = unknown;
                 if (field.height == 2) {
                     match.native_split_text = true;

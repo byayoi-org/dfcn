@@ -1,3 +1,200 @@
+static std::optional<NativeHistoryName> native_conversation_rumor_name(
+    NativeHistoryObjectKind kind, int32_t id);
+
+// A single typed choice supplies both display strings. The green keyword
+// vector folds case, loses repeated words, and contains both languages.
+// It cannot recover which words belong to an epithet or a multiword site.
+std::optional<std::pair<std::string, std::string>> Overlay::translate_conversation_rumor(
+        std::string_view caption) const {
+    constexpr std::string_view head = "Spread rumor of ";
+    if (!caption.starts_with(head)) return std::nullopt;
+    const auto source = normalize_utterance(caption);
+    ConversationRumor binding;
+    {
+        std::lock_guard<std::mutex> lock(conversation_choices_mutex_);
+        const auto found = conversation_rumors_.find(source);
+        if (found != conversation_rumors_.end()) binding = found->second;
+    }
+    std::string_view body(source);
+    body.remove_prefix(head.size());
+    // A retained caption can still identify this production after its
+    // historical assignment has disappeared. Never infer IDs from tokens.
+    if (binding.type < 0 && (body.starts_with("your ascension") ||
+            body.find("'s ascension") != std::string_view::npos)) binding.type = 16;
+    if (binding.type < 0) return std::nullopt;
+    using Kind = NativeHistoryObjectKind;
+    const auto name = [&](Kind kind, int32_t id, std::string_view text) {
+        const auto key = std::to_string(static_cast<int>(kind)) + ":" +
+            std::to_string(id) + ":" + std::string(text);
+        return memoize_identity_translation('r', key, [&]() -> std::optional<std::string> {
+            auto identity = native_conversation_rumor_name(kind, id);
+            // A choice may outlive a historical rename. Never substitute
+            // the new spelling for the one owned by the retained choice.
+            if (identity && !text.empty()) {
+                const auto english = reconstruct_site_english_name(*identity);
+                if (!english || normalize_utterance(*english) != text) identity.reset();
+            }
+            if (identity) {
+                const auto target = kind == Kind::Entity
+                    ? translate_history_entity_name(*identity, id)
+                    : translate_history_name(*identity, kind == Kind::Figure);
+                if (translation_complete_with_native_nicknames(target, text)) return target;
+            }
+            if (text.empty()) return std::nullopt;
+            if (kind == Kind::Site) {
+                // translate_site_name can preserve an unknown English core
+                // plus a Chinese site suffix. A suffix alone is not a name.
+                if (identity && identity->site_id >= 0) {
+                    auto core = site_name_full_transliteration(*identity);
+                    if (core.empty()) core = transliterate_english_name(text, &*identity);
+                    if (core.empty()) return std::nullopt;
+                    return core + site_name_attribute_suffix(*identity);
+                }
+                const auto target = translate_adventure_home_name(text);
+                if (translation_complete_with_native_nicknames(target, text)) return target;
+                return transliterate_english_name(text, identity ? &*identity : nullptr);
+            }
+            if (kind == Kind::Figure) {
+                auto target = translate_english_character_name(text,
+                    identity ? std::string_view(identity->first_name) : std::string_view{});
+                if (translation_complete_with_native_nicknames(target, text)) return target;
+                if (id >= 0) return transliterate_english_name(text, identity ? &*identity : nullptr);
+                return std::nullopt;
+            }
+            auto target = kind == Kind::Entity
+                ? translate_civilization_reference(text, false, true)
+                : translate_world_region_heading(text);
+            if (translation_complete_with_native_nicknames(target, text)) return target;
+            if (generated_title_shape(text)) return transliterate_english_name(text,
+                identity ? &*identity : nullptr);
+            return std::nullopt;
+        });
+    };
+    const auto keywords = [&](std::string_view fixed, const std::string &first,
+                              const std::string &second = {}) {
+        std::string result;
+        std::istringstream tokens{std::string(fixed)};
+        for (std::string word; tokens >> word;) {
+            const auto term = exact_literal_translation("Conversation keyword: " + word);
+            if (term && !term->empty()) result += *term + " ";
+        }
+        result += first;
+        if (!second.empty() && first != second) result += " " + second;
+        return result;
+    };
+    if (binding.type == 16 || binding.type == 4 || binding.type == 5) {
+        const bool appointment = binding.type == 16;
+        const bool player = binding.type != 5 &&
+            body.starts_with(appointment ? "your ascension" : "your presence");
+        std::string actor;
+        if (player) {
+            actor = "你";
+            body.remove_prefix(appointment ? sizeof("your ascension") - 1 : sizeof("your presence") - 1);
+        } else {
+            const std::string_view suffix = appointment ? "'s ascension" : "'s presence";
+            const size_t at = body.rfind(suffix);
+            if (!at || at == std::string_view::npos) return std::nullopt;
+            const auto translated = name(binding.type == 5 ? Kind::Entity : Kind::Figure,
+                binding.first_id, body.substr(0, at));
+            if (!translated || translated->empty()) return std::nullopt;
+            actor = *translated;
+            body.remove_prefix(at + suffix.size());
+        }
+        if (appointment) {
+            // The search producer contributes the leader and employer,
+            // never the former leader, office noun, or site alias.
+            constexpr std::string_view fixed = "succession leader";
+            if (body.empty()) return std::pair{"传播" + actor + "继位的传闻", keywords(fixed, actor)};
+            if (!body.starts_with(" to ")) return std::nullopt;
+            body.remove_prefix(4);
+            // Match the exact live title before considering a scoped
+            // fallback. Both a position and an organization may contain "of".
+            std::optional<std::string> office;
+            auto split = [&](size_t at) {
+                if (!at || at + 4 >= body.size() || body.substr(at, 4) != " of ") return false;
+                auto title = translate_legends_office(body.substr(0, at));
+                if (!translation_complete_with_native_nicknames(title, body.substr(0, at))) return false;
+                office = std::move(title);
+                body.remove_prefix(at + 4);
+                return true;
+            };
+            if (binding.office.empty() || !body.starts_with(binding.office) ||
+                    !split(binding.office.size())) {
+                for (auto at = body.rfind(" of "); at != std::string_view::npos && at > 0;
+                        at = body.rfind(" of ", at - 1))
+                    if (split(at)) break;
+            }
+            if (!office) return std::nullopt;
+            const bool site = binding.position_site >= 0;
+            const auto owner = site ? name(Kind::Site, binding.position_site, body)
+                                    : name(Kind::Entity, binding.second_id, body);
+            if (!owner || owner->empty()) return std::nullopt;
+            const auto employer = site ? name(Kind::Entity, binding.second_id, {}) : owner;
+            return std::pair{"传播" + actor + "出任" + *owner + "「" + *office + "」一职的传闻",
+                keywords(fixed, actor, employer.value_or(*owner))};
+        }
+        std::string place;
+        if (!body.empty() && body != " in") {
+            if (!body.starts_with(" in ")) return std::nullopt;
+            const bool region = binding.region_id >= 0;
+            const auto translated = name(region ? Kind::Region : Kind::Site,
+                region ? binding.region_id : binding.second_id, body.substr(4));
+            if (!translated || translated->empty()) return std::nullopt;
+            place = *translated;
+        }
+        return std::pair{"传播" + actor + (place.empty() ? "现身" : "出现在" + place) + "的传闻",
+            keywords("presence", actor, place)};
+    }
+
+    // Other two-party choices have the same dual-spelling keyword problem.
+    // Bind the two native IDs to the existing caption production in source
+    // order, before the Chinese template rearranges the fields.
+    struct Production {
+        int type;
+        std::string_view pattern, fixed;
+        Kind first = Kind::Entity, second = Kind::Site;
+    };
+    static constexpr Production productions[]{
+        {0, "Spread rumor of {e}'s march toward {e}", "army march invasion"},
+        {1, "Spread rumor of the abduction of {p}", "abduction kidnap", Kind::Figure},
+        {3, "Spread rumor of the occupation of {e} by {e}", "occupation", Kind::Site, Kind::Entity},
+        {6, "Spread rumor of {e}'s harassment of {e}", "harassment"},
+        {7, "Spread rumor of {e}'s flight from {e}", "refugees flight"},
+        // The game reuses its presence keyword for abandonment.
+        {8, "Spread rumor of {e}'s abandonment of {e}", "presence"},
+        {9, "Spread rumor of {e}'s reclamation of {e}", "reclaim"},
+        {10, "Spread rumor of {e}'s foundation of {e}", "founding"},
+        {11, "Spread rumor of {e}'s march to reclaim {e}", "reclaim"},
+        {12, "Spread rumor of {e}'s march to found a site in {e}", "founding", Kind::Entity, Kind::Region},
+        {17, "Spread rumor of {e}'s claim on {e}", "claim"},
+        {18, "Spread rumor of {e}'s acceptance of {e}'s offer of tribute", "tribute", Kind::Entity, Kind::Entity},
+        {19, "Spread rumor of {e}'s refusal of {e}'s offer of tribute", "tribute", Kind::Entity, Kind::Entity},
+        {20, "Spread rumor of {e}'s acceptance of {e}'s demand for tribute", "tribute", Kind::Entity, Kind::Entity},
+        {21, "Spread rumor of {e}'s refusal of {e}'s demand for tribute", "tribute", Kind::Entity, Kind::Entity},
+        {22, "Spread rumor of {e}'s acceptance of {e}'s offer of peace", "peace", Kind::Entity, Kind::Entity},
+        {23, "Spread rumor of {e}'s refusal of {e}'s offer of peace", "peace", Kind::Entity, Kind::Entity},
+        {24, "Spread rumor of {e}'s cessation of tribute to {e}", "tribute", Kind::Entity, Kind::Entity}
+    };
+    for (const auto &production : productions) {
+        if (binding.type != production.type) continue;
+        const auto at = ui_message_template_sources_.find(production.pattern);
+        if (at == ui_message_template_sources_.end()) break;
+        const auto &rule = rules_[static_cast<size_t>(at->second)];
+        std::vector<std::string> fields;
+        std::vector<std::pair<size_t, size_t>> ranges;
+        if (!match_catalog_template(rule, source, 0, fields, ranges) ||
+                fields.empty() || fields.size() > 2) break;
+        std::vector<std::optional<std::string>> resolved;
+        resolved.push_back(name(production.first, binding.first_id, fields[0]));
+        if (fields.size() == 2) resolved.push_back(name(production.second, binding.second_id, fields[1]));
+        if (std::any_of(resolved.begin(), resolved.end(),
+                [](const auto &part) { return !part || part->empty(); })) break;
+        return std::pair{fill_template(rule, fields, nullptr, nullptr, &resolved),
+            keywords(production.fixed, *resolved[0], resolved.size() > 1 ? *resolved[1] : "")};
+    }
+    return std::nullopt;
+}
+
 // The conversation chooser and its native search adapter use one complete
 // keyword translation. Keyword vocabulary is deliberately scoped: `order`,
 // `state`, and similar search terms must not borrow unrelated UI meanings.
@@ -17,6 +214,7 @@ std::optional<std::string> Overlay::translate_conversation_choice(
     // These are complete typed noun/event parsers. None may replace just a
     // convenient prefix of an unrecognised conversational sentence.
     if (const auto target = exact_literal_translation(source); complete(target)) return target;
+    if (auto rumor = translate_conversation_rumor(source)) return std::move(rumor->first);
     // DISCUSS_CONFLICT owns both paragraphs, not just the generic {v} head.
     // ELF control flow and every text supplier are retained in
     // data/extracted/adventure-conversation-conflicts. The same typed grammar
@@ -501,6 +699,11 @@ std::optional<std::string> Overlay::translate_conversation_keywords(
             ConversationKeywordTranslation{target, live_caption ? draw_epoch_ : 0});
         return target;
     };
+    if (selected_caption.starts_with("Spread rumor of ")) {
+        live_caption = true;
+        if (auto rumor = translate_conversation_rumor(selected_caption))
+            return remember(std::move(rumor->second));
+    }
     const auto complete_target = [](const std::optional<std::string> &target) {
         return target && !target->empty() &&
             std::none_of(target->begin(), target->end(), [](unsigned char ch) {
@@ -1168,7 +1371,8 @@ bool Overlay::translated_conversation_keywords_match(std::string_view keywords,
     if (translated_search_query(query).literal.empty()) return false;
     if (search_association_text(keywords,{},query,SearchCandidateKind::TextRecord,"conversation")) return true;
     const auto translated = translate_conversation_keywords(keywords);
-    if (translated) return search_association_text(keywords,*translated,query,SearchCandidateKind::TextRecord,"conversation");
+    if (translated && search_association_text(keywords,*translated,query,
+            SearchCandidateKind::TextRecord,"conversation")) return true;
     // Native ranking searches a deduplicated keyword vector. Two different
     // choice captions may legitimately own that same vector; Chinese search
     // must retain both proven meanings rather than let the ambiguity veto

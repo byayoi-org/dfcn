@@ -1,0 +1,15 @@
+base = "legends_entity"
+
+# 原作者把生成种族的单数名也写入 NAME 的形容词字段。编号属于族群，
+# 不属于紧接着出现的文明、职务或行会；也不能凭组织名称推定种族。
+[[rulesets]]
+name = "species"
+[rulesets.rules]
+"{::creatures::name::the_long_night::single_root} ID-{::creatures::name::the_long_night::identifier}" = "{::creatures::name::the_long_night::single_root}（ID-{::creatures::name::the_long_night::identifier}）"
+"chimera ID-{::creatures::name::the_long_night::identifier}" = "嵌合兽（ID-{::creatures::name::the_long_night::identifier}）"
+
+# 佣兵组织的专长来自武器定义，不把整句中的英文或数字视为型号。
+[[rulesets]]
+name = "weapon"
+[rulesets.rules]
+"{::items::the_long_night::weapon}" = "{::items::the_long_night::weapon}"

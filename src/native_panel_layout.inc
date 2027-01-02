@@ -2248,6 +2248,12 @@ static std::vector<SDL_Rect> native_help_overlay_frames(const graphicst &gps) {
 // multi-line help, even when their text has no tooltip-catalog entry.
 static std::vector<SDL_Rect> native_unit_chooser_overlay_frames(const graphicst &gps);
 static std::vector<SDL_Rect> native_text_overlay_frames(const graphicst &gps) {
+#ifdef _WIN32
+    if (native_embark_list_frame(&gps)) {
+        if (const auto widget = captured_native_tooltip_widget(gps)) return {widget->bounds};
+        return {};
+    }
+#endif
     auto *cache = NativePanelReadScope::active;
     if (cache && cache->gps == &gps && cache->overlay_frames) return *cache->overlay_frames;
     auto frames = native_help_overlay_frames(gps);

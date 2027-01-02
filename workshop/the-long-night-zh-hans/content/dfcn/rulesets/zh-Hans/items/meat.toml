@@ -1,0 +1,18 @@
+base = "items::meat"
+
+[[rulesets]]
+name = "main"
+[rulesets.rules]
+"{::menu::the_long_night::schematic}" = "{::menu::the_long_night::schematic}"
+"chemical packet" = "化学剂包"
+"chemical packets" = "化学剂包"
+
+[[rulesets]]
+name = "singular::main"
+[rulesets.rules]
+"fragment" = "碎片"
+
+[[rulesets]]
+name = "plural::main"
+[rulesets.rules]
+"fragments" = "碎片"

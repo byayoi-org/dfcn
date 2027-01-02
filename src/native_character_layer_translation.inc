@@ -73,6 +73,7 @@ void Overlay::render_native_character_layer(SDL_Renderer *renderer) {
     X(native_ui_layout_page_) \
     X(native_ui_toolbar_tooltip_) \
     X(fortress_map_frame_) \
+    X(adventure_profile_frame_) \
     X(native_ui_copy_passthrough_) \
     X(main_menu_frame_) \
     X(settings_video_frame_) \
@@ -168,6 +169,7 @@ void Overlay::render_native_character_layer(SDL_Renderer *renderer) {
             overlay.native_ui_input_read_ = true;
             overlay.native_ui_frame_ready_ = false;
             overlay.native_ui_text_drawn_ = false;
+            overlay.adventure_profile_frame_ = false;
             overlay.native_prepared_ui_frame_ = {};
             overlay.native_ui_layout_page_.reset();
             overlay.native_ui_toolbar_tooltip_.reset();

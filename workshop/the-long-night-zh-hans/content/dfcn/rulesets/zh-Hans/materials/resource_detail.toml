@@ -1,0 +1,72 @@
+base = "materials::resource_detail"
+
+# 名称与编号来自原文，只有查看巨构体材料、熔炼或显示经济用途时展开。
+# 无编号的全息宝石有多个同名品种，不能根据宝石名推断熔炼参数。
+[[rulesets]]
+[rulesets.rules]
+"{::materials::the_long_night::structure} {yield}" = "{::materials::the_long_night::structure} {yield}"
+"{::materials::the_long_night::salvage_stem} {yield}" = "{::materials::the_long_night::salvage_stem} {yield}"
+"plastcrete ID-NULL" = "塑凝土 ID-NULL（无可提取资源）"
+"plastcrete chunk ID-NULL" = "塑凝土块 ID-NULL（无可提取资源）"
+"{ore}" = "{ore}"
+
+# 游戏的经济用途栏逐项显示 METAL_ORE。省略百分比时不补数值。
+[[rulesets]]
+name = "ore"
+[rulesets.rules]
+"Ore of {product}" = "可提取{product}"
+"Ore of {product} ({#digits}%)" = "可提取{product}（{#digits}%）"
+
+[[rulesets]]
+name = "product"
+[rulesets.rules]
+"meta-alloy" = "超构合金"
+"meta-tech" = "超构合金"
+"energetic compound" = "含能化合物"
+"energy casing" = "含能化合物"
+"computing substrate" = "计算基质"
+"compute casing" = "计算基质"
+"hyperbiology" = "超生体"
+"bio-tech" = "超生体"
+"hardlight" = "硬光"
+"N-matter" = "Ｎ物质"
+
+# megastructure_generator.lua 的 create_raw_object 按字段写入 METAL_ORE。
+# 它们是各自产出的百分比，不是物品数量、成分占比或总和。编号中的
+# 零值表示该项无产出。原生岩、结构损伤带和炉渣的 NS、SG 都映射到
+# 第二项 ALLOY，不能把它们算作计算基质，也不能与 MT 的数值相加。
+[[rulesets]]
+name = "yield"
+[rulesets.rules]
+"ID-NM{nm}" = "ID-NM{nm}（Ｎ物质{nm}%）"
+"ID-MT{mt}-EC{ec}-CS{cs}" = "ID-MT{mt}-EC{ec}-CS{cs}（超构合金{mt}%、含能化合物{ec}%、计算基质{cs}%）"
+"ID-MT{mt}-EC{ec}-CS{cs}-NM{nm}" = "ID-MT{mt}-EC{ec}-CS{cs}-NM{nm}（超构合金{mt}%、含能化合物{ec}%、计算基质{cs}%、Ｎ物质{nm}%）"
+"ID-MT{mt}-HB{ec}-CS{cs}" = "ID-MT{mt}-HB{ec}-CS{cs}（超构合金{mt}%、超生体{ec}%、计算基质{cs}%）"
+"ID-MT{mt}-HB{ec}-CS{cs}-NM{nm}" = "ID-MT{mt}-HB{ec}-CS{cs}-NM{nm}（超构合金{mt}%、超生体{ec}%、计算基质{cs}%、Ｎ物质{nm}%）"
+"ID-MT{mt}-EC{ec}-HL{cs}" = "ID-MT{mt}-EC{ec}-HL{cs}（超构合金{mt}%、含能化合物{ec}%、硬光{cs}%）"
+"ID-MT{mt}-EC{ec}-HL{cs}-NM{nm}" = "ID-MT{mt}-EC{ec}-HL{cs}-NM{nm}（超构合金{mt}%、含能化合物{ec}%、硬光{cs}%、Ｎ物质{nm}%）"
+"ID-MT{mt}-EC{ec}-NS{cs}" = "ID-MT{mt}-EC{ec}-NS{cs}（超构合金{mt}%、含能化合物{ec}%、额外超构合金{cs}%）"
+"ID-MT{mt}-EC{ec}-NS{cs}-NM{nm}" = "ID-MT{mt}-EC{ec}-NS{cs}-NM{nm}（超构合金{mt}%、含能化合物{ec}%、额外超构合金{cs}%、Ｎ物质{nm}%）"
+"ID-MT{mt}-EC{ec}-SG{cs}" = "ID-MT{mt}-EC{ec}-SG{cs}（超构合金{mt}%、含能化合物{ec}%、额外超构合金{cs}%）"
+"ID-MT{mt}-EC{ec}-SG{cs}-NM{nm}" = "ID-MT{mt}-EC{ec}-SG{cs}-NM{nm}（超构合金{mt}%、含能化合物{ec}%、额外超构合金{cs}%、Ｎ物质{nm}%）"
+
+# 四个数值独立绑定，保留各字段的原始数字和先后顺序。
+[[rulesets]]
+name = "mt"
+[rulesets.rules]
+"{#digits}" = "{#digits}"
+
+[[rulesets]]
+name = "ec"
+[rulesets.rules]
+"{#digits}" = "{#digits}"
+
+[[rulesets]]
+name = "cs"
+[rulesets.rules]
+"{#digits}" = "{#digits}"
+
+[[rulesets]]
+name = "nm"
+[rulesets.rules]
+"{#digits}" = "{#digits}"

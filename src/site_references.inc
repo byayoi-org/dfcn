@@ -312,15 +312,12 @@ static std::optional<SiteReferenceIdentity> resolve_site_reference_identity(
     if (source.empty() || source.size() > 4096 || source.ends_with("..."))
         return std::nullopt;
     const auto pair = split_generated_name_identity(source);
+    const auto title = pair ? std::nullopt : title_only_place_gloss(source);
     std::string key, meaning;
     if (pair) {
         key = site_reference_key(pair->native_name);
         meaning = site_reference_key(pair->gloss);
-    } else {
-        if (source.size() > 2 && source.front() == '"' && source.back() == '"')
-            source = source.substr(1, source.size() - 2);
-        key = site_reference_key(source);
-    }
+    } else key = site_reference_key(title.value_or(source));
     const uintptr_t base = native_history_profile_base();
     const uintptr_t world = base ? native_reference_address(base,
         native_history_layout::world_rva) : 0;
@@ -429,11 +426,12 @@ static std::optional<SiteReferenceIdentity> resolve_site_reference_identity(
     }
     const auto matches = [&](const SiteReferenceIdentity &identity) {
         if (!identity.name.has_name) return false;
-        if (english_field)
-            return !pair && !identity.english.empty() &&
-                key == site_reference_key(identity.english);
         if (pair) return key == site_reference_key(identity.native) &&
             meaning == site_reference_key(identity.english);
+        // A quoted EnglishName after a missing OriginalName is not a native
+        // spelling. Never borrow a homographic native site's ID or subtype.
+        if (english_field || title)
+            return !identity.english.empty() && key == site_reference_key(identity.english);
         if (key == site_reference_key(identity.native) ||
                 key == site_reference_key(identity.english)) return true;
         if (!contains_cjk_utf8(source)) return false;
@@ -489,15 +487,15 @@ std::optional<std::string> Overlay::translate_site_reference(
         [&](const NativeHistoryName &name) { return site_name_search_aliases(name); },
         english_field);
     if (!identity) return std::nullopt;
-    if (!english_field) return translate_site_display(identity->name, source);
+    if (!english_field || title_only_place_gloss(source) || split_generated_name_identity(source))
+        return translate_site_display(identity->name, source);
     // An EnglishName producer establishes field provenance even when its
     // spelling equals the site's native name. Require the complete English
     // field of a unique real site before applying WORD/POS and its suffix.
     if (identity->english.empty() ||
             site_reference_key(source) != site_reference_key(identity->english))
         return std::nullopt;
-    return translate_english_site_name(identity->english, &identity->name,
-        site_name_attribute_suffix(identity->name));
+    return translate_site_name(identity->name);
 }
 
 std::optional<std::string> Overlay::translate_book_site_subject(std::string_view source) const {
@@ -515,15 +513,24 @@ std::optional<std::string> Overlay::translate_legends_place(
     // a unique loaded site. Translate both parts without borrowing a site
     // subtype from an ambiguous or unrelated native identity.
     if (const auto pair = split_generated_name_identity(source)) {
-        const auto english = translate_english_site_name(pair->gloss);
+        auto english = translate_extension_site_surface(pair->gloss);
+        if (!english) english = translate_english_site_name(pair->gloss);
         return transliterate_site_spelling(pair->native_name) + "，“" +
             english.value_or(native_text_to_utf8(pair->gloss)) + "”";
+    }
+    if (config_.compositional_rules && RULESETS.has_rules("::generated_names::site")) {
+        if (const auto title = title_only_place_gloss(source)) {
+            auto english = translate_extension_site_surface(*title);
+            if (!english) english = translate_english_site_name(*title);
+            return "“" + english.value_or(native_text_to_utf8(*title)) + "”";
+        }
     }
     // Some native producers explicitly select EnglishName. That provenance
     // permits English translation even when no unique loaded site supplies
     // its ID or class; it never permits guessing a suffix or a native meaning.
     if (english_field) {
         if (const auto label = exact_literal_translation(source)) return label;
+        if (auto heading = translate_extension_site_surface(source)) return heading;
         return translate_english_site_name(source);
     }
     // A standalone place field can also refer to geography. Its spelling
@@ -606,8 +613,16 @@ std::optional<std::string> Overlay::translate_world_artifact_row_location(
             std::optional<std::string> generated;
             if (!site && !words.words[5].id.empty()) generated = translate_history_name(words);
             if (!generated) {
-                auto localized = localize_river_name(words, RiverNames::InputKind::SiteSlots).display(suffix);
-                if (!localized.empty()) generated = std::move(localized);
+                // The Last in row has already resolved its real world_site.
+                // Keep that provenance for the generated slots only.
+                if (site) {
+                    words.site_id = name.site_id;
+                    generated = localize_name_slots(words, suffix);
+                } else {
+                    auto localized = localize_river_name(words,
+                        RiverNames::InputKind::SiteSlots).display(suffix);
+                    if (!localized.empty()) generated = std::move(localized);
+                }
             }
             if (!generated) return std::nullopt;
             if (!place.empty()) place += "·";
@@ -644,7 +659,12 @@ std::vector<std::string> Overlay::site_reference_search_aliases(std::string_view
         append(native_text_to_utf8(pair->native_name));
         append(native_text_to_utf8(pair->gloss));
         append(transliterate_site_spelling(pair->native_name));
-        if (const auto english = translate_english_site_name(pair->gloss)) append(*english);
+        if (const auto english = translate_extension_site_surface(pair->gloss)) append(*english);
+        else append(native_text_to_utf8(pair->gloss));
+        if (const auto display = translate_legends_place(source)) append(*display);
+    } else if (const auto title = title_only_place_gloss(source)) {
+        append(native_text_to_utf8(*title));
+        if (const auto english = translate_extension_site_surface(*title)) append(*english);
         if (const auto display = translate_legends_place(source)) append(*display);
     }
     return aliases;

@@ -1,3 +1,18 @@
+// All three Home surfaces use EnglishName. Prefer the actual site where
+// available; otherwise use the complete place field, never individual words.
+std::optional<std::string> Overlay::translate_adventure_home_name(
+        std::string_view english, const NativeHistoryName *site) const {
+    english = trim_view(english);
+    if (english.empty()) return std::nullopt;
+    auto target = site ? translate_site_name(*site) : translate_legends_place(english, true);
+    if (target && contains_cjk_utf8(*target)) return target;
+    if (site) {
+        target = translate_english_site_name(english, site);
+        if (target && contains_cjk_utf8(*target)) return target;
+    }
+    return transliterate_site_spelling(english);
+}
+
 // The Home producer owns a site and its actual controller ID before it
 // formats either English name. Keep that identity across the retained rows;
 // two organizations with the same English name are not interchangeable.
@@ -30,7 +45,7 @@ std::optional<std::string> Overlay::translate_adventure_home_source(
     if (!heading || source.compare(*heading, separator.size(), separator) != 0)
         return std::nullopt;
     const size_t type_start = *heading + separator.size();
-    const auto site_target = site_name.has_name ? translate_site_name(site_name)
+    const auto site_target = site_name.has_name ? translate_adventure_home_name(*english_site, &site_name)
         : std::optional<std::string>(std::string{});
     if (!site_target) return std::nullopt;
     std::string english_controller;
@@ -43,6 +58,9 @@ std::optional<std::string> Overlay::translate_adventure_home_source(
         if (controller_name.has_name && !english) return std::nullopt;
         english_controller = english.value_or(std::string{});
         controller_target = translate_history_entity_name(controller_name, home.controller_id);
+        if ((!controller_target || !contains_cjk_utf8(*controller_target)) &&
+                controller_name.has_name && !english_controller.empty())
+            controller_target = transliterate_english_name(english_controller, &controller_name);
         if (!controller_target && !controller_name.has_name)
             controller_target = translate_legends_term("an unknown civilization", false);
         if (!controller_target) return std::nullopt;

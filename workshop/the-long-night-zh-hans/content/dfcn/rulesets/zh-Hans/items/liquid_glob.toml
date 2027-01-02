@@ -1,0 +1,8 @@
+base = "items::liquid_glob"
+
+# 仅处理发射物对应的 SOLID_GLOB，不改动其他材料团块。
+[[rulesets]]
+name = "main"
+[rulesets.rules]
+"{::items::the_long_night::solid_round} glob" = "{::items::the_long_night::solid_round}"
+"glob of {::items::the_long_night::solid_round}" = "{::items::the_long_night::solid_round}"

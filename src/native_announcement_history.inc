@@ -113,7 +113,7 @@ static std::vector<NativeAnnouncementParagraph> native_owned_announcement_paragr
     return result;
 }
 
-static std::vector<NativeAnnouncementParagraph> native_adventure_announcement_paragraphs() {
+static std::vector<NativeAnnouncementParagraph> native_adventure_popup_paragraphs() {
     uint32_t flags = 0;
     NativeBorrowedVector<uintptr_t> reports, native;
     // PE 8020f2..80210d / ELF 11b2e6d..11b2e82 hide the box only
@@ -128,6 +128,58 @@ static std::vector<NativeAnnouncementParagraph> native_adventure_announcement_pa
         !native_history_read_vector(native_history_global(0x23d14f0 + 0x116730), native))
         return {};
     return native_owned_announcement_paragraphs(native, true);
+}
+
+static std::vector<NativeAnnouncementParagraph> native_adventure_announcement_paragraphs() {
+    auto paragraphs = native_adventure_popup_paragraphs();
+    // The bound performance owner and the conversation pane are siblings in
+    // adventure_interfacest. Use the selected image's native member layout.
+    const uintptr_t base = native_history_profile_base();
+    if (!base) return paragraphs;
+#ifdef _WIN32
+    const uintptr_t perform = native_reference_address(base, 0x18a85b0);
+#else
+    const uintptr_t perform = native_reference_address(base, 0x22fd520);
+#endif
+    static const uintptr_t anchor = native_history_object_member(1,
+        "adventure_interfacest", "perform.open");
+    if (!anchor || perform < anchor) return paragraphs;
+    const uintptr_t ui = perform - (anchor - 1);
+    uint8_t open = 0;
+    NativeBorrowedVector<uintptr_t> history;
+    if (!native_history_copy(native_history_object_member(ui,
+            "adventure_interfacest", "conversation.open"), open) || open != 1 ||
+        !native_history_read_vector(native_history_object_member(ui,
+            "adventure_interfacest", "conversation.adv_announcement", sizeof(history)), history) ||
+        !history.size()) return paragraphs;
+
+    // PE 86863e..868a1a draws the last eight conversation rows starting
+    // at y=7. Retain preceding wraps of a partially visible first report
+    // for the paragraph viewport, not the rest of the conversation.
+    size_t start = history.size() - std::min(history.size(), size_t{8});
+    int y = 7;
+    if (start) {
+        const auto owner = [&](size_t index) {
+            uintptr_t parent = 0;
+            native_history_copy(native_history_object_field(native_history_vector_at(history, index),
+                "adv_announcementst", 0x20, sizeof(parent)), parent);
+            return parent;
+        };
+        const uintptr_t parent = owner(start);
+        while (start && parent && owner(start - 1) == parent) {
+            --start;
+            --y;
+        }
+        history.begin += start;
+    }
+    auto conversation = native_owned_announcement_paragraphs(history, true);
+    for (auto &paragraph : conversation) {
+        paragraph.conversation_y = y;
+        y += static_cast<int>(paragraph.rows.size());
+    }
+    paragraphs.insert(paragraphs.begin(), std::make_move_iterator(conversation.begin()),
+        std::make_move_iterator(conversation.end()));
+    return paragraphs;
 }
 
 struct NativeAnnouncementLogParentVersion {
@@ -326,7 +378,7 @@ static std::shared_ptr<NativeAnnouncementLogDocument> native_announcement_log_fr
     document->history_event = native_announcement_log_history_event(report, world,
         &document->history_event_publication);
     document->speech = native_announcement_log_speech_record(report, world);
-    if (!document->speech || !document->speech->tokens_complete)
+    if (!document->speech || !document->speech->header_complete)
         document->speech_header = native_announcement_log_speech_header(*document);
     // Capture values on their native owner. Detached workers parse only this
     // immutable snapshot and never borrow a live game object.

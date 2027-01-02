@@ -16,6 +16,11 @@ std::vector<Match> Overlay::find_native_character_matches() const {
     int sheet_bottom = static_cast<int>(std::clamp<int64_t>(
         int64_t(panel.y) + panel.h, sheet_top, gps_->dimy));
     if (sheet_left == sheet_right || sheet_top == sheet_bottom) return result;
+    const auto &customize = g_native_character_customize_button;
+    const auto icon_tile = [&](int x, int y) {
+        return x >= customize.x && x < customize.x + customize.w &&
+            y >= customize.y && y < customize.y + customize.h;
+    };
     const bool inventory_page = native_character_inventory_page(gps_);
     std::vector<Match> native_items;
     if (inventory_page) {
@@ -37,7 +42,7 @@ std::vector<Match> Overlay::find_native_character_matches() const {
     // producer-owned pane supplies source cells or row-discovery candidates;
     // the surrounding full-size strings remain blank addressable storage.
     const auto read_sheet_char = [&](int x, int y) -> unsigned char {
-        return x >= sheet_left && x < sheet_right && y >= sheet_top && y < sheet_bottom
+        return !icon_tile(x, y) && x >= sheet_left && x < sheet_right && y >= sheet_top && y < sheet_bottom
             ? visible_char_at(x, y) : 0;
     };
     constexpr int only_y = -1;
@@ -46,10 +51,18 @@ std::vector<Match> Overlay::find_native_character_matches() const {
     NativeCapturedTextReadScope captured_text_reads;
     CellReadCacheScope cell_reads(*this);
     FortressRosterTranslationScope roster_translations(gps_);
+    const std::vector<Match> native_knowledge = native_knowledge_matches(-1, {});
+    const bool health_document = !native_knowledge.empty() && native_knowledge_frame_.document &&
+        native_knowledge_frame_.document->health_raw;
+    // The Health writer owns everything from the first document row down.
+    // Only the header and controls above it need the generic sheet matcher.
+    if (health_document)
+        sheet_bottom = std::clamp(native_knowledge.front().y, sheet_top, sheet_bottom);
     std::vector<std::string> screen_rows(static_cast<size_t>(gps_->dimy),
         std::string(static_cast<size_t>(gps_->dimx), ' '));
     for (int y = sheet_top; y < sheet_bottom; ++y)
         for (int x = sheet_left; x < sheet_right; ++x) {
+            if (icon_tile(x, y)) continue;
             bool top = false;
             const auto *cell = cell_at(x, y, &top);
             if (cell && cell[0]) screen_rows[y][x] = static_cast<char>(cell[0]);
@@ -63,7 +76,6 @@ std::vector<Match> Overlay::find_native_character_matches() const {
     const auto character_group_rows = capture_character_group_rows();
     std::vector<Match> untranslated_help_rows;
     const auto clipped_template_captions = captured_clipped_captions();
-    const std::vector<Match> native_knowledge = native_knowledge_matches(-1, {});
     for (const auto &match : native_knowledge) {
         if (match.x >= sheet_left && match.y >= sheet_top && match.y < sheet_bottom &&
                 match.length >= 0 && match.length <= sheet_right - match.x)
@@ -151,6 +163,10 @@ std::vector<Match> Overlay::find_native_character_matches() const {
             result.insert(result.end(), std::make_move_iterator(native_items.begin()),
                 std::make_move_iterator(native_items.end()));
         }
+        // A retained header match must not suppress the underlying icon.
+        if (customize.w) std::erase_if(result, [&](const Match &m) {
+            return icon_tile(m.x, m.y) && m.length <= customize.x + customize.w - m.x;
+        });
         return result;
     };
     // Character information -> Health renders one wound heading's side,
@@ -172,7 +188,7 @@ std::vector<Match> Overlay::find_native_character_matches() const {
     };
     int character_health_tabs_y = -1;
     std::string character_health_tabs;
-    for (int row_y = sheet_top; row_y < sheet_bottom; ++row_y) {
+    for (int row_y = sheet_top; !health_document && row_y < sheet_bottom; ++row_y) {
         if (is_character_health_tabs_row(
                 screen_rows[static_cast<size_t>(row_y)])) {
             character_health_tabs_y = row_y;
@@ -338,6 +354,7 @@ std::vector<Match> Overlay::find_native_character_matches() const {
     // graphical Present still respects actual foreground occlusion.
     for (int y = sheet_top; y < sheet_bottom; ++y) {
         for (int x = sheet_left; x < sheet_right; ++x) {
+            if (icon_tile(x, y)) continue;
             unsigned char ch = 0;
             if (screen_override || (header_settings && header_settings->classic)) {
                 bool top = false;
@@ -2440,10 +2457,12 @@ std::vector<Match> Overlay::find_native_character_matches() const {
         const std::string paragraph = normalize_utterance(source);
         // Control captions can have ordinary exact translations too. An
         // unpunctuated RAW description must instead prove that its complete
-        // source belongs to the existing shared P prose index.
+        // source belongs to a creature grammar or the shared P prose index.
         if (paragraph.empty()) return false;
         if (std::string_view(".!?").find(paragraph.back()) == std::string_view::npos) {
-            if (personality_creation || ui_message_trie_.empty()) return false;
+            if (personality_creation) return false;
+            if (translate_generated_description(paragraph)) return true;
+            if (ui_message_trie_.empty()) return false;
             int node = 0;
             for (unsigned char ch : paragraph) {
                 if (native_prose_space(ch)) continue;
@@ -2515,7 +2534,7 @@ std::vector<Match> Overlay::find_native_character_matches() const {
                 panel.x, panel.x + panel.w, panel.y, panel.y + panel.h};
         }
     }
-    if (character_health_tabs_y >= 0 && native_knowledge.empty()) {
+    if (character_health_tabs_y >= 0 && native_knowledge.empty() && !native_health_description_open()) {
         const int first_tab = static_cast<int>(std::min(
             character_health_tabs.find("Status"), character_health_tabs.find("Overview")));
         const int last_tab = static_cast<int>(character_health_tabs.find("Description") + 11);

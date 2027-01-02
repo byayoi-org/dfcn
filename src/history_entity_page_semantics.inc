@@ -2,44 +2,80 @@ case NativeHistoryPageKind::EntityIntroduction: {
     auto entity = subject(NativeHistoryObjectKind::Entity, event.entity_id, false);
     auto world = subject(NativeHistoryObjectKind::World, 0, false);
     if (!entity || !world) return std::nullopt;
-    std::string key = "{a} was a ";
     std::vector<Pieces> fields{*entity};
-    if (!text("species").empty()) {
+    auto raw_species = raw_field(text("species"), "::legends_entity::species");
+    if (raw_species) {
+        fields.push_back(*raw_species);
+    } else if (!text("species").empty()) {
         auto species = translate_creature_descriptor(text("species"));
         if (!species) return std::nullopt;
-        key += "{s} ";
         fields.push_back(Pieces{piece(*species, neutral)});
     }
     const int32_t entity_type = number("entity_type");
+    std::string kind;
+    std::optional<Pieces> profession;
     switch (entity_type) {
-    case 0: key += "civilization of {p}"; break;
-    case 1: case 2: case 3: key += "group from {p}"; break;
-    case 4: key += "bandit gang from {p}"; break;
-    case 5: key += "religion of {p}"; break;
+    case 0: kind = "civilization of "; break;
+    case 1: case 2: case 3: kind = "group from "; break;
+    case 4: kind = "bandit gang from "; break;
+    case 5: kind = "religion of "; break;
     case 6:
-        key += number("cunning") > 10
+        kind = number("cunning") > 10
             ? (number("martial_prowess") > 10 ? "versatile mercenary " : "shadowy military ")
             : "mercenary ";
-        key += number("has_honors") ? "order from {p}" :
-            number("martial_prowess") > 10 ? "company from {p}" : "band from {p}";
+        kind += number("has_honors") ? "order from " :
+            number("martial_prowess") > 10 ? "company from " : "band from ";
         break;
-    case 7: key += "collection of outcasts from {p}"; break;
-    case 8: key += "performance troupe from {p}"; break;
-    case 9: key += "merchant company from {p}"; break;
+    case 7: kind = "collection of outcasts from "; break;
+    case 8: kind = "performance troupe from "; break;
+    case 9: kind = "merchant company from "; break;
     case 10:
-        if (number("guild_craft")) key += "craft guild from {p}";
-        else if (text("guild_profession").empty()) key += "guild from {p}";
-        else {
-            auto profession = translate_unit_profession(text("guild_profession"), true);
-            if (!profession) return std::nullopt;
-            key += "{s} guild from {p}";
-            fields.push_back(Pieces{piece(*profession, neutral)});
+        kind = number("guild_craft") ? "craft guild from " : "guild from ";
+        if (!number("guild_craft") && !text("guild_profession").empty()) {
+            auto label = translate_unit_profession(text("guild_profession"), true);
+            if (!label) return std::nullopt;
+            profession = Pieces{piece(*label, neutral)};
+            fields.push_back(*profession);
         }
         break;
-    default: key += "group from {p}"; break;
+    default: kind = "group from "; break;
     }
-    fields.push_back(*world);
-    auto result = apply(key, fields);
+    std::optional<Pieces> result;
+    // Multi-species groups omit the RAW adjective. A world with a
+    // recognized mod HEAD can still supply the typed group introduction.
+    const bool unnamed_species_group = entity_type >= 1 && entity_type <= 3 &&
+        text("species").empty() && config_.compositional_rules &&
+        std::any_of(event.subjects.begin(), event.subjects.end(), [](const auto &entry) {
+            if (entry.kind != NativeHistoryObjectKind::World || !entry.name.has_name) return false;
+            const auto &root = entry.name.words[5];
+            return root.has_form && generated_name_term("::generated_names::world",
+                root.english_form.empty() ? root.id : root.english_form).has_value();
+        });
+    if ((raw_species || unnamed_species_group) && RULESETS.has_rules("::legends_entity::introduction")) {
+        // The base game prints "group" for three distinct kinds. Only use
+        // the more specific wording with a matching species or world RAW.
+        std::string detail = kind;
+        if (entity_type == 1) detail = "site government from ";
+        if (entity_type == 2) detail = "vessel crew from ";
+        if (entity_type == 3) detail = "migrating group from ";
+        std::vector<std::pair<std::string, Pieces>> bound{{"entity", *entity}, {"world", *world}};
+        if (raw_species) bound.emplace_back("species", *raw_species);
+        if (profession) {
+            detail = "{profession} " + detail;
+            bound.emplace_back("profession", *profession);
+        }
+        const auto previous_failure = failure_detail;
+        const auto prefix = raw_species ? "{entity} was a {species} " : "{entity} was a ";
+        result = apply_bound_toml("::legends_entity::introduction", prefix + detail + "{world}", bound);
+        if (!result) failure_detail = previous_failure;
+    }
+    if (!result) {
+        std::string key = "{a} was a ";
+        if (!text("species").empty()) key += "{s} ";
+        if (profession) key += "{s} ";
+        fields.push_back(*world);
+        result = apply(key + kind + "{p}", fields);
+    }
     if (!result) return std::nullopt;
     if (entity_type == 6) {
         const int32_t count = number("worship_count");
@@ -64,7 +100,9 @@ case NativeHistoryPageKind::EntityIntroduction: {
                 Pieces names;
                 for (int32_t index = 0; index < weapons; ++index) {
                     const auto &source = text("weapon." + std::to_string(index));
-                    auto name = source.empty() ? std::optional<Pieces>(Pieces{}) : term(source);
+                    auto name = source.empty() ? std::optional<Pieces>(Pieces{})
+                        : raw_field(source, "::legends_entity::weapon");
+                    if (!name) name = term(source);
                     if (!name) return std::nullopt;
                     if (index) names.push_back(piece(index + 1 == weapons ? "与" : "、", neutral));
                     join(names, *name);
@@ -101,10 +139,14 @@ case NativeHistoryPageKind::EntityIntroduction: {
             std::string deity_key = ", a ";
             std::vector<Pieces> deity_fields;
             if (!text("deity_species").empty()) {
-                auto species = translate_creature_descriptor(text("deity_species"));
-                if (!species) return std::nullopt;
+                auto species = raw_field(text("deity_species"), "::legends_entity::species");
+                if (!species) {
+                    auto label = translate_creature_descriptor(text("deity_species"));
+                    if (!label) return std::nullopt;
+                    species = Pieces{piece(*label, neutral)};
+                }
                 deity_key += "{s} ";
-                deity_fields.push_back(Pieces{piece(*species, neutral)});
+                deity_fields.push_back(*species);
             }
             const int32_t sex = number("sex");
             deity_key += sex == 0 ? "goddess" : sex == 1 ? "god" : "deity";

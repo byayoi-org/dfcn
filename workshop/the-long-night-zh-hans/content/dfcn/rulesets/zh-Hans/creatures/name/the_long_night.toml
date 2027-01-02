@@ -1,0 +1,229 @@
+base = "creatures::name::the_long_night"
+
+# The name resolver pluralizes the noun before ID. Only the generated
+# "chimera ID-…" denotes a gene-spliced animal; leave vanilla chimera alone.
+[[rulesets]]
+name = "singular"
+[rulesets.rules]
+"{coded_single}" = "{coded_single}"
+"{single_root}" = "{single_root}"
+"land barge" = "陆行驳船"
+# creature_z_not_real.txt：MEAT_NAME 等产物仍会使用材料所属生物的名称。
+"organic" = "有机体"
+"machine" = "机械体"
+"hardlight" = "硬光"
+"plasmoid" = "等离子体"
+"automachine" = "自主机械"
+"nanite" = "纳米机"
+"technist" = "技术师"
+"technarch" = "技术执政官"
+"myriarch" = "万众之主"
+"transmuter" = "嬗变师"
+"nanite puppet" = "纳米机傀儡"
+"nanite husk" = "纳米机空壳"
+"N-life" = "N生命体"
+
+[[rulesets]]
+name = "plural"
+[rulesets.rules]
+"{coded_plural}" = "{coded_plural}"
+"{plural_root}" = "{plural_root}"
+"land barges" = "陆行驳船"
+"organics" = "有机体"
+"machines" = "机械体"
+"hardlights" = "硬光"
+"plasmoids" = "等离子体"
+"automachines" = "自主机械"
+"nanites" = "纳米机"
+"technists" = "技术师"
+"technarchs" = "技术执政官"
+"myriarchs" = "万众之主"
+"transmuters" = "嬗变师"
+"nanite puppets" = "纳米机傀儡"
+"nanite husks" = "纳米机空壳"
+
+[[rulesets]]
+name = "coded"
+[rulesets.rules]
+"{coded_single}" = "{coded_single}"
+"{coded_plural}" = "{coded_plural}"
+
+[[rulesets]]
+name = "coded_single"
+[rulesets.rules]
+"{single_root} ID-{identifier}" = "{single_root} ID-{identifier}"
+"chimera ID-{identifier}" = "嵌合兽 ID-{identifier}"
+
+[[rulesets]]
+name = "coded_plural"
+[rulesets.rules]
+"{plural_root} ID-{identifier}" = "{plural_root} ID-{identifier}"
+"chimeras ID-{identifier}" = "嵌合兽 ID-{identifier}"
+
+[[rulesets]]
+name = "single_root"
+[rulesets.rules]
+"locaste" = "低种姓人"
+"hicaste" = "高种姓人"
+"nucaste" = "新种姓人"
+"cycaste" = "机化种姓人"
+"excaste" = "脱籍种"
+"outcaste" = "弃民"
+"protochimera" = "原始嵌合兽"
+"macrocell" = "巨细胞"
+"polymerid" = "聚合虫"
+"biomorph" = "生物智体"
+"bioframe" = "生物机甲"
+"biodrone" = "生物无人机"
+"biodeity" = "生物机神"
+"biocalamity" = "生物灾厄"
+"biomech" = "生物机械"
+"demimorph" = "半机械智体"
+"demiframe" = "半机械机甲"
+"demidrone" = "半机械无人机"
+"demideity" = "半机械神"
+"demicalamity" = "半机械灾厄"
+"demimech" = "半机械体"
+"cybermorph" = "机械智体"
+"cyberframe" = "机械战甲"
+"cyberdrone" = "机械无人机"
+"cyberdeity" = "机械神"
+"cybercalamity" = "机械灾厄"
+"cybermech" = "机械体"
+"nanomorph" = "纳米智体"
+"nanoframe" = "纳米机甲"
+"nanodrone" = "纳米无人机"
+"nanodeity" = "纳米机神"
+"nanocalamity" = "纳米灾厄"
+"nanomech" = "纳米机械体"
+"holomorph" = "全息智体"
+"holoframe" = "全息机甲"
+"holodrone" = "全息无人机"
+"holodeity" = "全息机神"
+"holocalamity" = "全息灾厄"
+"holomech" = "全息机械体"
+"plasmorph" = "等离子智体"
+"plasmaframe" = "等离子机甲"
+"plasmadrone" = "等离子无人机"
+"plasmadeity" = "等离子机神"
+"plasmacalamity" = "等离子灾厄"
+"plasmech" = "等离子机械体"
+
+[[rulesets]]
+name = "plural_root"
+[rulesets.rules]
+"locastes" = "低种姓人"
+"hicastes" = "高种姓人"
+"nucastes" = "新种姓人"
+"cycastes" = "机化种姓人"
+"excastes" = "脱籍种"
+"outcastes" = "弃民"
+"protochimeras" = "原始嵌合兽"
+"macrocells" = "巨细胞"
+"polymerids" = "聚合虫"
+"biomorphs" = "生物智体"
+"bioframes" = "生物机甲"
+"biodrones" = "生物无人机"
+"biodeities" = "生物机神"
+"biocalamities" = "生物灾厄"
+"biomechs" = "生物机械"
+"demimorphs" = "半机械智体"
+"demiframes" = "半机械机甲"
+"demidrones" = "半机械无人机"
+"demideities" = "半机械神"
+"demicalamities" = "半机械灾厄"
+"demimechs" = "半机械体"
+"cybermorphs" = "机械智体"
+"cyberframes" = "机械战甲"
+"cyberdrones" = "机械无人机"
+"cyberdeities" = "机械神"
+"cybercalamities" = "机械灾厄"
+"cybermechs" = "机械体"
+"nanomorphs" = "纳米智体"
+"nanoframes" = "纳米机甲"
+"nanodrones" = "纳米无人机"
+"nanodeities" = "纳米机神"
+"nanocalamities" = "纳米灾厄"
+"nanomechs" = "纳米机械体"
+"holomorphs" = "全息智体"
+"holoframes" = "全息机甲"
+"holodrones" = "全息无人机"
+"holodeities" = "全息机神"
+"holocalamities" = "全息灾厄"
+"holomechs" = "全息机械体"
+"plasmorphs" = "等离子智体"
+"plasmaframes" = "等离子机甲"
+"plasmadrones" = "等离子无人机"
+"plasmadeities" = "等离子机神"
+"plasmacalamities" = "等离子灾厄"
+"plasmechs" = "等离子机械体"
+
+# Preserve the printed codes, including leading zeroes, experiment,
+# phenotype and integrated weapon loadout. Do not consume a following
+# material, body part or profession as an arbitrary ID suffix.
+[[rulesets]]
+name = "identifier"
+[rulesets.rules]
+"{size}-{trait}{experiment}{#digits}{variant}{loadout}" = "{size}-{trait}{experiment}{#digits}{variant}{loadout}"
+
+[[rulesets]]
+name = "size"
+[rulesets.rules]
+"MCR" = "MCR"
+"MNL" = "MNL"
+"SML" = "SML"
+"LSR" = "LSR"
+"MDM" = "MDM"
+"LRG" = "LRG"
+"HGE" = "HGE"
+"GNT" = "GNT"
+"TTN" = "TTN"
+
+[[rulesets]]
+name = "trait"
+optional = true
+[rulesets.rules]
+"SPNT-" = "SPNT-"
+"HSTL-" = "HSTL-"
+"VSSL-" = "VSSL-"
+"DVNT-" = "DVNT-"
+"AVTR-" = "AVTR-"
+"NCUR-" = "NCUR-"
+"INCR-" = "INCR-"
+"DNGR-" = "DNGR-"
+"BNGN-" = "BNGN-"
+"HZRD-" = "HZRD-"
+"PRBM-" = "PRBM-"
+"EXST-" = "EXST-"
+"AMBT-" = "AMBT-"
+"VRMN-" = "VRMN-"
+"DMST-" = "DMST-"
+"CMPN-" = "CMPN-"
+"LABR-" = "LABR-"
+"WEPN-" = "WEPN-"
+"MLTR-" = "MLTR-"
+"HNTR-" = "HNTR-"
+"VHCL-" = "VHCL-"
+"CRER-" = "CRER-"
+"NMAD-" = "NMAD-"
+"SRVT-" = "SRVT-"
+"SNTN-" = "SNTN-"
+"PRDC-" = "PRDC-"
+
+[[rulesets]]
+name = "experiment"
+optional = true
+[rulesets.rules]
+"EX-" = "EX-"
+
+[[rulesets]]
+name = "variant"
+optional = true
+[rulesets.rules]
+"-V{#digits}" = "-V{#digits}"
+
+[[rulesets]]
+name = "loadout"
+optional = true
+[rulesets.rules]
+"-W{#digits}" = "-W{#digits}"

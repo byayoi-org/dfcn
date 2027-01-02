@@ -20,8 +20,9 @@
         int progress_y = -1, progress_x = -1;
         for (int y = 0; y < gps_->dimy; ++y) {
             if (progress_y < 0) {
-                const size_t creating = context[y].find("Creating ");
-                if (creating != std::string::npos) {
+                const size_t creating = context[y].find("Creating");
+                if (creating != std::string::npos &&
+                        world_creation_caption(std::string_view(context[y]).substr(creating))) {
                     progress_y = y;
                     progress_x = static_cast<int>(creating);
                 }
@@ -113,11 +114,11 @@
                 // bytes for suppression and for the common row compositor.
                 if (worldgen_summary) for (const auto &row : worldgen_summary->rows) {
                     const std::string source = normalize_utterance(row.source);
-                    if (!source.starts_with("Creating ") &&
+                    if (!world_creation_caption(source) &&
                         source.find(", year ") == std::string::npos) continue;
                     // A complete authored stage such as Creating the world
                     // is an interface literal, never a phonetic world name.
-                    auto target = source.starts_with("Creating ")
+                    auto target = world_creation_caption(source)
                         ? translate_worldgen_creation(source)
                         : translate_procedural_fragment(source);
                     if (!target || target->empty()) continue;

@@ -1,0 +1,17 @@
+base = "items::pants"
+
+[[rulesets]]
+name = "singular::main"
+[rulesets.rules]
+"short loincloth" = "短兜裆布"
+"long loincloth" = "长兜裆布"
+"short waistcloth" = "短围腰"
+"long waistcloth" = "长围腰"
+
+[[rulesets]]
+name = "plural::main"
+[rulesets.rules]
+"short loincloths" = "短兜裆布"
+"long loincloths" = "长兜裆布"
+"short waistcloths" = "短围腰"
+"long waistcloths" = "长围腰"

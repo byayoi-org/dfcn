@@ -106,7 +106,8 @@ case 88: { // hf_relationship_denied
     };
     const auto creature = [&](std::string_view key) -> std::optional<Pieces> {
         const auto label = translate_creature_descriptor(std::string(key));
-        return label ? std::optional<Pieces>{Pieces{piece(*label, neutral)}} : std::nullopt;
+        if (label) return Pieces{piece(*label, neutral)};
+        return raw_field(key, "::legends_entity::species");
     };
     switch (event.native_type) {
     case 77: {
@@ -816,7 +817,8 @@ case 88: { // hf_relationship_denied
     }
     case 67: {
         const auto student = subject(NativeHistoryObjectKind::Figure, number("student"));
-        const auto secret = term(text("secret"));
+        auto secret = raw_field(text("secret"), "::legends_interactions::secret");
+        if (!secret) secret = term(text("secret"));
         if (!student || !secret) return std::nullopt;
         std::string key;
         std::vector<Pieces> fields;
@@ -874,8 +876,36 @@ case 88: { // hf_relationship_denied
         const auto actor = number("doer_present")
             ? subject(NativeHistoryObjectKind::Figure, number("doer")) : apply("somebody", {});
         if (!actor || !target) return std::nullopt;
-        // These RAW fields are the authored semantic template. The capture
-        // adapter binds only the two reviewed procedural animal placeholders.
+        // IS_HIST_STRING_1 and _2 surround the second figure. Resolve the
+        // effect from the RAW tail, never by splitting a rendered name.
+        // The same location pieces are reused on the vanilla fallback so a
+        // second lookup cannot advance the site's occurrence cursor twice.
+        std::optional<Pieces> location;
+        if (number("site") >= 0 || number("region") >= 0 || number("layer") >= 0) {
+            location = number("site") >= 0
+                ? subject(NativeHistoryObjectKind::Site, number("site")) : region();
+            if (!location) return std::nullopt;
+        }
+        if (text("interaction_key").empty() && RULESETS.has_rules("::legends_interactions::action")) {
+            const auto before = normalize_utterance(text("interaction_before"));
+            if (!before.empty() && before.find_first_of("{}") == std::string::npos) {
+                if (auto after = raw_field(text("interaction_after"), "::legends_interactions::after")) {
+                    auto pattern = "{actor} " + before + " {target}{after}";
+                    std::vector<std::pair<std::string, Pieces>> bound{
+                        {"actor", *actor}, {"target", *target}, {"after", *after}};
+                    if (location) {
+                        pattern += " in {place}";
+                        bound.emplace_back("place", *location);
+                    }
+                    const auto previous = failure_detail;
+                    if (auto interaction = apply_bound_toml("::legends_interactions::action", pattern, bound)) {
+                        join(result, *interaction);
+                        break;
+                    }
+                    failure_detail = previous;
+                }
+            }
+        }
         std::string key = text("interaction_key").empty() ?
             trim("{a}" + text("interaction_before") + "{a}" + text("interaction_after")) :
             text("interaction_key");
@@ -885,10 +915,7 @@ case 88: { // hf_relationship_denied
             if (!form) return std::nullopt;
             fields.push_back(*form);
         }
-        if (number("site") >= 0 || number("region") >= 0 || number("layer") >= 0) {
-            const auto location = number("site") >= 0
-                ? subject(NativeHistoryObjectKind::Site, number("site")) : region();
-            if (!location) return std::nullopt;
+        if (location) {
             key += " in {p}";
             fields.push_back(*location);
         }

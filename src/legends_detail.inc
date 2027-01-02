@@ -677,6 +677,21 @@ std::vector<int> Overlay::matching_legends_rules(std::string_view source) const 
     return result;
 }
 
+// Only complete fields supplied by a Legends producer enter a mod's RAW
+// vocabulary. In particular a secret may contain a program code, parentheses
+// or a caste ID; it is neither a person's name nor an English sentence.
+static std::optional<std::string> legends_raw_field(
+        std::string_view source, const std::string &scope) {
+    if (source.empty() || !RULESETS.has_rules(scope)) return std::nullopt;
+    const auto field = normalize_utterance(source);
+    if (field.empty() || field.ends_with("...")) return std::nullopt;
+    std::vector<size_t> origins;
+    auto target = RULESETS.translate_with_origins(native_text_to_utf8(field), scope, origins);
+    if (!target || !contains_cjk_utf8(*target) || target->find("[C:") != std::string::npos ||
+            target->find_first_of("\r\n") != std::string::npos) return std::nullopt;
+    return target;
+}
+
 std::optional<std::string> Overlay::translate_legends_term(
         std::string_view value, bool description) const {
     return legends_translation_work([&]() -> std::optional<std::string> {
@@ -693,6 +708,9 @@ std::optional<std::string> Overlay::translate_legends_term(
         return it->second;
     if (const auto it = legends_terms_ci_.find(lower(std::string(value))); it != legends_terms_ci_.end())
         return it->second;
+    if (config_.compositional_rules)
+        if (auto secret = legends_raw_field(value, "::legends_interactions::secret"))
+            return secret;
     // Reviewed knowledge subjects contain punctuation inside their full
     // names (colons and comma-separated geometric objects, for example).
     // Only those exact entries bypass the generic term's prose guard.
@@ -1387,6 +1405,9 @@ std::optional<std::string> Overlay::translate_legends_nested(
     });
 }
 
+static std::optional<NativeHistorySubject> native_written_author_reference(
+    const BookTitleContext &book);
+
 std::optional<std::string> Overlay::translate_legends_event(
         std::string_view value, unsigned depth, bool named_fallback) const {
     return legends_translation_work([&]() -> std::optional<std::string> {
@@ -1493,6 +1514,52 @@ std::optional<std::string> Overlay::translate_legends_event(
             if (event) result = *date + *event;
         }
         if (result) break;
+    }
+    // A work can describe the authoring of another work. The author and
+    // place follow its complete title, before the date handled above. The
+    // generic "{e} by {a}" production cannot establish which words belong
+    // to a generated caste ID, a personal name or the end of a book title.
+    constexpr std::string_view authoring = "the authoring of ", by = " by the ";
+    if (!result && value.starts_with(authoring) && !translation_cpu_only_ &&
+            !g_native_announcement_log_worker_active && config_.compositional_rules &&
+            RULESETS.has_rules("::creatures::name::the_long_night::coded_single")) {
+        const auto resolve_authoring = [&]() -> std::optional<std::string> {
+            std::optional<std::string> answer;
+            for (size_t at = value.find(by, authoring.size()); at != value.npos;
+                    at = value.find(by, at + by.size())) {
+                const auto title = value.substr(authoring.size(), at - authoring.size());
+                const auto rest = value.substr(at + by.size());
+                for (const auto &book : native_book_title_contexts(title, -1, false)) {
+                    const auto author = native_written_author_reference(book);
+                    if (!author || author->species.empty()) continue;
+                    const auto english = reconstruct_site_english_name(author->name);
+                    if (!english) continue;
+                    const auto actor = normalize_utterance(author->species + " " + *english);
+                    if (!rest.starts_with(actor)) continue;
+                    const auto tail = rest.substr(actor.size());
+                    std::string place;
+                    if (!tail.empty()) {
+                        if (!tail.starts_with(" in ") && !tail.starts_with(" at ") &&
+                                !tail.starts_with(" within ")) continue;
+                        const auto location = tail.substr(tail.find(' ', 1) + 1);
+                        const auto site = translate_world_artifact_location(location);
+                        if (!translation_complete_with_native_nicknames(site, location)) continue;
+                        place = "在" + *site;
+                    }
+                    const auto species = legends_raw_field(author->species,
+                        "::creatures::name::the_long_night::coded_single");
+                    const auto name = translate_history_name(author->name, true);
+                    const auto work = translate_book_record(book, depth + 1);
+                    if (!species || !translation_complete_with_native_nicknames(name, *english) ||
+                            !translation_complete_with_native_nicknames(work, title)) continue;
+                    auto candidate = *species + "·" + *name + place + "撰写《" + *work + "》";
+                    if (answer && *answer != candidate) return std::nullopt;
+                    answer = std::move(candidate);
+                }
+            }
+            return answer;
+        };
+        result = resolve_authoring();
     }
     if (!result) {
         // Agreement titles can reduce to a bare entity/name. That resolver
@@ -1695,6 +1762,9 @@ std::optional<std::string> Overlay::translate_legends_text(
     return legends_translation_work([&]() -> std::optional<std::string> {
     TranslationWorkFrame work_frame;
     const std::string source = figure_biography ? normalize_art_utterance(raw) : normalize_utterance(raw);
+    if (!link && !person && !figure_biography &&
+            !RULESETS.creature_description_separator(source).empty())
+        if (auto description = translate_generated_description(source)) return description;
     // A complete link may itself be a title containing commas or parentheses.
     // Look it up before the fallback splits off a relationship annotation.
     if (link && !person && !figure_biography && !source.starts_with("Related ")) {
@@ -2363,6 +2433,11 @@ void Overlay::append_legends_detail_matches(std::vector<std::string> &rows,
                     }
                     if (candidates != 1) target.reset();
                 }
+                // An unvisited, clipped log tab is not a native personal
+                // name. Keep the visible subject if no full title is known.
+                if (!target && config_.compositional_rules)
+                    if (const auto log = split_book_log_title(prefix))
+                        target = log->label + native_text_to_utf8(log->subject) + "……";
                 if (!target) {
                     std::string complete;
                     if (comma != std::string::npos) complete = trim(source.substr(0, comma));

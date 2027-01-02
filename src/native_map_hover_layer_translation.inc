@@ -79,26 +79,14 @@ void Overlay::render_native_map_hover_layer(SDL_Renderer *renderer,
         }
         while (first < last && draw.source[first - draw.x] == ' ') ++first;
         while (last > first && draw.source[last - draw.x - 1] == ' ') --last;
-        const auto current_cell = [&](int x, int y) {
-            if (y < std::max(0, panel.y) || y >= panel_bottom) return false;
-            const size_t at = static_cast<size_t>(x) * gps_->dimy + y;
-            const unsigned char expected = static_cast<unsigned char>(draw.source[x - draw.x]);
-            const unsigned char ch = draw.draw_grid[at * 8];
-            return (ch ? ch : ' ') == expected &&
-                (expected == ' ' || native_ui_top_layer_at(*gps_, at) == draw.top_layer);
-        };
-        // Clipping can remove a tail while retaining the caption's complete
-        // meaning. Suppress only this writer's still-visible native bytes.
-        while (first < last && !current_cell(first, draw.y)) ++first;
-        while (last > first && !current_cell(last - 1, draw.y)) --last;
-        for (int x = first; x < last; ++x)
-            if (!current_cell(x, draw.y)) { last = x; break; }
-        while (last > first && draw.source[last - draw.x - 1] == ' ') --last;
+        // The producer's cursor, clip and subsequent writers delimit the
+        // caption. A repeated word elsewhere cannot claim this draw.
         if (first >= last || first >= right) continue;
         for (const auto &next : plane)
             if (next.y == draw.y && next.x > first && next.sequence != draw.sequence)
                 right = std::min(right, next.x);
-        if (right <= first) continue;
+        last = std::min(last, right);
+        if (last <= first) continue;
 
         // Native CP437 0x0b/0x0c are visible sex glyphs, although isspace
         // treats them as padding. Keep them after the comma in fish captions.
@@ -109,6 +97,8 @@ void Overlay::render_native_map_hover_layer(SDL_Renderer *renderer,
         std::string key = std::to_string(static_cast<int>(draw.map_hover.kind)) + ':' +
             std::to_string(static_cast<int>(draw.map_hover.fragment));
         for (const auto value : draw.map_hover.data) key += ':' + std::to_string(value);
+        if (const auto &plant = draw.map_hover.plant)
+            key += ":plant:" + plant->id + ":" + plant->part;
         key += '\x1f' + complete;
         key += draw.unit_identity_target ? "\x1fowned:" : "\x1funbound:";
         if (draw.unit_identity_target) key += *draw.unit_identity_target;
@@ -151,25 +141,10 @@ void Overlay::render_native_map_hover_layer(SDL_Renderer *renderer,
 
         Match match{first, draw.y, last - first, -2,
             pending ? std::string{} : *target, draw.source.substr(first - draw.x, last - first)};
-        int top = draw.y, rows = 1;
-        const auto *flags = draw.top_layer ? gps_->screentexpos_top_flag : gps_->screentexpos_flag;
-        if (flags) {
-            constexpr uint32_t half_mask = (1u << 3) | (1u << 4);
-            const auto half = flags[static_cast<size_t>(first) * gps_->dimy + draw.y] & half_mask;
-            const int mate = half == (1u << 3) ? draw.y + 1 :
-                half == (1u << 4) ? draw.y - 1 : -1;
-            bool paired = mate >= std::max(0, panel.y) && mate < panel_bottom;
-            for (int x = first; paired && x < last; ++x)
-                paired = current_cell(x, mate) &&
-                    (flags[static_cast<size_t>(x) * gps_->dimy + mate] & half_mask) ==
-                        (half == (1u << 3) ? (1u << 4) : (1u << 3));
-            if (paired) {
-                top = std::min(draw.y, mate); rows = 2;
-                match.native_split_text = true;
-                match.native_split_top_y = top;
-            }
-        }
+        const int top = draw.y;
         if (!submitted.emplace(first, top, last - first, match.source).second) continue;
+        match.native_map_text_top = draw.top_layer;
+        if (draw.map_hover.kind == NativeMapHoverKind::Terrain) match.rule = kNativeTerrainRule;
         match.layout_x = first;
         match.layout_y = top;
         match.layout_length = right - first;
@@ -177,7 +152,7 @@ void Overlay::render_native_map_hover_layer(SDL_Renderer *renderer,
         match.layout_left = true;
         match.layout_fixed_baseline = !match.native_split_text;
         match.layout_foreground_rgb = draw.foreground_rgb;
-        match.native_picture_caption_box = SDL_Rect{first, top, right - first, rows};
+        match.native_picture_caption_box = SDL_Rect{first, top, right - first, 1};
         match.layout_native_clip = panel_pixels;
         prepared_matches_.push_back(std::move(match));
     }

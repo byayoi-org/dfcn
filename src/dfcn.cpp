@@ -115,17 +115,35 @@ static std::optional<NativeActivityDetailDocument> native_activity_detail_docume
 static uintptr_t native_history_profile_base();
 static uintptr_t native_history_global(uintptr_t coordinate);
 static uintptr_t native_current_viewscreen();
+static bool native_history_object_is(uintptr_t object, std::string_view type);
 static std::optional<std::string> native_selected_report_title(std::string_view visible);
 static const NativeHistoryName *native_report_squad_name(std::string_view english, uint64_t epoch);
 #ifdef _WIN32
 struct NativeEmbarkItemFrame;
 struct NativeEmbarkAnimalChoice {
+    enum class Field { Header, PointsLabel, Points, Count, Separator, Name, Cost };
+    Field field = Field::Name;
+    uintptr_t view = 0;
+    bool available = false;
+    int32_t index = -1, choice = -1, count = 0, points = -1, left = -1, right = -1;
     int32_t race = -1;
     int16_t caste = -1, profession = -1;
+    int8_t sex = -1;
+    std::string label;
 };
-static const NativeEmbarkItemFrame *native_embark_item_frame(const graphicst *graphics);
-static const NativeEmbarkAnimalChoice *native_embark_animal_choice(
-    const graphicst *graphics, bool available, int y);
+static const NativeEmbarkItemFrame *native_embark_list_frame(const graphicst *graphics);
+enum class EmbarkItemField {
+    Title, Control, Tab, Header, PointsLabel, Points, Category, Item, Cost, CostNumber,
+    CostSuffix, Animal
+};
+struct NativeEmbarkListField {
+    uintptr_t view = 0, record = 0;
+    int32_t page = -1, left = -1, right = -1, number = 0;
+    EmbarkItemField kind = EmbarkItemField::Control;
+    std::shared_ptr<const NativeEmbarkAnimalChoice> animal;
+};
+static std::shared_ptr<const NativeEmbarkListField> capture_native_embark_list_field(
+    uintptr_t caller, uintptr_t source);
 #endif
 static std::optional<NativeHistoryName> capture_native_editor_name(int32_t expected_context);
 static bool refresh_native_journal_event_sources(const graphicst *graphics);
@@ -138,6 +156,7 @@ struct BookTitleContext {
     int32_t work_id = -1, type = -1, id = -1, subid = -1, event_type = -1, kind = -1;
     std::string title, provider = "unknown", label;
     NativeHistoryName object_name;
+    std::shared_ptr<const NativeHistoryName> log_figure;
 };
 static std::vector<BookTitleContext> native_book_title_contexts(
     std::string_view source, int32_t work_id, bool ascii, int32_t type = -1);
@@ -190,6 +209,7 @@ static bool native_map_artwork_grid(const unsigned char *screen) noexcept;
 static bool native_gameplay_map_screen(bool include_world = false);
 static bool native_world_map_screen();
 static std::pair<uintptr_t, uintptr_t> native_world_civilization_owner();
+static uintptr_t native_world_report_panel(int32_t mode);
 #ifndef _WIN32
 static uintptr_t native_elf_5317_address(uintptr_t address);
 #endif
@@ -202,7 +222,8 @@ static bool native_conversation_tone_odds(uintptr_t caller);
 static bool native_arena_map_screen();
 static std::vector<SDL_Rect> native_text_input_regions(const graphicst &gps,
     const std::vector<std::string> &rows, const unsigned char *screen_override);
-static std::optional<std::vector<std::string>> native_world_artifact_description_lines();
+static std::optional<std::vector<std::string>> native_world_artifact_description_lines(
+    std::vector<uintptr_t> *addresses = nullptr);
 static std::optional<std::vector<std::string>> native_world_site_rumor_lines(bool expanded_only);
 static bool native_history_legends_page();
 static bool native_history_legends_artwork_page();
@@ -773,10 +794,17 @@ struct Match {
     // Embark resources are drawn over the site's final records by native DF.
     // Keep their display section separate from their original source rows.
     bool native_embark_resource = false;
+    bool native_embark_ecology = false;
+    // An engaged value identifies the exact plane of a choose-start write.
+    std::optional<bool> native_embark_top{};
+    // Native map captions, including the species preview, own their plane.
+    std::optional<bool> native_map_text_top{};
+    std::optional<SDL_Rect> native_embark_panel{};
     // Complete native caption box. Picture captions retain pre-tooltip
     // geometry; proven multi-line buttons use it to move text off their
     // overwritten borders. Source spans still own only the original glyphs.
     std::optional<SDL_Rect> native_picture_caption_box{};
+    bool world_civilization_button = false;
     bool native_labor_control = false;
     // The queued job's native objects and row allocation own this caption.
     bool native_workshop_task_row = false;
@@ -846,6 +874,7 @@ struct Match {
     // Reflowed lines already passed through the display-language converter.
     bool language_converted = false;
     uintptr_t native_inventory_record = 0;
+    bool layout_horizontal_rule = false;
 };
 
 static thread_local const Match *g_display_language_match = nullptr;
@@ -1097,6 +1126,13 @@ static constexpr int kConversationToneRule = -170;
 static constexpr int kAdventureActionPanelRule = -171;
 static constexpr int kArenaTreePlantRule = -172;
 static constexpr int kNativeEmbarkItemRule = -173;
+static constexpr int kNativeEmbarkResidentFieldRule = -174;
+static constexpr int kNativeNobleDescriptionRule = -175;
+static constexpr int kNativeTerrainRule = -176;
+static constexpr int kNativeAdventureSheetRule = -177;
+static constexpr int kNativeAdventureAppearanceRule = -178;
+static constexpr int kNativeConversationChoiceRule = -179;
+static constexpr int kNativeAdventureInventoryRule = -180;
 
 static bool is_fortress_noble_symbol_field(const Match &match) {
     return match.rule == kFortressNobleSymbolNameRule ||
@@ -1141,10 +1177,18 @@ enum class NativeMapHoverKind : int32_t {
 enum class NativeMapHoverFragment {
     Complete, LiquidPrefix, LiquidAmount, LiquidSuffix
 };
+// Owned by the draw, not by the map. Never dereference a plant or RAW
+// pointer from the renderer after a tile change or world unload.
+struct NativeTerrainPlant {
+    struct Growth { std::string id, name, plural; };
+    std::string id, name, plural, part;
+    std::vector<Growth> growths;
+};
 struct NativeMapHoverContext {
     NativeMapHoverKind kind = NativeMapHoverKind::None;
     std::array<int32_t, 6> data{};
     NativeMapHoverFragment fragment = NativeMapHoverFragment::Complete;
+    std::shared_ptr<const NativeTerrainPlant> plant{};
 };
 
 struct NativeCivilizationTradeRow {
@@ -1154,6 +1198,7 @@ struct NativeCivilizationTradeRow {
 struct NativeCivilizationOfficialRow {
     std::string name, position;
     size_t position_at = 0;
+    std::shared_ptr<const NativeHistoryName> holder{};
 };
 struct NativeTextCardRow {
     int x = 0, y = 0;
@@ -2292,7 +2337,8 @@ static std::optional<NativePictureCaptionFrame> capture_native_picture_caption_f
 
 enum class NativeInfoTitleKind {
     None, Item, Building, Engraving, Terrain, PlannedEngraving, DisplayStatus, ItemList,
-    NobleSymbolItem, NobleSymbolPosition, NobleSymbolValue, NobleSymbolAmount, ItemStockpile
+    NobleSymbolItem, NobleSymbolPosition, NobleSymbolValue, NobleSymbolAmount, ItemStockpile,
+    ItemBuildingLocation
 };
 
 static bool is_native_noble_symbol_field(NativeInfoTitleKind kind) {
@@ -2305,10 +2351,30 @@ static bool is_native_noble_symbol_field(NativeInfoTitleKind kind) {
 enum class NativeCivilizationField {
     None, TradePrefix, TradeEntity, TradeValue, OfficialName, OfficialPosition,
     FortressRank, FortressPositionLabel, DetailText, AgreementEntity,
-    AgreementQuota, AgreementPrice, AgreementCommodity, AgreementPending
+    AgreementQuota, AgreementPrice, AgreementCommodity, AgreementPending,
+    ListIdentity, ListRelationship
 };
 
+struct NativeWorldCivilizationIdentity {
+    NativeHistoryName name;
+    std::string species;
+    int right = 0;
+};
 #ifdef _WIN32
+static std::shared_ptr<const NativeWorldCivilizationIdentity>
+    capture_native_world_civilization_identity(uintptr_t screen, uintptr_t text);
+static std::shared_ptr<const NativeHistoryName> capture_native_world_official(
+    uintptr_t screen, uintptr_t text);
+// All these calls belong to the same viewscreen_worldst::render function.
+// Use its bound agreement writer as the relocation anchor for both editions.
+static uintptr_t native_world_report_writer(uintptr_t site) {
+    static const auto anchor = native_pe_address(native_history_profile_base(), 0x1c5346);
+    return anchor ? anchor - 0x1c80b6 + site : 0;
+}
+static bool native_world_artifact_writer(uintptr_t caller) {
+    return caller && caller >= native_world_report_writer(0x1d4bef) &&
+        caller <= native_world_report_writer(0x1d55c9);
+}
 struct NativeMissionRosterOwner {
     uintptr_t screen = 0, mission = 0;
     int32_t mode = -1;
@@ -2499,9 +2565,13 @@ enum class NativeAdventureInventoryRole {
     Item,
     Action,
     Deposit,
+    Location,
+    Heading,
+    Burden,
+    Done,
 };
 static NativeAdventureInventoryRole native_adventure_inventory_role(
-    uintptr_t caller, uintptr_t source);
+    uintptr_t caller, uintptr_t source, std::optional<SDL_Rect> *box = nullptr);
 
 enum class NativeAdventureBarterField : uint8_t {
     None, Control, Prompt, Talkline, Reply, Merchant, ItemHeading, Item,
@@ -2543,6 +2613,66 @@ static int capture_native_uniform_member_right(uintptr_t caller, uintptr_t sourc
 
 static std::shared_ptr<const NativeHistoryName> capture_native_caravan_entity_name(
     uintptr_t caller, uintptr_t source);
+
+// The civilization chooser writes the office, delimiter and figure via
+// distinct string temporaries. Copy the active position and name before
+// those strings and both iterator slots go out of scope.
+struct NativeEmbarkRuler {
+    enum class Field { Office, Delimiter, Figure, Vacant };
+    Field field = Field::Office;
+    uintptr_t position = 0;
+    std::string office;
+    std::shared_ptr<const NativeHistoryName> figure;
+};
+
+#ifdef _WIN32
+// setupdwarfgamest draws the rank and the species-specific skill title
+// through the same temporary. Snapshot their owner before it is reused.
+struct NativeEmbarkSkill {
+    enum class Field { Rating, Title, Tab, Header } field = Field::Rating;
+    uintptr_t view = 0, unit = 0, sheet = 0;
+    int32_t page = -1;
+    int32_t citizen = -1, category = -1, index = -1, rating = -1;
+    int16_t skill = -1;
+    int left = -1, right = -1;
+    struct Tab { int x, color; std::string label; };
+    std::vector<Tab> tabs;
+};
+static uintptr_t native_embark_prepare_view(int32_t &page);
+static std::shared_ptr<const NativeEmbarkSkill> capture_native_embark_skill(
+    uintptr_t caller, uintptr_t source, int y, int columns);
+
+struct NativeEmbarkReport {
+    enum class Field {
+        Landmass, Region, Biome, Temperature, Trees, Vegetation, Surroundings,
+        SiteNative, OpenQuote, SiteGloss, CloseQuote, SiteType, Road, Roads,
+        RiverLabel, RiverName, Peak, Resource, Metal
+    };
+    Field field;
+    bool value = false;
+    RiverSize size = RiverSize::Unknown;
+    int left = -1, right = -1; // content interval, exclusive right edge
+    std::shared_ptr<const NativeHistoryName> name;
+};
+static std::shared_ptr<const NativeEmbarkReport> capture_native_embark_report(
+    uintptr_t caller, uintptr_t source, uintptr_t view);
+// The chooser reuses two stack strings for all candidates. Only the producer
+// has the current index; displayed row numbers are not candidate indices.
+struct NativeEmbarkNeighbor {
+    enum class Field { Heading, Name, Summary, Travel } field = Field::Heading;
+    uintptr_t view = 0, entity = 0, site = 0;
+    size_t index = 0;
+    int left = 0, right = 0; // inclusive
+    bool government = false;
+    std::string label, population, direction, duration;
+    int32_t relation = -1;
+    int days = 0;
+};
+static thread_local uintptr_t g_native_embark_site_owner = 0;
+static uintptr_t native_embark_site_view();
+static std::shared_ptr<const NativeEmbarkNeighbor> capture_native_embark_neighbor(
+    uintptr_t caller, uintptr_t source);
+#endif
 
 struct NativeWorkshopTaskCaption {
     uintptr_t building = 0, job = 0;
@@ -2591,6 +2721,8 @@ struct NativeEmbarkListItem {
     int32_t count = 1;
     std::string name;
     std::string builtin_solid_id;
+    uintptr_t record = 0;
+    std::string material_adjective;
 };
 struct NativeRangedTargetCaption {
     std::string body;
@@ -2623,6 +2755,15 @@ struct NativeUnitInventoryCaption {
     uintptr_t record;
     int32_t unit_id;
 };
+struct NativeAdventureSpeciesCard;
+struct NativeAdventureProfileFields;
+#ifdef _WIN32
+enum class ConversationWriter : uint8_t { None, History, Prompt, Query, Caption, Label, Keyword };
+struct NativeConversationChoiceDraw {
+    int top, keyword_y, right, first_y, last_y;
+    std::string caption, keywords;
+};
+#endif
 struct NativeDrawnTextRow {
     int x = 0, y = 0;
     std::string source;
@@ -2664,9 +2805,27 @@ struct NativeDrawnTextRow {
     int info_title_right = -1; // exclusive native draw clip boundary
     NativeCivilizationField civilization_field = NativeCivilizationField::None;
     std::pair<uintptr_t, uintptr_t> civilization_owner{};
+    std::shared_ptr<const NativeWorldCivilizationIdentity> civilization_identity{};
+    std::shared_ptr<const NativeHistoryName> civilization_official{};
     // The chooser's species and civilization draws share a temporary string.
     // Freeze the actual entity before that string is reused or clipped.
     std::shared_ptr<const NativeHistoryName> caravan_entity_name{};
+    std::shared_ptr<const NativeEmbarkRuler> embark_ruler{};
+#ifdef _WIN32
+    uintptr_t embark_site_owner = 0;
+    std::shared_ptr<const NativeEmbarkNeighbor> embark_neighbor{};
+    std::shared_ptr<const NativeEmbarkReport> embark_report{};
+    std::shared_ptr<const NativeEmbarkSkill> embark_skill{};
+    std::shared_ptr<const NativeEmbarkListField> embark_field{};
+    // The species renderer reuses its text box as the hover changes.
+    uint32_t adventure_setup_writer = 0;
+    ConversationWriter conversation_writer = ConversationWriter::None;
+    std::shared_ptr<const NativeConversationChoiceDraw> conversation_choice{};
+    std::shared_ptr<const NativeAdventureSpeciesCard> adventure_species_card{};
+    int32_t adventure_species_id = -1;
+    int32_t adventure_home_index = -1;
+    std::optional<bool> adventure_species_map{};
+#endif
     // The chooser redraws over the map. Save its typed caller and allocated
     // caption span during that draw, before a later native grid replaces it.
     NativeLocationPickerField location_picker_field = NativeLocationPickerField::None;
@@ -2709,6 +2868,7 @@ struct NativeDrawnTextRow {
     RecenterName recenter_name = RecenterName::Authored;
     int burrow_name_columns = 0;
     bool burrow_numbered = false;
+    uintptr_t burrow_symbol_owner = 0;
     std::shared_ptr<const NativeTalkTargetCaption> talk_target{};
     std::shared_ptr<const NativeRangedTargetCaption> ranged_target{};
     std::shared_ptr<const NativeRecenterFollow> recenter_follow{};
@@ -2719,6 +2879,7 @@ struct NativeDrawnTextRow {
     // Freeze the actual option formatter while its renderer frame is live.
     // Pictured ingestion actions and ordinary items share the same addst.
     NativeAdventureInventoryRole adventure_inventory_role = NativeAdventureInventoryRole::None;
+    std::optional<SDL_Rect> adventure_inventory_box{};
     NativeAdventureBarterField adventure_barter_field = NativeAdventureBarterField::None;
     // The work-order producer owns this complete workshop restriction/name.
     std::optional<NativeWorkOrderShopCaption> work_order_shop_caption{};
@@ -2744,6 +2905,11 @@ struct NativeDrawnTextRow {
 #ifdef _WIN32
 static void capture_recenter_draw(NativeDrawnTextRow &row);
 static void capture_native_burrow_name(NativeDrawnTextRow &row);
+static uintptr_t native_adventure_setup_writer(uintptr_t caller);
+static ConversationWriter native_conversation_choice_writer(uintptr_t caller);
+static void capture_native_conversation_choice(NativeDrawnTextRow &row);
+static SDL_Rect native_setup_layer_pixels(const graphicst &view, const SDL_Rect &frame);
+static void capture_native_adventure_species(NativeDrawnTextRow &row);
 #endif
 static std::mutex g_native_drawn_text_mutex;
 static std::vector<NativeDrawnTextRow> g_native_drawn_text_rows;
@@ -2824,6 +2990,7 @@ static thread_local bool g_native_character_foreground = false;
 static bool native_character_foreground_view(const graphicst *) noexcept;
 static bool native_character_translation_active(const graphicst *) noexcept;
 static std::optional<int32_t> native_character_sub_tab(const graphicst *) noexcept;
+static bool native_character_work_details_open(const graphicst *) noexcept;
 static bool native_character_background_view(const graphicst *) noexcept;
 static bool native_character_background_cell_hidden(const graphicst *, int, int) noexcept;
 static bool native_character_background_copy_hidden(SDL_Renderer *, const SDL_Rect *) noexcept;
@@ -3185,7 +3352,8 @@ static void remember_native_drawn_text_row(int x, int y, std::string_view source
         std::optional<NativeTradeItemCaption> trade_item_caption = std::nullopt,
         std::optional<NativeEmbarkListItem> embark_list_item = std::nullopt,
         std::shared_ptr<const NativeRangedTargetCaption> ranged_target = {},
-        std::optional<NativeWorkshopChoiceCaption> workshop_choice = std::nullopt) {
+        std::optional<NativeWorkshopChoiceCaption> workshop_choice = std::nullopt,
+        std::shared_ptr<const NativeEmbarkReclaimHistoryParagraph> reclaim_history = {}) {
     if (native_private_ui_write_active(graphics)) return;
     const bool character = graphics && graphics == g_native_character_write_graphics;
     const bool display = graphics && graphics == g_native_display_write_graphics;
@@ -3211,6 +3379,14 @@ static void remember_native_drawn_text_row(int x, int y, std::string_view source
     auto caravan_entity_name = character ? std::shared_ptr<const NativeHistoryName>{} :
         capture_native_caravan_entity_name(native_caller, address);
 #ifdef _WIN32
+    auto neighbor = !character && !top_layer ?
+        capture_native_embark_neighbor(native_caller, address) : nullptr;
+    auto embark_report = !character && !neighbor && g_native_embark_site_owner ?
+        capture_native_embark_report(native_caller, address, g_native_embark_site_owner) : nullptr;
+    auto embark_skill = !character && !top_layer && graphics ?
+        capture_native_embark_skill(native_caller, address, y, graphics->dimx) : nullptr;
+    auto embark_field = !character && !top_layer && graphics ?
+        capture_native_embark_list_field(native_caller, address) : nullptr;
     const auto roster_field = native_mission_roster_field(native_caller);
     NativeMissionRosterOwner roster_owner;
     NativeMissionAssignmentName assignment_name;
@@ -3229,10 +3405,28 @@ static void remember_native_drawn_text_row(int x, int y, std::string_view source
             complete_source = source;
     }
 #endif
-    const auto civilization_owner = civilization_field != NativeCivilizationField::None &&
+    std::pair<uintptr_t, uintptr_t> civilization_owner{};
+    std::shared_ptr<const NativeWorldCivilizationIdentity> civilization_identity;
+    std::shared_ptr<const NativeHistoryName> civilization_official;
+    if (civilization_field == NativeCivilizationField::ListIdentity ||
+            civilization_field == NativeCivilizationField::ListRelationship) {
+        // The list exists even when the pointer is outside it. last_hover_ent
+        // describes the details on the other side, not the row being written.
+        civilization_owner.first = native_world_report_panel(1);
+#ifdef _WIN32
+        if (civilization_owner.first && civilization_field == NativeCivilizationField::ListIdentity)
+            civilization_identity = capture_native_world_civilization_identity(
+                civilization_owner.first, address);
+#endif
+    } else if (civilization_field != NativeCivilizationField::None &&
             civilization_field != NativeCivilizationField::FortressRank &&
-            civilization_field != NativeCivilizationField::FortressPositionLabel
-        ? native_world_civilization_owner() : std::pair<uintptr_t, uintptr_t>{};
+            civilization_field != NativeCivilizationField::FortressPositionLabel) {
+        civilization_owner = native_world_civilization_owner();
+#ifdef _WIN32
+        if (civilization_owner.second && civilization_field == NativeCivilizationField::OfficialName)
+            civilization_official = capture_native_world_official(civilization_owner.first, address);
+#endif
+    }
     // Identity translation acquires TranslationStateScope before any native
     // registry mutex. Freeze organization evidence in that same lock order.
     auto justice_organization = top_layer || character ? std::nullopt :
@@ -3352,6 +3546,8 @@ static void remember_native_drawn_text_row(int x, int y, std::string_view source
         row.info_title_right = info_title_right;
         row.civilization_field = civilization_field;
         row.civilization_owner = civilization_owner;
+        row.civilization_identity = std::move(civilization_identity);
+        row.civilization_official = std::move(civilization_official);
         row.caravan_entity_name = std::move(caravan_entity_name);
         if (row.caravan_entity_name) row.caption_source = true;
         row.location_picker_field = location_picker_field;
@@ -3374,7 +3570,14 @@ static void remember_native_drawn_text_row(int x, int y, std::string_view source
             row.caption_source = true;
         }
         row.native_caller = native_caller;
+        row.reclaim_history = std::move(reclaim_history);
 #ifdef _WIN32
+        row.embark_site_owner = neighbor ? neighbor->view : g_native_embark_site_owner;
+        row.embark_neighbor = std::move(neighbor);
+        row.embark_report = std::move(embark_report);
+        row.embark_skill = std::move(embark_skill);
+        row.embark_field = std::move(embark_field);
+        if (row.embark_site_owner || row.embark_skill || row.embark_field) row.caption_source = true;
         row.mission_roster_owner = roster_owner;
         if (roster_owner.screen) {
             row.complete_source.assign(complete_source);
@@ -3393,7 +3596,8 @@ static void remember_native_drawn_text_row(int x, int y, std::string_view source
         if (row.justice_plot) row.caption_source = true;
         if (!character) {
             row.adventure_crafting_role = native_adventure_crafting_role(native_caller, address);
-            row.adventure_inventory_role = native_adventure_inventory_role(native_caller, address);
+            row.adventure_inventory_role = native_adventure_inventory_role(
+                native_caller, address, &row.adventure_inventory_box);
             row.adventure_barter_field = native_adventure_barter_field(native_caller);
         }
         if (row.adventure_crafting_role != NativeAdventureCraftingRole::None ||
@@ -3466,11 +3670,19 @@ static void remember_native_drawn_text_row(int x, int y, std::string_view source
             complete_source.find_first_of("\r\n") == std::string_view::npos)
             row.complete_source.assign(complete_source);
 #ifdef _WIN32
+        capture_native_adventure_species(row);
+        capture_native_conversation_choice(row);
         capture_native_burrow_name(row);
 #endif
         if (row.caption_source && graphics && !top_layer && !character &&
 #ifdef _WIN32
-                !row.mission_roster_owner.screen &&
+                !row.adventure_setup_writer && row.conversation_writer == ConversationWriter::None &&
+                row.adventure_inventory_role == NativeAdventureInventoryRole::None &&
+                !row.embark_site_owner && !row.embark_skill && !row.embark_field &&
+                !row.mission_roster_owner.screen && row.info_title_kind != NativeInfoTitleKind::Terrain &&
+                row.info_title_kind != NativeInfoTitleKind::ItemBuildingLocation &&
+                !row.civilization_owner.first && !native_world_artifact_writer(native_caller) &&
+                row.map_hover.kind != NativeMapHoverKind::Terrain &&
 #endif
                 !row.workshop_task_caption && !row.workshop_choice &&
                 !row.slab_memorial && !row.arena_tree_caption)
@@ -3879,6 +4091,9 @@ struct NativeOriginCaption {
     int y = 0;
     std::string visible;
     std::string complete;
+    uintptr_t screen = 0;
+    int32_t civ_id = -1;
+    int width = 0;
 };
 
 static std::mutex g_origin_caption_mutex;
@@ -3924,6 +4139,16 @@ struct NativeKnowledgeBoxBoundary {
     size_t native_row_end = 0;
 };
 
+// Owned copy from the selected unit's creature/caste. Never keep a borrowed
+// unit, text box or RAW pointer on the rendering thread.
+struct NativeHealthRaw {
+    int32_t unit_id = -1, race = -1;
+    int16_t caste = -1;
+    std::string description;
+};
+static bool native_health_description_open() noexcept;
+static bool native_health_unit_current(int32_t id) noexcept;
+
 struct NativeKnowledgeDocument {
     bool character_knowledge_bound = false;
     std::string source;
@@ -3936,6 +4161,7 @@ struct NativeKnowledgeDocument {
     std::vector<std::string> rows;
     std::vector<uintptr_t> row_addresses;
     std::vector<NativeKnowledgeBoxBoundary> box_boundaries;
+    std::shared_ptr<const NativeHealthRaw> health_raw;
     std::shared_ptr<const NativeHistoryDocument> story_event;
     std::shared_ptr<const NativeFormDescription> form;
     int32_t performance_choice_type = -1;
@@ -4017,6 +4243,8 @@ struct NativeKnowledgeLayout {
     int width = 0;
     bool personality = false;
     bool health = false;
+    bool native_health_sections = false;
+    std::shared_ptr<const NativeHealthRaw> health_raw;
     bool thoughts = false;
     bool overview_footer = false;
     int tile_x = 0;
@@ -4026,6 +4254,7 @@ struct NativeKnowledgeLayout {
     int font_pixels = 0;
     int line_height_pixels = 0;
     std::vector<std::string> lines;
+    std::unordered_set<size_t> divider_lines;
     // Native palette bytes, one per Unicode codepoint in each translated
     // line; -1 uses the document foreground. These follow the translated
     // clauses through wrapping, never the scrolled English grid rows.
@@ -4227,6 +4456,7 @@ public:
     void render_native_notification_layer(SDL_Renderer *renderer);
 #ifdef _WIN32
     void render_native_fortress_popup_layer(SDL_Renderer *renderer);
+    void render_native_species_card(SDL_Renderer *renderer);
 #endif
     void render_native_pause_layer(SDL_Renderer *renderer);
     void render_native_topbar_layer(SDL_Renderer *renderer);
@@ -4365,13 +4595,22 @@ public:
     bool translated_name_editor_search_matches(std::string_view word_id,
         std::string_view source, std::string_view native_word, int32_t part,
         std::string_view query) const;
+    struct ConversationRumor {
+        int32_t type = -1, first_id = -1, second_id = -1;
+        int32_t region_id = -1, position_site = -1;
+        std::string office;
+        bool operator==(const ConversationRumor &) const = default;
+    };
+    using ConversationRumors = std::unordered_map<std::string, ConversationRumor>;
     void capture_conversation_choices(
         const std::vector<std::pair<std::string, std::string>> &choices,
-        const std::vector<std::pair<std::string, std::string>> &artifact_names = {});
+        const std::vector<std::pair<std::string, std::string>> &artifact_names = {},
+        ConversationRumors rumors = {});
     void clear_conversation_choices() { capture_conversation_choices({}); }
     int native_knowledge_required_rows(const std::string &source, int width,
         bool personality = false, bool health = false, bool thoughts = false,
-        int32_t opening_work_id = -1, const std::shared_ptr<const NativeFormDescription> &form = {}) const;
+        int32_t opening_work_id = -1, const std::shared_ptr<const NativeFormDescription> &form = {},
+        const std::shared_ptr<const NativeHealthRaw> &health_raw = {}) const;
     bool capture_name_word_forms(NativeHistoryName &name) const;
     NativeSavedNameVocabulary saved_name_vocabulary() const;
 
@@ -4433,6 +4672,7 @@ private:
     using ConversationChoices = std::vector<std::pair<std::string, std::string>>;
     std::shared_ptr<const ConversationChoices> conversation_choices_;
     std::shared_ptr<const ConversationChoices> conversation_artifact_names_;
+    ConversationRumors conversation_rumors_;
     ConversationChoices conversation_choice_content_;
     struct ConversationKeywordTranslation {
         std::optional<std::string> target;
@@ -4620,7 +4860,9 @@ private:
         const NativeHistoryName &name, std::string_view source) const;
     std::string site_name_core(const NativeHistoryName &name) const;
     std::optional<std::string> localize_name_slots(const NativeHistoryName &name,
-        std::string_view suffix = {}) const;
+        std::string_view suffix = {}, bool site_surface = false) const;
+    std::optional<std::string> translate_extension_site_surface(
+        std::string_view english, std::string_view suffix = {}) const;
     std::optional<std::string> localize_library_name(const NativeHistoryName &name) const;
     std::string translate_art_form_name(std::string_view raw, int name_type,
         const NativeHistoryName *identity = nullptr) const;
@@ -4637,8 +4879,10 @@ private:
         RiverDisplayField field, std::string_view source) const;
     std::string translate_river_text(std::string_view source,
         RiverSize category = RiverSize::Unknown) const;
+    std::optional<NativeHistoryName> resolve_river_surface_name(std::string_view source) const;
     RiverNames::Result localize_river_name(const NativeHistoryName &name,
-        RiverNames::InputKind kind = RiverNames::InputKind::NativeSlots) const;
+        RiverNames::InputKind kind = RiverNames::InputKind::NativeSlots,
+        bool site_surface = false) const;
     std::vector<std::string> river_name_search_aliases(const RiverNameIdentity &identity) const;
     void append_river_name_matches(std::vector<std::string> &rows,
         std::vector<Match> &matches, int only_y) const;
@@ -4900,6 +5144,9 @@ private:
     RiverNames river_names_;
     VolcanoNames volcano_names_;
     uint64_t river_names_revision_ = 0;
+    mutable uint64_t river_surface_revision_ = 0;
+    mutable std::unordered_map<std::string, std::vector<NativeHistoryWord>> river_surface_forms_;
+    mutable std::unordered_map<std::string, std::optional<NativeHistoryName>> river_surface_name_cache_;
     mutable std::string river_name_cache_world_;
     struct RiverNameCacheEntry {
         std::string text;
@@ -5221,6 +5468,7 @@ private:
     bool native_ui_copy_passthrough_ = false;
     bool main_menu_frame_ = false;
     bool settings_video_frame_ = false;
+    bool adventure_profile_frame_ = false;
     std::vector<Match> prepared_matches_;
     std::vector<unsigned char> adventure_before_hover_grid_;
     std::vector<uint32_t> adventure_before_hover_flags_;
@@ -5517,6 +5765,10 @@ private:
         bool liquid_print = false) const;
     std::optional<std::string> translate_map_track(std::string_view source) const;
     std::optional<std::string> translate_arena_numbered_creature(std::string_view source) const;
+    std::optional<std::string> translate_native_terrain(std::string_view source,
+        const NativeMapHoverContext &context) const;
+    void append_native_terrain_draw(const NativeDrawnTextRow &draw,
+        std::vector<std::string> &rows, std::vector<Match> &matches) const;
     std::optional<std::string> translate_map_hover_phrase(std::string_view source,
         const NativeMapHoverContext &context,
         const std::optional<std::string> &unit_target = {}) const;
@@ -5584,7 +5836,12 @@ private:
         std::vector<NativeTextCard> &action_cards) const;
     std::optional<NativeTextCard> capture_world_action_card(
         const SDL_Rect &rect, std::string_view label) const;
+#ifdef _WIN32
+    void append_world_civilization_records(uintptr_t panel, std::vector<std::string> &rows,
+        std::vector<Match> &matches, int only_y) const;
+#else
     std::vector<NativeTextCard> capture_world_civilization_records(const SDL_Rect &panel) const;
+#endif
     void append_world_site_phrases(const NativeTextCard &card,
         std::vector<std::string> &rows, std::vector<Match> &matches, int only_y,
         bool action_control = false, bool reclaim_history = false) const;
@@ -5614,13 +5871,27 @@ private:
     void layout_world_site_card(SDL_Renderer *renderer);
     bool append_world_artifact_rows(std::vector<std::string> &rows,
         std::vector<Match> &matches, int only_y) const;
+#ifdef _WIN32
+    std::optional<NativeTextCard> capture_world_artifact_description_card() const;
+#else
     std::optional<NativeTextCard> capture_world_artifact_description_card(
         int footer_x, int footer_end, int footer_y) const;
+#endif
     size_t append_world_artifact_description(const NativeTextCard &card,
         std::vector<std::string> &rows, std::vector<Match> &matches, int only_y) const;
     void layout_world_artifact_rows(SDL_Renderer *renderer);
     std::optional<NativeTextCard> capture_embark_site_card(
         const std::vector<std::string> &rows) const;
+#ifdef _WIN32
+    std::vector<Match> find_native_embark_site_matches(uintptr_t view, int only_y,
+        const unsigned char *screen_override) const;
+    void mask_native_setup_writes(const std::vector<Match> &matches,
+        std::vector<uint8_t> &base, std::vector<uint8_t> &top) const;
+    void append_native_embark_controls(uintptr_t view,
+        const std::vector<const NativeDrawnTextRow *> &draws,
+        std::vector<Match> &matches, int only_y) const;
+    std::optional<std::string> translate_embark_neighbor(const NativeEmbarkNeighbor &fact) const;
+#endif
     std::vector<uint8_t> capture_embark_map_text_cells() const;
     std::vector<uint8_t> capture_map_text_cells() const;
     std::optional<NativeTextCard> capture_embark_reclaim_history() const;
@@ -5630,6 +5901,12 @@ private:
         std::vector<std::string> &rows, std::vector<Match> &matches, int only_y) const;
     void append_embark_site_ecology(const NativeTextCard &card,
         std::vector<std::string> &rows, std::vector<Match> &matches, int only_y) const;
+    struct EmbarkResource {
+        size_t at;
+        std::string target;
+    };
+    std::vector<EmbarkResource> parse_embark_resources(std::string_view source) const;
+    std::optional<std::string> translate_embark_resources(std::string_view source) const;
     void append_embark_site_resources(NativeTextCard &card,
         std::vector<std::string> &rows, std::vector<Match> &matches, int only_y) const;
     void append_embark_resource_fields(std::vector<std::string> &rows,
@@ -5738,7 +6015,8 @@ private:
     void append_fortress_build_material_fields(std::vector<std::string> &rows,
         std::vector<Match> &matches, int only_y) const;
     void append_fortress_build_placement_fields(std::vector<std::string> &rows,
-        std::vector<Match> &matches, int only_y) const;
+        std::vector<Match> &matches, int only_y,
+        const unsigned char *screen_override) const;
     void append_fortress_remembered_material(std::vector<std::string> &rows,
         std::vector<Match> &matches, int only_y,
         const unsigned char *screen_override) const;
@@ -6070,12 +6348,18 @@ private:
         const std::string &source, int width, bool personality = false,
         bool health = false, bool thoughts = false, bool overview_footer = false,
         int32_t opening_work_id = -1, bool opens_with_work_title = false,
-        const std::shared_ptr<const NativeFormDescription> &form = {}) const;
+        const std::shared_ptr<const NativeFormDescription> &form = {},
+        bool native_health_sections = false,
+        const std::shared_ptr<const NativeHealthRaw> &health_raw = {}) const;
     std::optional<std::string> translate_character_thought_paragraph(
         std::string_view source, std::vector<size_t> *origins = nullptr) const;
     TranslationResult translate_character_thought_paragraph_result(std::string_view source) const;
+    std::optional<std::string> translate_generated_description(
+        std::string_view source, std::vector<size_t> *origins = nullptr,
+        std::vector<size_t> *divider_offsets = nullptr) const;
     std::optional<std::string> translate_health_description_block(
-        std::string_view source, std::vector<size_t> *origins = nullptr) const;
+        std::string_view source, std::vector<size_t> *origins = nullptr,
+        std::vector<size_t> *divider_offsets = nullptr, const NativeHealthRaw *raw = nullptr) const;
     std::vector<Match> embark_pause_menu_matches() const;
     std::vector<Match> native_knowledge_matches(
         int only_y, const std::vector<Match> &pause_menu, bool allow_transition = true) const;
@@ -6126,15 +6410,46 @@ private:
     bool layout_adventure_setup_selection(SDL_Renderer *renderer);
     void append_adventure_skill_matches(std::vector<std::string> &rows,
         std::vector<Match> &matches, int only_y, const unsigned char *screen_override) const;
+#ifdef _WIN32
+    bool find_native_adventure_species_matches(int only_y, const unsigned char *screen_override,
+        std::vector<Match> &result) const;
+    bool find_native_adventure_origin_matches(int only_y, const unsigned char *screen_override,
+        std::vector<Match> &result) const;
+    bool find_native_adventure_profile_matches(int only_y, const unsigned char *screen_override,
+        std::vector<Match> &result) const;
+    void append_native_adventure_loadout(uintptr_t owner, int32_t tab,
+        const std::vector<const NativeDrawnTextRow *> &draws,
+        const NativeAdventureProfileFields &field) const;
+    std::pair<std::string, std::string> native_adventure_name_pair(uintptr_t address,
+        const std::string &native, const std::string &gloss) const;
+    std::optional<std::string> native_adventure_site_caption(uintptr_t site,
+        const NativeDrawnTextRow &draw) const;
+    void append_native_adventure_sheet(std::vector<std::string> *rows,
+        std::vector<Match> &out, int only_y, const unsigned char *screen_override) const;
+    bool append_native_adventure_inventory(std::vector<Match> &out, int only_y,
+        const unsigned char *screen_override) const;
+    const NativeKnowledgeLayout &prepare_native_adventure_description(
+        const std::string &source, int width, std::shared_ptr<const NativeHealthRaw> raw) const;
+    void append_native_adventure_appearance(uintptr_t owner,
+        const std::vector<const NativeDrawnTextRow *> &draws,
+        std::vector<Match> &out, int only_y) const;
+    void repair_native_adventure_sheet_edges();
+    void append_adventure_personality_description(std::vector<Match> &matches, int only_y) const;
+    void append_native_embark_skills(uintptr_t view, int32_t page, std::vector<Match> &fields,
+        int only_y, const unsigned char *raw) const;
+#else
     void append_embark_skill_matches(std::vector<std::string> &rows,
         std::vector<Match> &matches, int only_y, const unsigned char *screen_override) const;
+#endif
     bool layout_adventure_skills(SDL_Renderer *renderer);
+#ifndef _WIN32
     void append_adventure_personality_matches(std::vector<std::string> &rows,
         std::vector<Match> &matches, int only_y, const unsigned char *screen_override) const;
     void layout_adventure_personality_needs(SDL_Renderer *renderer);
     void layout_adventure_personality_actions(SDL_Renderer *renderer);
     void append_adventure_personality_description(std::vector<std::string> &rows,
         std::vector<Match> &matches, int only_y, const unsigned char *raw) const;
+#endif
     void recover_adventure_skill_rows();
     void ensure_adventure_background_matches();
     void prepare_adventure_hover_suppression();
@@ -6223,13 +6538,15 @@ private:
         const Rule &rule, const std::vector<std::string> &captures,
         std::string_view source) const;
     std::optional<std::string> translate_ui_message_capture(
-        std::string_view source, bool unit_label) const;
+        std::string_view source, bool unit_label, bool speech_actor = false) const;
     TranslationResult translate_ui_message_capture_display(
         std::string_view source, bool unit_label = false) const;
     std::optional<std::string> translate_conversation_keywords(
         std::string_view source, std::string_view bound_caption = {}) const;
     std::optional<std::string> translate_conversation_choice(
         std::string_view source) const;
+    std::optional<std::pair<std::string, std::string>> translate_conversation_rumor(
+        std::string_view caption) const;
     std::optional<std::string> translate_adventure_action_choice(
         std::string_view source, const std::vector<int> &source_colors,
         std::vector<int> &target_colors, const NativePerformanceChoice *native_choice = nullptr) const;
@@ -6282,13 +6599,15 @@ private:
     std::optional<std::string> translate_tavern_title(std::string_view source) const;
     std::string translate_tavern_identity(std::string_view native, std::string_view gloss) const;
     std::optional<std::string> region_name_gloss(std::string_view noun) const;
+    std::optional<std::string> translate_extension_heading(
+        std::string_view source, const std::string &scope) const;
     struct ProceduralNameHead {
         std::string_view source;
         std::string_view gloss;
     };
     enum class ProceduralFragmentContext {
         general_text, generated_name, non_entity_name, personal_name, native_person_name, native_name_group, native_item_name, book_title,
-        civilization_name, english_site_name
+        civilization_name, english_site_name, extension_heading, world_identity
     };
     std::optional<std::string> translate_procedural_fragment(
         const std::string &screen_text, bool phonetic_only = false,
@@ -6300,12 +6619,16 @@ private:
         const std::string &source) const;
     std::optional<std::string> translate_adventure_origin_source(
         std::string_view source) const;
+    std::optional<std::string> translate_adventure_occupation(
+        std::string_view source, bool position = false) const;
     std::optional<std::string> translate_adventure_background_source(
-        std::string_view source, std::string_view native_given = {}) const;
+        std::string_view source, const NativeAdventureWorship *worship = nullptr) const;
     std::optional<std::string> translate_adventure_belief_source(
         size_t paragraph_index, const NativeAdventureBeliefCache &belief) const;
     std::optional<std::string> translate_adventure_religion_name(
         const NativeHistoryName &name) const;
+    std::optional<std::string> translate_adventure_home_name(
+        std::string_view english, const NativeHistoryName *site = nullptr) const;
     std::optional<std::string> translate_adventure_home_source(
         std::string_view source, const NativeAdventureHomeCache &home) const;
     std::optional<std::string> translate_deity_spheres(
@@ -6460,8 +6783,9 @@ private:
         bool captured_memory_source) const;
 #ifdef _WIN32
     bool uses_native_embark_item_text() const;
-    bool native_embark_item_list_matches(const NativeEmbarkItemFrame &frame, int only_y, const unsigned char *screen_override,
-            std::vector<Match> &matches) const;
+    std::vector<Match> native_embark_list_matches(const NativeEmbarkItemFrame &frame,
+        int only_y, const unsigned char *screen_override) const;
+    std::optional<std::string> translate_embark_animal(const NativeEmbarkAnimalChoice &animal) const;
     std::optional<std::string> translate_embark_list_item(const NativeEmbarkListItem &item) const;
 #endif
     std::optional<std::string> translate_captured_embark_item_segments(
@@ -6814,7 +7138,8 @@ bool Overlay::translated_stocks_search_matches(std::string_view source,
 
 void Overlay::capture_conversation_choices(
         const std::vector<std::pair<std::string, std::string>> &choices,
-        const std::vector<std::pair<std::string, std::string>> &artifact_names) {
+        const std::vector<std::pair<std::string, std::string>> &artifact_names,
+        ConversationRumors rumors) {
     TranslationStateScope translation_scope;
     std::lock_guard<std::mutex> lock(conversation_choices_mutex_);
     ConversationChoices names = artifact_names;
@@ -6822,8 +7147,13 @@ void Overlay::capture_conversation_choices(
     names.erase(std::unique(names.begin(), names.end()), names.end());
     const bool same_names = conversation_artifact_names_
         ? *conversation_artifact_names_ == names : names.empty();
-    if (same_names && ((!conversation_choices_ && choices.empty()) ||
+    const bool same_rumors = conversation_rumors_ == rumors;
+    if (same_names && same_rumors && ((!conversation_choices_ && choices.empty()) ||
             (conversation_choices_ && *conversation_choices_ == choices))) return;
+    if (!same_rumors) {
+        conversation_rumors_ = std::move(rumors);
+        conversation_keyword_cache_.clear();
+    }
     if (!same_names) {
         conversation_artifact_names_ = names.empty() ? nullptr :
             std::make_shared<const ConversationChoices>(std::move(names));
@@ -7552,6 +7882,31 @@ bool Overlay::load_compositional_rules() {
             }
             const auto native = utf8_to_cp437(source, true);
             if (!native || native->empty()) return std::nullopt;
+            // Generated descriptions store the historical figure and capital
+            // as complete EnglishName fields, not live figure/site IDs.
+            if (kind == "raw_author") {
+                if (auto name = translate_english_character_name(*native)) return name;
+                const auto given = std::string_view(*native).substr(0, native->find(' '));
+                if (auto name = translate_english_character_name(*native, given)) return name;
+                // An extension can generate a surname outside the WORD
+                // vocabulary. Only pronounce a plain pair, never a nickname.
+                const auto surname = trim_view(std::string_view(*native).substr(given.size()));
+                const auto plain = [](std::string_view word) {
+                    return !word.empty() && word.find_first_not_of(
+                        "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ-") == std::string_view::npos;
+                };
+                if (plain(given) && plain(surname))
+                    return transliterate_native_language_word(given) + "·" +
+                        transliterate_native_language_word(surname);
+                return std::nullopt;
+            }
+            if (kind == "raw_capital") {
+                auto site = translate_legends_place(*native, true);
+                if (site && !site->empty() && *site != source) return site;
+                // An old capital need not have a unique surviving site.
+                // Preserve its pronunciation without inventing a site class.
+                return transliterate_site_spelling(*native);
+            }
             // Tasks, prose and item captions must resolve containers through
             // the same contents/material grammar, not a second TOML spelling.
             if (kind == "storage_container")
@@ -8566,6 +8921,7 @@ void Overlay::reset_render_state() {
     native_ui_layout_page_.reset();
     native_ui_toolbar_tooltip_.reset();
     fortress_map_frame_ = false;
+    adventure_profile_frame_ = false;
     main_menu_frame_ = false;
     settings_video_frame_ = false;
     prepared_matches_.clear();
@@ -9565,11 +9921,27 @@ static std::optional<std::string_view> legends_structure_caption_key(
     return std::nullopt;
 }
 
+// A generated civilization adjective includes its complete RAW identifier.
+// Fold the ordinary noun, never the code. Only the registered creature
+// grammar can license digits in this field, not a generic word/ID match.
+static std::optional<std::string> world_site_generated_race(std::string_view value) {
+    const auto id = value.find(" ID-");
+    if (id == std::string_view::npos || !RULESETS.has_rules("::creatures::name::generated"))
+        return std::nullopt;
+    std::vector<size_t> offsets;
+    auto target = RULESETS.translate_with_origins(
+        native_text_to_utf8(value), "::creatures::name::generated", offsets);
+    if (!target || !target->ends_with(value.substr(id)) || !contains_cjk_utf8(*target))
+        return std::nullopt;
+    return target;
+}
+
 static bool world_site_type_shape(std::string_view source) {
     // Native site-kind nouns are shared by journal cards, map headings and
     // typed name/gloss records. Prefix wording and Chinese terminology stay
     // in the existing translation tables and procedural phrase resolver.
-    const std::string folded = lower(std::string(trim_view(source)));
+    source = trim_view(source);
+    const std::string folded = lower(std::string(source));
     static constexpr std::string_view nouns[] = {
         "halls", "hillock", "hillocks", "fortress", "pits", "retreat",
         "town", "hamlet", "location", "labyrinth", "lair", "cave",
@@ -9579,13 +9951,16 @@ static bool world_site_type_shape(std::string_view source) {
     // Native NAME adjectives can contain several words. The containing
     // record owns the field; the shared type parser validates its complete
     // RAW prefix rather than imposing a word-count limit on that prefix.
-    return !folded.empty() &&
-        std::all_of(folded.begin(), folded.end(), [](unsigned char ch) {
-            return (ch >= 'a' && ch <= 'z') || ch == ' ' || ch == '-';
-        }) &&
-        std::any_of(std::begin(nouns), std::end(nouns), [&](std::string_view noun) {
-            return folded == noun || folded.ends_with(" " + std::string(noun));
-        });
+    const auto split = source.rfind(' ');
+    const auto noun = std::string_view(folded).substr(
+        split == std::string_view::npos ? 0 : split + 1);
+    if (std::find(std::begin(nouns), std::end(nouns), noun) == std::end(nouns))
+        return false;
+    if (source.find(" ID-") != std::string_view::npos)
+        return world_site_generated_race(source.substr(0, split)).has_value();
+    return std::all_of(folded.begin(), folded.end(), [](unsigned char ch) {
+        return (ch >= 'a' && ch <= 'z') || ch == ' ' || ch == '-';
+    });
 }
 
 static std::optional<std::string_view> split_repeated_title_identity(
@@ -9623,6 +9998,26 @@ static std::optional<GeneratedNameIdentity> split_generated_name_identity(
         !generated_title_shape(native) || !generated_title_shape(gloss))
         return std::nullopt;
     return GeneratedNameIdentity{native, gloss};
+}
+
+// Only use in typed place fields. DF can draw the separator with an empty
+// native name. Never loosen the paired-name grammar for people or artifacts.
+static std::optional<std::string_view> title_only_place_gloss(std::string_view body) {
+    body = trim_view(body);
+    if (body.starts_with(',')) body = trim_view(body.substr(1));
+    if (body.size() < 3 || body.front() != '"' || body.back() != '"')
+        return std::nullopt;
+    const auto title = trim_view(body.substr(1, body.size() - 2));
+    if (title.ends_with("...") || !generated_title_shape(title))
+        return std::nullopt;
+    return title;
+}
+
+static bool world_creation_caption(std::string_view text) {
+    // Separate native writes may leave no space between Creating and
+    // the punctuation belonging to an empty original-language name.
+    return text.starts_with("Creating ") || text.starts_with("Creating,") ||
+        text.starts_with("Creating\"");
 }
 
 struct LegendsFigureRecord {
@@ -9711,7 +10106,15 @@ static std::optional<LegendsFigureRecord> split_legends_figure_record(
                 ch == ' ' || ch == '-' || ch == '\'';
         })) return std::nullopt;
     const auto identity = split_legends_figure_identity(source.substr(0, quote + 1));
-    if (!identity) return std::nullopt;
+    if (!identity) {
+        // A typed site header can omit OriginalName, just like a world
+        // header. A quoted figure name still requires an actual person.
+        if (!record.sex.empty() || !world_site_type_shape(record.species)) return std::nullopt;
+        const auto title = title_only_place_gloss(source.substr(0, quote + 1));
+        if (!title) return std::nullopt;
+        record.gloss = *title;
+        return record;
+    }
     record.native_name = identity->native_name;
     record.gloss = identity->gloss;
     return record;
@@ -10279,6 +10682,9 @@ static std::optional<std::string> world_site_race_translation(std::string_view v
     // The native civilization's NAME adjective is one complete RAW field,
     // including multiword species. Never split its modifiers or translate
     // arbitrary prose/name words as a race.
+    if (value.find(" ID-") != std::string_view::npos) return world_site_generated_race(value);
+    const auto folded = lower(std::string(value));
+    value = folded;
     const auto adjective = creature_name_race_adjective.find(value);
     auto target = adjective != creature_name_race_adjective.end()
         ? std::optional<std::string>(std::string(adjective->second))
@@ -10300,7 +10706,7 @@ std::optional<std::string> Overlay::translate_racial_hill_type(
     // Only a complete RAW species or an established race adjective licenses
     // the settlement sense. Ordinary adjectives, abandoned/ruined labels and
     // generated terrain names keep the default noun from the name tables.
-    const std::string race = lower(normalize_utterance(source.substr(0, at)));
+    const std::string race = normalize_utterance(source.substr(0, at));
     const auto race_target = world_site_race_translation(race);
     const auto noun_target = legends_terms_ci_.find("world site racial type: hillock");
     if (!race_target || noun_target == legends_terms_ci_.end()) return std::nullopt;
@@ -10309,7 +10715,8 @@ std::optional<std::string> Overlay::translate_racial_hill_type(
 
 std::optional<std::string> Overlay::translate_world_site_controller(
         std::string_view type) const {
-    const std::string folded = lower(normalize_utterance(type));
+    const std::string normalized = normalize_utterance(type);
+    const std::string folded = lower(normalized);
     std::string_view kind;
     const size_t last_space = folded.rfind(' ');
     if (last_space != std::string::npos &&
@@ -10319,11 +10726,11 @@ std::optional<std::string> Overlay::translate_world_site_controller(
         kind = alias->first;
     }
     if (kind.empty() || folded.size() <= kind.size()) return std::nullopt;
-    const auto race = std::string_view(folded).substr(0, folded.size() - kind.size() - 1);
+    const auto race = std::string_view(normalized).substr(0, folded.size() - kind.size() - 1);
     if (auto target = world_site_race_translation(race)) return target;
     // Dark is a site modifier only for fortress/pits. A complete RAW race
     // beginning with dark gets the first lookup above, before this modifier.
-    if ((kind == "fortress" || kind == "pits") && race.starts_with("dark "))
+    if ((kind == "fortress" || kind == "pits") && folded.starts_with("dark "))
         return world_site_race_translation(race.substr(5));
     return std::nullopt;
 }
@@ -10365,20 +10772,20 @@ std::optional<std::string> Overlay::translate_world_site_type(
     // The extracted table establishes grammar, never a second Chinese glossary.
     const auto noun_target = reviewed(alias->second);
     if (!noun_target) return std::nullopt;
-    std::string race = folded.size() == noun.size() ? std::string{}
-        : folded.substr(0, folded.size() - noun.size() - 1);
+    const auto race = folded.size() == noun.size() ? std::string_view{}
+        : std::string_view(normalized).substr(0, folded.size() - noun.size() - 1);
     if (race.empty()) return *noun_target;
     if (const auto race_target = world_site_race_translation(race))
         return *race_target + *noun_target;
     // PE 0x10cbe10 contributes dark only for the DarkFortress site kind,
     // whose leaves are fortress/pits. A RAW adjective itself may start with
     // dark, so the complete species lookup above always gets first choice.
-    if ((noun != "fortress" && noun != "pits") ||
-            (race != "dark" && !race.starts_with("dark "))) return std::nullopt;
+    if ((noun != "fortress" && noun != "pits") || !folded.starts_with("dark "))
+        return std::nullopt;
     const auto modifier = legends_terms_ci_.find("world site modifier: dark");
     if (modifier == legends_terms_ci_.end()) return std::nullopt;
-    if (race == "dark") return modifier->second + *noun_target;
-    const auto race_target = world_site_race_translation(std::string_view(race).substr(5));
+    if (race.size() == 4) return modifier->second + *noun_target;
+    const auto race_target = world_site_race_translation(race.substr(5));
     return race_target ? std::optional<std::string>(modifier->second + *race_target + *noun_target)
                        : std::nullopt;
 }
@@ -10940,6 +11347,9 @@ static std::optional<int64_t> adventure_location_count(std::string_view source) 
 std::optional<std::string> Overlay::translate_adventure_origin_source(
         std::string_view raw_source) const {
     const std::string source = normalize_utterance(raw_source);
+    // The no-civilization choice isn't a generated settlement name.
+    if (source == "Outsider") return "外来者";
+    if (source == "Select outsider") return "选择外来者";
     auto title = [&](std::string_view name) -> std::optional<std::string> {
         // The quoted-name path validates title case and connector grammar;
         // never phoneticize the distribution sentence as part of its title.
@@ -11045,11 +11455,57 @@ std::optional<std::string> Overlay::translate_adventure_origin_source(
     return result + "。";
 }
 
+// Mod-defined NAME_* pools are not part of the vanilla WORD catalogue.
+// A bound slot may use a literal spelling from its own pool, never a partial
+// match or a generic UI translation of that word.
+static std::optional<std::string> generated_name_term(
+        const std::string &scope, std::string_view form) {
+    if (form.empty() || !RULESETS.has_rules(scope)) return std::nullopt;
+    return RULESETS.compose_bound_rule(scope, lower(std::string(form)));
+}
+
+static std::optional<std::string> generated_name_modifier(
+        std::string_view form, bool adjective) {
+    if (adjective)
+        if (auto target = generated_name_term("::generated_names::modifier", form)) return target;
+    return generated_name_term("::generated_names::word", form);
+}
+
+std::optional<std::string> Overlay::translate_extension_heading(
+        std::string_view source, const std::string &scope) const {
+    if (!config_.compositional_rules || !RULESETS.has_rules(scope)) return std::nullopt;
+    const auto pair = split_generated_name_identity(source);
+    const auto quoted = title_only_place_gloss(source);
+    auto name = normalize_utterance(pair ? pair->gloss : quoted.value_or(source));
+    if (name.starts_with("the ")) name.front() = 'T';
+    if (!name.starts_with("The ") || name.ends_with("...") || !generated_title_shape(name))
+        return std::nullopt;
+    // Only the final noun before "of" is the head, including a hyphenated
+    // slot 4-5 pair. Let the normal compositor keep the rest of the title.
+    const auto head = std::string_view(name).substr(0, name.find(" of "));
+    const auto noun = lower(std::string(head.substr(head.find_last_of(" -") + 1)));
+    const auto gloss = generated_name_term(scope, noun);
+    if (!gloss || gloss->empty()) return std::nullopt;
+    auto target = translate_procedural_fragment(name, false, false, {noun, *gloss},
+        ProceduralFragmentContext::extension_heading);
+    if (!target || (!pair && !quoted)) return target;
+    auto label = "“" + *target + "”";
+    if (pair) {
+        const auto native = translate_procedural_fragment(std::string(pair->native_name), true);
+        if (native && !native->empty()) label = *native + "，" + label;
+        else return std::nullopt;
+    }
+    return label;
+}
+
 std::optional<std::string> Overlay::translate_world_landform_heading(std::string_view source) const {
+    if (auto target = translate_extension_heading(source, "::generated_names::landform"))
+        return target;
     // Callers establish the native landform field, which has different row
     // positions in world-map details and embark ecology cards. Keep the noun
     // in one reviewed TSV entry and compose it with the shared name grammar.
-    const std::string name = normalize_utterance(source);
+    std::string name = normalize_utterance(source);
+    if (name.starts_with("the ")) name.front() = 'T';
     if (!name.starts_with("The ") || !generated_title_shape(name)) return std::nullopt;
     const std::string folded = lower(name.substr(4));
     const std::string_view head = trim_view(
@@ -11071,7 +11527,8 @@ std::optional<std::string> Overlay::translate_world_landform_heading(std::string
     }
     if (!gloss) return std::nullopt;
     auto target = translate_procedural_fragment(name, false, false, {noun, *gloss},
-        ProceduralFragmentContext::generated_name);
+        config_.compositional_rules && RULESETS.has_rules("::generated_names::landform")
+            ? ProceduralFragmentContext::extension_heading : ProceduralFragmentContext::generated_name);
     // The reviewed noun can already begin with the name grammar's particle.
     // Collapse only its duplicated boundary (including of/hyphen compounds),
     // not repeated name roots or particles elsewhere in the complete title.
@@ -11135,6 +11592,12 @@ std::optional<std::string> Overlay::region_name_gloss(std::string_view noun) con
 std::optional<std::string> Overlay::translate_world_region_heading(std::string_view source) const {
     // Call only for a region/peak field. A building or a person's name may
     // contain the same noun and must keep its ordinary sense.
+    if (auto target = translate_extension_heading(source, "::generated_names::region"))
+        return target;
+    // Legends can put a continent in the same list as a biome. Keep the
+    // landform head used by the map even without a separate continent row.
+    if (auto target = translate_extension_heading(source, "::generated_names::landform"))
+        return target;
     std::string name = normalize_utterance(source);
     if (name.starts_with("the ")) name.front() = 'T';
     if (!name.starts_with("The ") || !generated_title_shape(name)) return std::nullopt;
@@ -11145,7 +11608,8 @@ std::optional<std::string> Overlay::translate_world_region_heading(std::string_v
     const auto gloss = region_name_gloss(noun);
     if (!gloss) return std::nullopt;
     return translate_procedural_fragment(name, false, false, {noun, *gloss},
-        ProceduralFragmentContext::generated_name);
+        config_.compositional_rules && RULESETS.has_rules("::generated_names::region")
+            ? ProceduralFragmentContext::extension_heading : ProceduralFragmentContext::generated_name);
 }
 
 static std::string transliterate_native_history_name(std::string_view raw);
@@ -11531,15 +11995,31 @@ void Overlay::append_limited_skill_matches(std::vector<std::string> &rows,
 
 std::optional<std::string> Overlay::translate_worldgen_creation(
         const std::string &source) const {
-    if (!source.starts_with("Creating ")) return std::nullopt;
-    if (source == "Creating the world") return exact_literal_translation(source);
-    // This complete native field owns a world identity, including its optional
-    // rejection suffix. Enter the shared name renderer in that typed mode:
-    // the suffix must not make the title an equipment/profession candidate.
-    return memoize_identity_translation('W', source, [&]() {
-        return translate_procedural_fragment(source, false, false, {},
-            ProceduralFragmentContext::non_entity_name);
+    if (!world_creation_caption(source)) return std::nullopt;
+    const auto caption = normalize_utterance(source);
+    if (caption == "Creating the world") return exact_literal_translation(caption);
+    // Only the name is shared between frames and screens. The rejection
+    // count belongs to this draw, never to the generated title or its cache.
+    auto body = trim_view(std::string_view(caption).substr(std::string_view("Creating").size()));
+    std::string suffix;
+    constexpr std::string_view rejected = " rejected)";
+    if (body.ends_with(rejected)) {
+        const auto before = body.substr(0, body.size() - rejected.size());
+        const auto open = before.rfind('(');
+        if (open == std::string_view::npos) return std::nullopt;
+        const auto count = trim_view(before.substr(open + 1));
+        if (count.empty() || count.find_first_not_of("0123456789") != std::string_view::npos)
+            return std::nullopt;
+        suffix = "（已拒绝 " + std::string(count) + " 次）";
+        body = trim_view(before.substr(0, open));
+    }
+    if (body.empty()) return std::nullopt;
+    auto identity = memoize_identity_translation('W', body, [&]() {
+        return translate_procedural_fragment(std::string(body), false, false, {},
+            ProceduralFragmentContext::world_identity);
     });
+    if (!identity) return std::nullopt;
+    return "正在生成" + *identity + suffix;
 }
 
 std::optional<std::string> Overlay::translate_procedural_fragment(
@@ -11564,9 +12044,17 @@ std::optional<std::string> Overlay::translate_procedural_fragment(
         return preserve_native_language_original(original, original);
     }
 
-    if (!phonetic_only && context == ProceduralFragmentContext::general_text &&
-            screen_text.starts_with("Creating "))
-        return translate_worldgen_creation(screen_text);
+    if (!phonetic_only && (context == ProceduralFragmentContext::general_text ||
+            context == ProceduralFragmentContext::non_entity_name)) {
+        if (world_creation_caption(screen_text)) return translate_worldgen_creation(screen_text);
+        if (screen_text.starts_with("World:")) {
+            auto identity = translate_procedural_fragment(
+                normalize_utterance(std::string_view(screen_text).substr(6)), false, false, {},
+                ProceduralFragmentContext::world_identity);
+            if (identity) return "世界：" + *identity;
+            return std::nullopt;
+        }
+    }
 
     // Typed identities and native-name fields already establish the grammar.
     // In particular, a newly visible figure must not first enumerate every
@@ -11575,7 +12063,10 @@ std::optional<std::string> Overlay::translate_procedural_fragment(
     const bool native_person = context == ProceduralFragmentContext::native_person_name;
     const bool personal_name = native_person || context == ProceduralFragmentContext::personal_name;
     const bool english_site_name = context == ProceduralFragmentContext::english_site_name;
-    const bool non_entity_name = context == ProceduralFragmentContext::non_entity_name || english_site_name;
+    const bool extension_heading = context == ProceduralFragmentContext::extension_heading;
+    const bool world_identity = context == ProceduralFragmentContext::world_identity;
+    const bool non_entity_name = context == ProceduralFragmentContext::non_entity_name ||
+        english_site_name || extension_heading || world_identity;
     const bool civilization_name = context == ProceduralFragmentContext::civilization_name;
     if (civilization_name && !phonetic_only) {
         auto source = trim_view(screen_text);
@@ -12502,10 +12993,12 @@ std::optional<std::string> Overlay::translate_procedural_fragment(
         return selected;
     };
 
+    bool extension_polity = false;
     auto translate_phrase = [&](std::string phrase, bool scoped_head = false,
             bool ownership = false) {
         if (civilization_name && scoped_head) {
             civilization_head_id.clear();
+            extension_polity = false;
             std::istringstream input(phrase);
             std::vector<std::string> components;
             for (std::string word; input >> word;) {
@@ -12518,21 +13011,37 @@ std::optional<std::string> Overlay::translate_procedural_fragment(
                 const size_t hyphen = last.rfind('-');
                 const std::string_view head_source = hyphen == std::string::npos
                     ? std::string_view(last) : std::string_view(last).substr(hyphen + 1);
-                const auto head = civilization_component(head_source,
+                auto head = civilization_component(head_source,
                     ProceduralNamePartOfSpeech::noun, 5);
+                if (!head && !civilization_surface_ambiguous && config_.compositional_rules) {
+                    if (auto term = generated_name_term("::generated_names::polity", head_source)) {
+                        head = CivilizationSurfaceMeaning{{}, *term};
+                        extension_polity = true;
+                    }
+                }
                 if (head) {
                     civilization_head_id = head->word_id;
                     std::string adjectives;
                     for (size_t i = 0; i + 1 < components.size(); ++i) {
+                        if (extension_polity) {
+                            if (auto term = generated_name_modifier(components[i], true)) {
+                                adjectives += *term;
+                                continue;
+                            }
+                        }
                         const auto adjective = civilization_component(components[i],
                             ProceduralNamePartOfSpeech::adjective, 2);
                         if (adjective) adjectives += adjective->gloss;
+                        else if (extension_polity) adjectives += translate_token(components[i]);
                         else adjectives += transliterate_english_name(components[i]);
                     }
                     if (hyphen == std::string::npos)
                         return adjectives + head->gloss;
                     if (hyphen > 0 && last.find('-') == hyphen) {
                         const std::string_view source(last.data(), hyphen);
+                        if (extension_polity)
+                            if (auto term = generated_name_modifier(source, false))
+                                return render_procedural_hyphenated_title(adjectives, *term, head->gloss);
                         const auto modifier = reviewed_title_component(source,
                             ProceduralNamePartOfSpeech::noun);
                         if (modifier) return render_procedural_hyphenated_title(
@@ -12550,8 +13059,11 @@ std::optional<std::string> Overlay::translate_procedural_fragment(
                 }
             }
         } else if (civilization_name && ownership) {
+            if (extension_polity)
+                if (auto term = generated_name_modifier(phrase, false)) return *term;
             if (const auto owner = civilization_component(phrase,
                     ProceduralNamePartOfSpeech::noun, 6)) return owner->gloss;
+            if (extension_polity) return translate_token(phrase, true);
         }
         if (civilization_name) {
             // Only generated front-name portions use the shared natural
@@ -12579,25 +13091,24 @@ std::optional<std::string> Overlay::translate_procedural_fragment(
                 if (hyphen != std::string::npos && hyphen > 0 &&
                     hyphen + 1 < compound.size() &&
                     compound.find('-', hyphen + 1) == std::string::npos) {
-                    const auto modifier = reviewed_title_component(
-                        std::string_view(compound).substr(0, hyphen),
-                        ProceduralNamePartOfSpeech::noun);
+                    const auto prefix = std::string_view(compound).substr(0, hyphen);
+                    auto modifier = extension_heading ? generated_name_modifier(prefix, false) : std::nullopt;
+                    if (!modifier) modifier = reviewed_title_component(prefix, ProceduralNamePartOfSpeech::noun);
                     const std::string head_source = compound.substr(hyphen + 1);
                     auto head = reviewed_title_component(head_source,
                         ProceduralNamePartOfSpeech::noun);
+                    if (scoped_head && !name_head.gloss.empty() && lower(head_source) == name_head.source)
+                        head = name_head.gloss;
                     std::string adjectives;
                     bool complete = modifier.has_value() && head.has_value();
                     for (size_t i = 0; complete && i + 1 < parts.size(); ++i) {
-                        const auto adjective = reviewed_title_component(parts[i],
+                        auto adjective = extension_heading ? generated_name_modifier(parts[i], true) : std::nullopt;
+                        if (!adjective) adjective = reviewed_title_component(parts[i],
                             ProceduralNamePartOfSpeech::adjective);
                         if (adjective) adjectives += *adjective;
                         else complete = false;
                     }
                     if (complete) {
-                        const std::string folded_head = lower(head_source);
-                        if (scoped_head && !name_head.gloss.empty() &&
-                            folded_head == name_head.source)
-                            head = name_head.gloss;
                         return render_procedural_hyphenated_title(
                             adjectives, *modifier, *head);
                     }
@@ -12658,6 +13169,11 @@ std::optional<std::string> Overlay::translate_procedural_fragment(
         for (size_t i = 0; i < components.size(); ++i) {
             const bool terminal = i + 1 == components.size();
             const std::string folded = lower(components[i]);
+            if (extension_heading && !(terminal && scoped_head))
+                if (auto term = generated_name_modifier(folded, !terminal)) {
+                    result += *term;
+                    continue;
+                }
             // Only the head of a typed geographic name receives this gloss.
             // Modifiers and the tail of an `of` clause retain ordinary senses.
             if (terminal && scoped_head && !name_head.gloss.empty() &&
@@ -12847,6 +13363,12 @@ std::optional<std::string> Overlay::translate_procedural_fragment(
         return std::nullopt;
     }
 
+    const auto translate_world_gloss = [&](std::string_view title) {
+        if (auto world = translate_extension_heading(title, "::generated_names::world"))
+            return *world;
+        return translate_name(std::string(title));
+    };
+
     // Symbol-editor figures omit the sex/species suffix used by Legends.
     // Both records, and world/site identities, must resolve native words via
     // the same reviewed vocabulary as names in biographies, not a separate
@@ -12885,10 +13407,30 @@ std::optional<std::string> Overlay::translate_procedural_fragment(
             // inside quotes. It is not an English dictionary word.
             gloss = *phonetic;
         } else {
-            gloss = translate_name(std::string(source_gloss));
+            gloss = character ? translate_name(std::string(source_gloss))
+                              : translate_world_gloss(source_gloss);
         }
         return *native + "，“" + gloss + "”";
     };
+
+    // The world producer owns these fields. Neither an empty native name
+    // nor a bare English title in Legends is a person, site or faction.
+    if (world_identity) {
+        const auto body = trim_view(screen_text);
+        if (auto title = title_only_place_gloss(body); title && title->starts_with("The "))
+            return "“" + translate_world_gloss(*title) + "”";
+        if (const auto pair = split_generated_name_identity(body))
+            return translate_name_identity(pair->native_name, pair->gloss);
+        if (body.empty() || body.ends_with("...") ||
+                body.find_first_of(",\"") != std::string_view::npos) return std::nullopt;
+        if (body.starts_with("The ") || body.starts_with("the ")) {
+            auto title = std::string(body);
+            title.front() = 'T';
+            if (generated_title_shape(title)) return translate_world_gloss(title);
+            return std::nullopt;
+        }
+        return translate_procedural_fragment(std::string(body), true);
+    }
 
     if (const auto &record = figure_record) {
         // Building headings and travel-map footers share the figure record's
@@ -12910,7 +13452,11 @@ std::optional<std::string> Overlay::translate_procedural_fragment(
         // the person's name and sex disappear from the translation as well.
         const std::string site_reference = site ? std::string(record->native_name) +
             ", \"" + std::string(record->gloss) + "\"" : std::string{};
-        if (site) return translate_legends_place(site_reference);
+        if (site) {
+            auto place = translate_legends_place(site_reference);
+            if (place && record->native_name.empty() && kind) *place += "，" + *kind;
+            return place;
+        }
         auto identity = building == "a tavern"
             ? std::optional(translate_tavern_identity(record->native_name, record->gloss))
             : translate_name_identity(record->native_name, record->gloss, !site && !building);
@@ -12924,70 +13470,9 @@ std::optional<std::string> Overlay::translate_procedural_fragment(
         return result;
     }
 
-    // Save-selection rows combine two independently generated names in one
-    // field: a native-language proper name and its English semantic title.
-    // Passing the whole {s} value through the ordinary template expander only
-    // translated isolated dictionary words, producing hybrids such as
-    // `Ecamo Alino,"The宇宙of Dawning"`.  Resolve the complete field here so
-    // every generated world receives the same treatment, not just worlds
-    // observed in screenshots.
-    auto translate_world_identity = [&](std::string body) -> std::optional<std::string> {
-        body = trim(std::move(body));
-        const size_t open_quote = body.find('"');
-        const size_t close_quote = body.rfind('"');
-        std::string native = open_quote == std::string::npos
-                                 ? body
-                                 : body.substr(0, open_quote);
-        native = trim(std::move(native));
-        while (!native.empty() &&
-               (native.back() == ',' || std::isspace(static_cast<unsigned char>(native.back())))) {
-            native.pop_back();
-        }
-
-        if (native.empty()) return std::nullopt;
-        if (open_quote != std::string::npos && close_quote > open_quote) {
-            return translate_name_identity(native, trim_view(
-                std::string_view(body).substr(
-                    open_quote + 1, close_quote - open_quote - 1)));
-        }
-        return translate_procedural_fragment(native, true);
-    };
-
-    if (screen_text.starts_with("World:")) {
-        if (auto identity = translate_world_identity(screen_text.substr(6))) {
-            return "世界：" + *identity;
-        }
-    }
-
-    // The world generator displays the same identity inside a changing
-    // rejection counter. Handle that wrapper as well, otherwise save rows are
-    // clean but generation progress can still regress to a mixed-language
-    // spelling of the very same world.
-    if (screen_text.starts_with("Creating ")) {
-        std::string body = screen_text.substr(9);
-        std::string suffix;
-        const size_t rejected = body.rfind(" (");
-        if (rejected != std::string::npos && body.ends_with(" rejected)")) {
-            const std::string count = body.substr(
-                rejected + 2, body.size() - rejected - 2 - std::string(" rejected)").size());
-            if (!count.empty() && std::all_of(count.begin(), count.end(), [](unsigned char ch) {
-                    return ch >= '0' && ch <= '9';
-                })) {
-                suffix = "（已拒绝 " + count + " 次）";
-                body.resize(rejected);
-            }
-        }
-        if (auto identity = translate_world_identity(std::move(body))) {
-            return "正在生成" + *identity + suffix;
-        }
-    }
-
-    // Strip the generation-status wrapper above BEFORE interpreting the
-    // native-name + quoted-gloss pair; `Creating` is not a given name.
-    // Save confirmations and Legends records share this identity resolver.
-    if (generated_identity) {
-        if (auto identity = translate_world_identity(screen_text)) return identity;
-    }
+    if (generated_identity)
+        if (auto identity = translate_name_identity(generated_identity->native_name,
+                generated_identity->gloss)) return identity;
 
     // Legends entity details use a CP437 approximate sign before population
     // and append live numbers to both summary labels. Parse the complete field
@@ -14006,7 +14491,8 @@ std::string Overlay::translate_template_captures(
             return {};
         }
     }
-    const bool legends_world = rule.source == "Explore the history of {s}.";
+    const bool legends_world = rule.source == "Explore the history of {s}." ||
+        rule.source == "World: {s}";
     const bool group_symbol = rule.source == "The symbol of {s}";
     const bool identity_origin = rule.source == "Origin: {s}";
     const bool adventure_origin = rule.source.starts_with("You are a ") ||
@@ -14192,7 +14678,12 @@ std::string Overlay::translate_template_captures(
                  rule.template_literals[i + 1].starts_with(", an "));
             if (!((legends_world || group_symbol || identity_origin) && i == 0) &&
                 !origin_site) continue;
-            auto translated = exact_literal_translation(captures[i]);
+            std::optional<std::string> translated;
+            if (legends_world)
+                translated = translate_procedural_fragment(normalize_utterance(captures[i]),
+                    false, false, {}, ProceduralFragmentContext::world_identity);
+            else if (origin_site) translated = translate_legends_place(captures[i], true);
+            if (!translated) translated = exact_literal_translation(captures[i]);
             // Reuse the standalone world/site/entity resolver and its TSV
             // vocabulary so a name has the same translation inside prose.
             if (!translated) translated = translate_procedural_fragment(captures[i]);
@@ -14235,7 +14726,7 @@ static bool translation_complete_with_native_nicknames(
     const std::optional<std::string> &target, std::string_view source);
 
 std::optional<std::string> Overlay::translate_ui_message_capture(
-        std::string_view raw_source, bool unit_label) const {
+        std::string_view raw_source, bool unit_label, bool speech_actor) const {
     const std::string source = normalize_utterance(raw_source);
     if (source.empty()) return std::nullopt;
     if (!unit_label) {
@@ -14346,6 +14837,23 @@ std::optional<std::string> Overlay::translate_ui_message_capture(
                 if (label.substr(at).starts_with(" and ")) has_conjunction = true;
             }
             const bool definite_identity = value.starts_with("the ") || value.starts_with("The ");
+            // The speech reference writer appends OriginalName after the
+            // complete role. Its surname can use mod language roots absent
+            // from the ordinary English-name index. Do not apply that
+            // pronunciation policy to a comma label or an authored nickname.
+            const auto role_name = [&](std::string_view person) -> std::optional<std::string> {
+                if (speech_actor && definite_identity && generated_title_shape(person)) {
+                    if (auto owned = native_unit_identity_source_target(person)) return owned;
+                    auto name = translate_unit_identity(person, true, true);
+                    if (!config_.native_language_original && person.find(' ') != person.npos &&
+                            (!name || *name == native_text_to_utf8(person)))
+                        name = native_person_group_pronunciation(person, [&](std::string_view word) {
+                            return transliterate_native_language_word(word);
+                        });
+                    if (name && !name->empty()) return name;
+                }
+                return personal_name(person);
+            };
             const bool unnamed_identity = value.starts_with("a ") || value.starts_with("A ") ||
                 value.starts_with("an ") || value.starts_with("An ");
             const bool quoted_identity = label.size() >= 2 &&
@@ -14388,8 +14896,8 @@ std::optional<std::string> Overlay::translate_ui_message_capture(
                      at = at == 0 ? std::string_view::npos : label.rfind(' ', at - 1)) {
                     const auto role = translate_unit_profession(label.substr(0, at), false);
                     if (!complete(role)) continue;
-                    const auto name = personal_name(label.substr(at + 1));
-                    if (name) return *role + *name + status;
+                    const auto name = role_name(label.substr(at + 1));
+                    if (name) return *role + (speech_actor ? " " : "") + *name + status;
                 }
             }
             // The native assumed-identity formatter also emits unnamed
@@ -14445,9 +14953,9 @@ std::optional<std::string> Overlay::translate_ui_message_capture(
                         const auto caste = translate_creature_descriptor(label.substr(0, at), true);
                         if (!complete(caste)) continue;
                         const auto person = label.substr(at + 1);
-                        const auto name = personal_name(person);
+                        const auto name = role_name(person);
                         if (name)
-                            return *caste + *name + status;
+                            return *caste + (speech_actor ? " " : "") + *name + status;
                     }
                 }
             }
@@ -14664,13 +15172,36 @@ std::optional<std::string> Overlay::translate_deity_spheres(
     return result.empty() ? std::nullopt : std::optional<std::string>(std::move(result));
 }
 
+// The creator prints the same role as a button, a lower-case biography
+// slot and a title on the skills sheet. Resolve complete RAW fields before
+// generic literals: a profession may also be a skill, action or common noun.
+std::optional<std::string> Overlay::translate_adventure_occupation(
+        std::string_view raw, bool position) const {
+    const std::string source = normalize_utterance(raw);
+    if (source.empty() || source.ends_with("...")) return std::nullopt;
+    return memoize_identity_translation(position ? 'O' : 'J', source,
+            [&]() -> std::optional<std::string> {
+        if (auto role = exact_literal_translation("Unit profession: " + lower(source))) return role;
+        if (position) {
+            if (auto office = translate_legends_office(source)) return office;
+        }
+        const auto text = native_text_to_utf8(source);
+        std::vector<size_t> origins;
+        for (const auto scope : {"::professions", "::positions::singular", "::positions::plural"}) {
+            if (auto role = RULESETS.translate_with_origins(text, scope, origins);
+                    role && contains_cjk_utf8(*role)) return role;
+        }
+        return translate_unit_profession(source, true);
+    });
+}
+
 std::optional<std::string> Overlay::translate_adventure_background_source(
-        std::string_view raw_source, std::string_view native_given) const {
+        std::string_view raw_source, const NativeAdventureWorship *worship) const {
     const std::string source = normalize_utterance(raw_source);
     std::string cache_key = source;
-    if (!native_given.empty()) {
+    if (worship) {
         cache_key.push_back('\0');
-        cache_key += native_given;
+        cache_key += std::to_string(worship->figure_id) + ":" + std::to_string(worship->religion_id);
     }
     if (const auto found = adventure_background_translation_cache_.find(cache_key);
         found != adventure_background_translation_cache_.end() &&
@@ -14740,29 +15271,65 @@ std::optional<std::string> Overlay::translate_adventure_background_source(
         }
         return std::nullopt;
     };
-    auto name = [&](const std::string &value, bool site,
-                    bool government = false, bool figure = false) -> std::optional<std::string> {
+    // The selected belief can differ from every visible or hovered option.
+    // Only use its identity if it reproduces this retained name field.
+    std::optional<NativeAdventureBeliefChoice> deity, group;
+    if (worship) {
+        const auto base = native_history_profile_base();
+        if (base && worship->figure_id >= 0)
+            deity = native_adventure_belief_choice(base, 0, worship->figure_id);
+        if (base && worship->religion_id >= 0)
+            group = native_adventure_belief_choice(base, 1, worship->religion_id);
+    }
+    const auto selected_name = [](const std::optional<NativeAdventureBeliefChoice> &choice,
+            const std::string &value) -> const NativeHistoryName * {
+        if (!choice || !choice->name || !choice->name->has_name) return nullptr;
+        const auto &identity = *choice->name;
+        if (identity.native_name == value || reconstruct_site_english_name(identity) == value)
+            return &identity;
+        return nullptr;
+    };
+    auto name = [&](const std::string &value, bool site, bool government = false,
+                    bool figure = false, bool religion = false) -> std::optional<std::string> {
         if (site || government) {
             // Hometown/destination names are EnglishName fields, just like
             // the home cards. The controller is a real governing entity;
             // its intrinsic type and parent context select the name rules.
-            auto translated = site ? translate_site_reference(value, true)
+            // The shorter "... in {n}" production must not consume the
+            // comma, species, identifier and remainder of a longer one.
+            if (site && value.find(',') != std::string::npos) return std::nullopt;
+            auto translated = site ? translate_adventure_home_name(value)
                 : translate_civilization_reference(value, false, true);
             if (!translated && government && value == "an unknown civilization")
                 translated = translate_legends_term(value, false);
-            if (!translated && site) translated = native_text_to_utf8(value);
+            if (!translated && government && generated_title_shape(value))
+                translated = transliterate_english_name(value);
             if (translated && !translated->empty() && !complete(translated) &&
                     std::find(retained_names.begin(), retained_names.end(),
                         *translated) == retained_names.end())
                 retained_names.push_back(*translated);
             return translated;
         }
+        if (religion) {
+            if (const auto *identity = selected_name(group, value)) {
+                auto translated = translate_adventure_religion_name(*identity);
+                if (complete(translated)) return translated;
+            }
+            if (auto translated = translate_religion_reference(value); complete(translated))
+                return translated;
+        }
         // The belief producer formats a historical figure's language_name
         // before its god/goddess/deity/force clause. Its given name and
         // English surname use the shared person grammar, even when a name
         // component also happens to be an ordinary UI dictionary entry.
         if (figure) {
-            auto translated = translate_english_character_name(value, native_given);
+            const auto *identity = selected_name(deity, value);
+            if (identity) {
+                auto translated = translate_history_name(*identity, true);
+                if (complete(translated)) return translated;
+            }
+            auto translated = translate_english_character_name(value,
+                identity ? std::string_view(identity->first_name) : std::string_view{});
             if (complete(translated)) return translated;
             translated = translate_procedural_fragment(value, false, false, {},
                 ProceduralFragmentContext::personal_name);
@@ -14776,6 +15343,8 @@ std::optional<std::string> Overlay::translate_adventure_background_source(
         translated = translate_procedural_fragment("\"" + value + "\"");
         if (complete(translated) && translated->starts_with("“") && translated->ends_with("”"))
             return translated->substr(3, translated->size() - 6);
+        if ((figure || religion) && generated_title_shape(value))
+            return transliterate_english_name(value);
         return std::nullopt;
     };
     auto term = [&](auto &&self, const std::string &value, int depth)
@@ -14846,9 +15415,19 @@ std::optional<std::string> Overlay::translate_adventure_background_source(
                      rule.template_literals[i].ends_with(" led you to "));
                 const bool government_name = rule.template_kinds[i] == 'n' &&
                     rule.template_literals[i].ends_with(" controlled by ");
+                const bool site_type = rule.template_kinds[i] == 's' &&
+                    (rule.template_literals[i].ends_with(", a ") || rule.source == "{n} is a {s}") &&
+                    world_site_type_shape(captures[i]);
                 const bool figure_name = rule.template_kinds[i] == 'n' && i == 0 &&
                     (rule.template_literals[i + 1].starts_with(", the ") ||
                      rule.template_literals[i + 1].starts_with(" is the "));
+                const bool religion_name = rule.template_kinds[i] == 'n' &&
+                    (rule.template_literals[i].ends_with(" belong to ") ||
+                     rule.template_literals[i + 1].starts_with(" is a religion"));
+                const bool deity_race = rule.template_kinds[i] == 's' && i == 1 &&
+                    (rule.template_literals[i] == ", the " || rule.template_literals[i] == " is the ") &&
+                    (rule.template_literals[i + 1].starts_with(" god") ||
+                     rule.template_literals[i + 1].starts_with(" deity"));
                 const bool temple_name = rule.template_kinds[i] == 'n' &&
                     (rule.source == "They worship at {n}" ||
                      rule.source == "Their temple {n} is ruined");
@@ -14865,9 +15444,35 @@ std::optional<std::string> Overlay::translate_adventure_background_source(
                             captures[i] == "an unknown civilization")
                         resolved[i] = translate_legends_term(captures[i], false);
                     if (!complete(resolved[i]))
-                        resolved[i] = name(captures[i], site_name, government_name, figure_name);
+                        resolved[i] = name(captures[i], site_name, government_name, figure_name, religion_name);
                     break;
-                case 's': resolved[i] = term(term, captures[i], 0); break;
+                case 's':
+                    if (site_type || deity_race) {
+                        // Both fields can contain a full RAW adjective. The
+                        // generated race grammar verifies its exact ID; it
+                        // is not an untranslated word in the surrounding text.
+                        if (site_type) resolved[i] = translate_world_site_type(captures[i]);
+                        else if (captures[i].find(" ID-") != std::string::npos)
+                            resolved[i] = world_site_generated_race(captures[i]);
+                        else resolved[i] = translate_creature_descriptor(captures[i], true);
+                        if (resolved[i] && !complete(resolved[i]) && contains_cjk_utf8(*resolved[i]))
+                            retained_names.push_back(*resolved[i]);
+                    } else if (i == 0) {
+                        // All origin variants place the occupation before
+                        // "in <home>". A newly appointed office may stand
+                        // alone or precede a patron instead. Beliefs use
+                        // "a <term> of <practice>", not an occupation.
+                        const bool appointed = rule.template_literals[0].ends_with(" a newly-minted ");
+                        if (appointed || (rule.template_literals[0].ends_with(" a ") &&
+                                rule.template_literals[1].starts_with(" in "))) {
+                            resolved[i] = translate_adventure_occupation(captures[i], appointed);
+                            // A button can retain an unknown authored role.
+                            // In prose still try the ordinary term grammar.
+                            if (!complete(resolved[i])) resolved[i].reset();
+                        }
+                    }
+                    if (!resolved[i]) resolved[i] = term(term, captures[i], 0);
+                    break;
                 case 'r':
                     resolved[i] = translate_deity_spheres(captures[i]);
                     // A regional force can permeate a generated place (e.g.
@@ -14894,8 +15499,8 @@ std::optional<std::string> Overlay::translate_adventure_background_source(
                     // contributes only its name after this exact religion
                     // prefix. Keep that native field typed; do not send an
                     // arbitrary untranslated clause through name fallback.
-                    if (!resolved[i] && rule.source ==
-                            "{n} is a religion whose adherents worship {p}" &&
+                    if (!resolved[i] && (rule.source == "You are a {s} of {p}" ||
+                            rule.source == "{n} is a religion whose adherents worship {p}") &&
                             generated_title_shape(captures[i]))
                         resolved[i] = name(captures[i], false, false, true);
                     break;
@@ -14903,7 +15508,7 @@ std::optional<std::string> Overlay::translate_adventure_background_source(
                 default: break;
                 }
                 const bool composed_clause = rule.template_kinds[i] == 'p';
-                if (!(site_name || government_name || composed_clause
+                if (!(site_name || government_name || composed_clause || site_type || deity_race
                         ? complete_production(resolved[i])
                         : complete(resolved[i]))) { intact = false; break; }
             }
@@ -14928,17 +15533,28 @@ std::optional<std::string> Overlay::translate_adventure_background_source(
         const size_t stop = source.find_first_of(".!?", begin);
         const size_t end = stop == std::string::npos ? source.size() : stop;
         const std::string sentence = trim(source.substr(begin, end - begin));
+        retained_names.clear();
         auto translated = phrase(phrase, sentence, 0);
         // Most productions omit punctuation, while fixed exclamations such
         // as `Destiny is calling!` retain it in the existing dictionary.
         if (!complete_production(translated) && stop != std::string::npos)
             translated = phrase(phrase, sentence + source[stop], 0);
-        if (!complete_production(translated)) return remember(std::nullopt);
-        result += *translated;
-        if (stop != std::string::npos && !result.ends_with("。") &&
-            !result.ends_with("！") && !result.ends_with("？"))
-            result += source[stop] == '!' ? "！" : source[stop] == '?' ? "？" : "。";
-        begin = stop == std::string::npos ? source.size() : stop + 1;
+        const size_t next = stop == std::string::npos ? source.size() : stop + 1;
+        if (complete_production(translated)) {
+            result += *translated;
+            if (stop != std::string::npos && !result.ends_with("。") &&
+                    !result.ends_with("！") && !result.ends_with("？"))
+                result += source[stop] == '!' ? "！" : source[stop] == '?' ? "？" : "。";
+        } else {
+            // A sheet-owned biography may contain independent mod sentences.
+            // Keep the entire unknown sentence instead of releasing every
+            // row back to individual UI-word and personal-name matching.
+            // Inferred paragraphs and hover cards still require full proof.
+            if (!worship) return remember(std::nullopt);
+            result += native_text_to_utf8(std::string_view(source).substr(begin, next - begin));
+            if (next < source.size() && source[next] == ' ') result += ' ';
+        }
+        begin = next;
         while (begin < source.size() && source[begin] == ' ') ++begin;
     }
     return remember(result.empty() ? std::nullopt :
@@ -15743,8 +16359,16 @@ static std::string canonical_personality_value_predicate(
         while (cursor < pronouns.size() && ascii_letter(pronouns[cursor]))
             ++cursor;
         const std::string_view word(pronouns.data() + start, cursor - start);
-        if (word.size() >= 9 && word.starts_with("craft") &&
-            word.ends_with("ship")) {
+        // TLN's CRAFTSMAN is "general worker". DF appends "ship" to the
+        // entire profession, not just its final word. Treat both words as
+        // one craft value and preserve offsets for the next coloured clause.
+        constexpr std::string_view worker = " workership";
+        const auto tail = std::string_view(pronouns).substr(cursor);
+        const bool general_worker = word == "general" && tail.starts_with(worker) &&
+            (tail.size() == worker.size() || !ascii_letter(tail[worker.size()]));
+        if (general_worker || (word.size() >= 9 && word.starts_with("craft") &&
+            word.ends_with("ship"))) {
+            if (general_worker) cursor += worker.size();
             // DF inserts a civilization-specific race word here, producing
             // craftsdwarfship, craftgoblinship, craftsmanship, and the same
             // construction for modded civilizations.
@@ -17496,7 +18120,8 @@ static TranslationResult cache_native_display_translation(Cache &cache, size_t &
 const NativeKnowledgeLayout &Overlay::prepare_native_knowledge_layout(
         const std::string &source, int width, bool personality, bool health, bool thoughts,
         bool overview_footer, int32_t opening_work_id, bool opens_with_work_title,
-        const std::shared_ptr<const NativeFormDescription> &form) const {
+        const std::shared_ptr<const NativeFormDescription> &form, bool native_health_sections,
+        const std::shared_ptr<const NativeHealthRaw> &health_raw) const {
     // Documents share the native UI size with buttons, labels and popups.
     // Grow the line box around the ink; never resize the font to fit a page.
     const int nominal_font_pixels = unified_font_pixels();
@@ -17513,6 +18138,7 @@ const NativeKnowledgeLayout &Overlay::prepare_native_knowledge_layout(
                 layout.resource_revision == resource_revision &&
                 layout.width == width && layout.personality == personality &&
                 layout.health == health && layout.thoughts == thoughts &&
+                layout.native_health_sections == native_health_sections && layout.health_raw == health_raw &&
                 layout.overview_footer == overview_footer &&
                 layout.form == form &&
                 layout.opening_work_id == opening_work_id &&
@@ -17534,6 +18160,8 @@ const NativeKnowledgeLayout &Overlay::prepare_native_knowledge_layout(
         next.width = width;
         next.personality = personality;
         next.health = health;
+        next.native_health_sections = native_health_sections;
+        next.health_raw = health_raw;
         next.thoughts = thoughts;
         next.overview_footer = overview_footer;
         next.form = form;
@@ -17646,6 +18274,9 @@ const NativeKnowledgeLayout &Overlay::prepare_native_knowledge_layout(
         document_result->resource_revision = RULESETS.resource_revision();
         // UTF-8 byte colors here; converted to codepoint colors for wrapping.
         std::vector<std::vector<int>> target_foregrounds;
+        // Original section rules, indexed by the paragraph they precede.
+        // A closing rule can also follow the last paragraph.
+        std::vector<std::pair<size_t, int>> section_rules;
         {
             std::string whole;
             for (const auto &part : paragraphs) {
@@ -17656,12 +18287,13 @@ const NativeKnowledgeLayout &Overlay::prepare_native_knowledge_layout(
             // Consume them together, as the existing poetic grammar requires.
             if (personality || health || thoughts) {
                 TranslationWorkScope work;
-                auto translate_paragraph = [&](const std::string &part) -> TranslationResult {
+                auto translate_paragraph = [&](const std::string &part,
+                        std::vector<size_t> *dividers = nullptr) -> TranslationResult {
                     if (thoughts) {
                         return translate_character_thought_paragraph_result(part);
                     }
                     if (health) {
-                        auto target = translate_health_description_block(part);
+                        auto target = translate_health_description_block(part, nullptr, dividers, health_raw.get());
                         return target ? TranslationResult::translated(part, *target, "health")
                             : preserve_native_translation(part, "health");
                     }
@@ -17728,16 +18360,24 @@ const NativeKnowledgeLayout &Overlay::prepare_native_knowledge_layout(
                                 colors.begin() + cursor,
                                 colors.begin() + cursor + item.size(),
                                 [&](int color) { return color == first_color; });
+                            // A setup portrait precedes the caste DESCRIPTION. If
+                            // a modded trait is unknown, use the same per-sentence
+                            // fallback as multicolor prose, never split the RAW.
+                            const bool portrait = health && health_raw && health_raw->unit_id == -1 &&
+                                item != health_raw->description &&
+                                RULESETS.creature_description_separator(item).empty();
                             std::string target;
                             std::vector<int> target_colors;
+                            std::vector<size_t> divider_offsets;
+                            auto *dividers = native_health_sections ? &divider_offsets : nullptr;
                             TranslationResult item_result;
                             try {
                             if (!work.exhausted()) {
                             std::vector<size_t> semantic_origins;
                             auto semantic_target = thoughts
                                 ? translate_character_thought_paragraph(item, &semantic_origins)
-                                : health && !uniform
-                                ? translate_health_description_block(item, &semantic_origins)
+                                : health && (!uniform || portrait)
+                                ? translate_health_description_block(item, &semantic_origins, dividers, health_raw.get())
                                 : std::optional<std::string>{};
                             if (semantic_target && semantic_origins.size() == semantic_target->size()) {
                                 // Reordered events, emotions and attributes
@@ -17759,11 +18399,12 @@ const NativeKnowledgeLayout &Overlay::prepare_native_knowledge_layout(
                                         target_colors.insert(target_colors.end(), glyph.size(), colors[cursor + i]);
                                     }
                                 } else target_colors.assign(target.size(), first_color);
-                            } else if (uniform) {
-                                item_result = translate_paragraph(item);
+                            } else if (uniform && !portrait) {
+                                item_result = translate_paragraph(item, dividers);
                                 target = item_result.target;
                                 target_colors.assign(target.size(), first_color);
                             } else {
+                                divider_offsets.clear();
                                 // Sentence boundaries and attribute grammar
                                 // give semantic source offsets. A color change
                                 // is NOT a paragraph break or a width ratio.
@@ -17821,6 +18462,7 @@ const NativeKnowledgeLayout &Overlay::prepare_native_knowledge_layout(
                                 if (!work.owns_budget()) throw;
                             }
                             if (work.exhausted()) {
+                                divider_offsets.clear();
                                 item_result = preserve_native_translation(item,
                                     thoughts ? "thought" : health ? "health" : "personality", false,
                                     TranslationStatus::WorkLimited);
@@ -17834,8 +18476,26 @@ const NativeKnowledgeLayout &Overlay::prepare_native_knowledge_layout(
                             item_result.source = item;
                             item_result.target = target;
                             document_result->append(item_result, paragraph_offset + cursor);
-                            targets.push_back(std::move(target));
-                            target_foregrounds.push_back(std::move(target_colors));
+                            if (divider_offsets.empty()) {
+                                targets.push_back(std::move(target));
+                                target_foregrounds.push_back(std::move(target_colors));
+                            } else {
+                                // Split before display-language conversion, while the
+                                // translation and its palette still share byte offsets.
+                                size_t begin = 0;
+                                const auto append_section = [&](size_t stop) {
+                                    if (begin == stop) return;
+                                    targets.push_back(target.substr(begin, stop - begin));
+                                    target_foregrounds.emplace_back(target_colors.begin() + begin,
+                                        target_colors.begin() + stop);
+                                };
+                                for (size_t offset : divider_offsets) {
+                                    append_section(offset);
+                                    section_rules.emplace_back(targets.size(), target_colors[offset]);
+                                    begin = offset + 1;
+                                }
+                                append_section(target.size());
+                            }
                         }
                         cursor = end;
                     } while (cursor < part.size());
@@ -18023,7 +18683,16 @@ const NativeKnowledgeLayout &Overlay::prepare_native_knowledge_layout(
             }
         }
         if (!font_ready) targets.clear();
-        for (size_t target_index = 0; target_index < targets.size(); ++target_index) {
+        auto rule = section_rules.begin();
+        for (size_t target_index = 0; !targets.empty() && target_index <= targets.size(); ++target_index) {
+            const bool has_rule = rule != section_rules.end() && rule->first == target_index;
+            while (rule != section_rules.end() && rule->first == target_index) {
+                next.divider_lines.insert(next.lines.size());
+                next.lines.emplace_back("─");
+                next.line_foregrounds.emplace_back(1, rule->second);
+                ++rule;
+            }
+            if (target_index == targets.size()) break;
             const std::string &target = targets[target_index];
             std::vector<uint32_t> cps;
             if (!decode_utf8(target, cps) || cps.empty()) {
@@ -18037,7 +18706,7 @@ const NativeKnowledgeLayout &Overlay::prepare_native_knowledge_layout(
                 if ((static_cast<unsigned char>(target[i]) & 0xc0) != 0x80)
                     foregrounds.push_back((personality || health || thoughts) ? target_foregrounds[target_index][i] : -1);
             }
-            if (!next.lines.empty() && !overview_footer) {
+            if (!has_rule && !next.lines.empty() && !overview_footer) {
                 next.lines.emplace_back();
                 next.line_foregrounds.emplace_back();
             }
@@ -18112,7 +18781,8 @@ const NativeKnowledgeLayout &Overlay::prepare_native_knowledge_layout(
 
 int Overlay::native_knowledge_required_rows(const std::string &source, int width,
         bool personality, bool health, bool thoughts, int32_t opening_work_id,
-        const std::shared_ptr<const NativeFormDescription> &form) const {
+        const std::shared_ptr<const NativeFormDescription> &form,
+        const std::shared_ptr<const NativeHealthRaw> &health_raw) const {
     TranslationStateScope translation_scope;
     if (!config_.enabled || !face_ || !gps_ || width <= 0 || width > 768 ||
         gps_->tile_pixel_x <= 0 || gps_->tile_pixel_y <= 0) return 0;
@@ -18121,7 +18791,7 @@ int Overlay::native_knowledge_required_rows(const std::string &source, int width
     if (!personality && !health && !thoughts &&
         !is_native_knowledge_description(source)) return 0;
     const auto &layout = prepare_native_knowledge_layout(source, width, personality, health, thoughts,
-        false, opening_work_id, false, form);
+        false, opening_work_id, false, form, health, health_raw);
     return static_cast<int>((static_cast<int64_t>(layout.lines.size()) *
         layout.line_height_pixels + gps_->tile_pixel_y - 1) / gps_->tile_pixel_y);
 }
@@ -18245,7 +18915,7 @@ std::vector<Match> Overlay::native_knowledge_matches(
 
         const auto &frame = native_knowledge_frame_;
         if (allow_transition && matches.empty() && current_draw && !draws.empty() &&
-            frame.document && !frame.document->overview_footer &&
+            frame.document && !frame.document->health_raw && !frame.document->overview_footer &&
             !frame.matches.empty() && pause_menu.empty() && gps_ &&
             draws.front().document == frame.document &&
             draws.front().x == frame.left && draws.front().y == frame.top &&
@@ -18334,6 +19004,12 @@ std::vector<Match> Overlay::resolve_native_knowledge_matches(
         return a.y < b.y;
     });
     const auto &document = *draws.front().document;
+    // The private character writer binds the source vector, color boxes,
+    // row pointers and active unit together. No rendered bytes are needed
+    // to identify a health description, even on a retained frame.
+    const bool bound_health = document.health && document.health_raw;
+    if (bound_health && (!native_health_unit_current(document.health_raw->unit_id) ||
+            !native_character_foreground_view(gps_))) return result;
     // Generic wrap captures include character prose after a core reload.
     // Apply the same ownership gate as native_knowledge_required_rows(): an
     // unclassified health paragraph must not evict the health layout cache
@@ -18364,6 +19040,8 @@ std::vector<Match> Overlay::resolve_native_knowledge_matches(
     // without deriving a margin from whichever prose happens to be visible.
     for (int i = 0; i < captured_height; ++i) {
         const auto &draw = draws[static_cast<size_t>(i)];
+        if (bound_health && (draw.screen != reinterpret_cast<uintptr_t>(gps_->screen) ||
+                draw.dimx != gps_->dimx || draw.dimy != gps_->dimy)) return result;
         if (draw.document != draws.front().document || draw.x != left ||
             draw.y != top + i || draw.line != first_native_line + i) return result;
     }
@@ -18409,6 +19087,7 @@ std::vector<Match> Overlay::resolve_native_knowledge_matches(
     // the whole fortress made moving creatures, water and the minimap evict
     // an otherwise unchanged document on every frame.
     auto hash_layer = [&](const auto *data, size_t stride) {
+        if (bound_health) return;
         const bool present = data != nullptr;
         hash_bytes(&present, sizeof(present));
         if (!data) return;
@@ -18436,7 +19115,7 @@ std::vector<Match> Overlay::resolve_native_knowledge_matches(
     // text spans. Do not switch to viewport-dependent reflow just because a
     // menu covered part of an otherwise unchanged document.
     bool paused_document = false;
-    if (!retained_frame && pause_menu.size() >= 2 &&
+    if (!bound_health && !retained_frame && pause_menu.size() >= 2 &&
         frame.document == draws.front().document && frame.left == left &&
         frame.top == top && frame.first_line == first_native_line &&
         frame.height == height) {
@@ -18481,7 +19160,7 @@ std::vector<Match> Overlay::resolve_native_knowledge_matches(
         }
     }
     int visible_bytes = 0;
-    for (int i = 0; !retained_frame && !paused_document && i < height; ++i) {
+    for (int i = 0; !bound_health && !retained_frame && !paused_document && i < height; ++i) {
         const auto &source = document.rows[static_cast<size_t>(first_native_line + i)];
         for (size_t x = 0; x < source.size() &&
                 x < static_cast<size_t>(source_lengths[static_cast<size_t>(i)]); ++x) {
@@ -18502,7 +19181,7 @@ std::vector<Match> Overlay::resolve_native_knowledge_matches(
             if (expected != ' ') ++visible_bytes;
         }
     }
-    if (!current_draw && !retained_frame && !paused_document && visible_bytes < 12)
+    if (!bound_health && !current_draw && !retained_frame && !paused_document && visible_bytes < 12)
         return result;
     std::string overview_source;
     const std::string *layout_source = &document.source;
@@ -18525,7 +19204,7 @@ std::vector<Match> Overlay::resolve_native_knowledge_matches(
         *layout_source, width, document.personality, document.health, document.thoughts,
         document.overview_footer, document.performance_work_id,
         document.performance_choice_type == 14 || document.performance_choice_type == 16 ||
-        document.performance_choice_type == 19, document.form);
+        document.performance_choice_type == 19, document.form, document.health, document.health_raw);
     if (layout.lines.empty()) return result;
 
     int display_height = height;
@@ -18599,6 +19278,7 @@ std::vector<Match> Overlay::resolve_native_knowledge_matches(
         match.layout_fixed_baseline = true;
         match.layout_native_clip = document_clip;
         match.layout_reflowed_paragraph = true;
+        match.layout_horizontal_rule = owns_line && layout.divider_lines.contains(target_line);
         if (owns_line) match.layout_pixel_y = pixel_top - row * gps_->tile_pixel_y;
         auto foreground_rgb = [&](int foreground) {
             if (foreground < 0) foreground = document.foreground;
@@ -18663,6 +19343,9 @@ static bool native_settings_announcements_active(const graphicst &gps) {
 #include "native_petitions_layers.inc"
 #include "native_designation_layers.inc"
 #include "native_map_hover_layers.inc"
+#ifdef _WIN32
+#include "native_species_layers.inc"
+#endif
 #include "native_embark_civilization_layers.inc"
 
 #include "native_prepared_ui_frame.inc"
@@ -18864,8 +19547,16 @@ static NativeKeybindingScope capture_native_keybinding_scope(const graphicst &gp
 #include "adventure_travel_status.inc"
 #include "adventure_travel_status_rows.inc"
 #include "map_hover.inc"
+#ifdef _WIN32
+#include "embark_neighbors.inc"
+#include "embark_native_controls.inc"
+#endif
 #include "embark_site.inc"
+#ifdef _WIN32
+#include "embark_skill_fields.inc"
+#else
 #include "embark_skills.inc"
+#endif
 #include "embark_finder.inc"
 #include "embark_map_text.inc"
 #include "gameplay_map_text.inc"
@@ -19038,6 +19729,9 @@ static std::optional<AsciiPanelFrame> find_character_overview_frame(
 #include "character_overview_footer.inc"
 #include "character_overview_rows.inc"
 #include "character_inventory.inc"
+#ifdef _WIN32
+#include "adventure_inventory_rows.inc"
+#endif
 #include "character_knowledge.inc"
 #include "character_tabs.inc"
 #include "character_relations.inc"
@@ -19344,10 +20038,9 @@ std::vector<Match> Overlay::find_native_matches(int only_y,
     RenderTimingScope context_timing(render_timings_, config_.trace_render_timing, RenderTimingStage::Context);
     RenderTimingScope context_detail(render_timings_, config_.trace_render_timing, RenderTimingStage::Ownership);
     std::vector<Match> result;
-    // A retained setupadventure document has a native writer and typed owner.
-    // Publish it after generic hover/help claims have finished, so those
-    // earlier probes cannot replace its complete translated body.
-    std::vector<Match> adventure_background_cards;
+    // Reserve native sheet fields before word matching, then publish them
+    // after generic probes so no tab can reinterpret the common header.
+    std::vector<Match> adventure_sheet_fields;
     if (!gps_ || !gps_->screen || gps_->dimx <= 0 || gps_->dimx > 1000 ||
         gps_->dimy <= 0 || gps_->dimy > 1000 || trie_.empty() ||
         only_y >= gps_->dimy || native_map_mixed_view(gps_) ||
@@ -19362,6 +20055,15 @@ std::vector<Match> Overlay::find_native_matches(int only_y,
         return find_native_character_matches();
     const bool character_page = native_character_translation_active(gps_);
     NativeHistoryFrameScope history_frame(gps_);
+#ifdef _WIN32
+    if (const auto *frame = native_embark_list_frame(gps_))
+        return native_embark_list_matches(*frame, only_y, screen_override);
+    if (const auto view = native_embark_site_view())
+        return find_native_embark_site_matches(view, only_y, screen_override);
+    if (find_native_adventure_species_matches(only_y, screen_override, result)) return result;
+    if (find_native_adventure_origin_matches(only_y, screen_override, result)) return result;
+    if (find_native_adventure_profile_matches(only_y, screen_override, result)) return result;
+#endif
     // Title captions have no item, character or history semantics. Establish
     // the complete current menu before entering the shared page pipeline.
     if (!primary_pages_probed) {
@@ -19609,26 +20311,35 @@ std::vector<Match> Overlay::find_native_matches(int only_y,
     CellReadCacheScope cell_reads(*this);
     FortressRosterTranslationScope roster_translations(gps_);
     const auto tooltip_widget = captured_native_tooltip_widget(*gps_);
-    std::vector<Match> native_embark_list_matches;
+    bool native_inventory_menu = false;
 #ifdef _WIN32
-    const auto *native_embark_tab = native_embark_item_frame(gps_);
-    const bool native_embark_lists = native_embark_tab && native_embark_item_list_matches(
-        *native_embark_tab, only_y, screen_override, native_embark_list_matches);
-#else
-    constexpr bool native_embark_tab = false;
-    constexpr bool native_embark_lists = false;
+    std::vector<Match> owned_panel_fields;
+    std::vector<std::vector<std::pair<int,int>>> owned_panel_spans;
+    int32_t prepare_page = -1;
+    if (const auto view = native_embark_prepare_view(prepare_page))
+        append_native_embark_skills(view, prepare_page, owned_panel_fields, only_y, screen_override);
+    else if (config_.compositional_rules)
+        native_inventory_menu = append_native_adventure_inventory(
+            owned_panel_fields, only_y, screen_override);
+    if (!owned_panel_fields.empty()) {
+        owned_panel_spans.resize(gps_->dimy);
+        for (const auto &field : owned_panel_fields)
+            owned_panel_spans[field.y].emplace_back(field.x, field.x + field.length);
+    }
 #endif
-    // The native lists use three tiles per entry and reserve 17 rows for
-    // the surrounding controls. Their search text belongs to the player.
-    const int embark_list_end = 8 + 3 * std::max(0, (gps_->dimy - 17) / 3);
     auto read_row = [&](int row_y) {
         std::string rendered(static_cast<size_t>(gps_->dimx), ' ');
         if (row_y < 0 || row_y >= gps_->dimy) return rendered;
         for (int x = 0; x < gps_->dimx; ++x) {
             const size_t tile = static_cast<size_t>(x) * gps_->dimy + row_y;
-            if (native_embark_lists && row_y >= 8 && row_y < embark_list_end &&
-                    (screen_override == gps_->screen || (!screen_override &&
-                    !native_ui_top_layer_at(*gps_, tile)))) continue;
+#ifdef _WIN32
+            // Only the native writer owns these spans. Never pass Not, a
+            // material noun, or the tail of a title to another page reader.
+            if (!owned_panel_spans.empty() && !owned_panel_spans[row_y].empty() &&
+                    std::any_of(owned_panel_spans[row_y].begin(), owned_panel_spans[row_y].end(),
+                        [x](const auto &span) { return x >= span.first && x < span.second; }))
+                continue;
+#endif
             if (native_info_background_cell_hidden(gps_, x, row_y)) continue;
             const unsigned char ch = screen_override
                                          ? screen_override[tile * 8]
@@ -19661,6 +20372,7 @@ std::vector<Match> Overlay::find_native_matches(int only_y,
     for (int row_y = 0; row_y < gps_->dimy; ++row_y)
         screen_rows.push_back(read_row(row_y));
 #ifdef _WIN32
+    append_native_adventure_sheet(&screen_rows, adventure_sheet_fields, only_y, screen_override);
     if (!local_fortress_hud && !fortress_gameplay)
         append_world_mission_roster(screen_rows, result, only_y, screen_override);
 #endif
@@ -19693,7 +20405,6 @@ std::vector<Match> Overlay::find_native_matches(int only_y,
     }
     append_native_arena_tree_rows(screen_rows, result, only_y, screen_override);
 #ifdef _WIN32
-    std::vector<Match> owned_panel_fields;
     append_recenter_rows(screen_rows, owned_panel_fields, only_y, screen_override);
     append_burrow_names(screen_rows, owned_panel_fields, only_y, screen_override);
 #endif
@@ -19726,7 +20437,7 @@ std::vector<Match> Overlay::find_native_matches(int only_y,
     append_settings_toggle_labels(screen_rows, result, only_y);
     // The native placement status/header owns its whole source before room,
     // location, item and generic caption readers can consume an inner word.
-    append_fortress_build_placement_fields(screen_rows, result, only_y);
+    append_fortress_build_placement_fields(screen_rows, result, only_y, screen_override);
     append_fortress_build_material_fields(screen_rows, result, only_y);
     // The Rooms renderer writes editable names and grades as independent
     // fields, and its requirement prefix/suffix as two adjacent draws. Own
@@ -19749,7 +20460,20 @@ std::vector<Match> Overlay::find_native_matches(int only_y,
     }
     // This native list already establishes the title/status field types.
     // Claim them before hover, roster and item readers inspect the same ink.
-    const bool world_artifact_list = !local_fortress_hud &&
+    const uintptr_t civilization_panel = !local_fortress_hud && !fortress_gameplay
+        ? native_world_report_panel(1) : 0;
+#ifdef _WIN32
+    if (civilization_panel)
+        append_world_civilization_records(civilization_panel, screen_rows, result, only_y);
+#endif
+    if (civilization_panel) {
+        if (const auto details = capture_world_civilization_details()) {
+            append_world_civilization_trade_summary(*details, screen_rows, result, only_y);
+            append_world_civilization_messages(*details, screen_rows, result, only_y);
+            append_world_civilization_officials(*details, screen_rows, result, only_y);
+        }
+    }
+    const bool world_artifact_list = !local_fortress_hud && !civilization_panel &&
         append_world_artifact_rows(screen_rows, result, only_y);
     if (world_artifact_list && !NativeTooltipPageScope::active && !tooltip_widget) {
         auto controls = screen_rows;
@@ -20008,10 +20732,12 @@ std::vector<Match> Overlay::find_native_matches(int only_y,
     // ownership before any message template, name grammar or UTF-8 recovery
     // sees those bytes, for both immediate suppression and the final scan.
     const auto map_text_cells = capture_map_text_cells();
+#ifndef _WIN32
     // Criteria and values are independent fields, even when a mineral name
     // also begins a catalog action such as Lead {n}. Own both before prose.
     std::vector<Match> embark_finder_fields;
     append_embark_finder_fields(screen_rows, embark_finder_fields, only_y, screen_override);
+#endif
     // Only the background-free, one-label startup splash uses the provisional
     // backbuffer. World loading reuses Loading... between progress stages,
     // alongside its heading and package names on the illustrated background.
@@ -20025,9 +20751,11 @@ std::vector<Match> Overlay::find_native_matches(int only_y,
     // before item, name and generic action readers see any of their bytes.
     const auto crafting_panels = append_adventure_crafting_matches(
         screen_rows, result, untranslated_help_rows, only_y, screen_override);
+#ifndef _WIN32
     // Custom personality labels can lose their last byte to the adjacent
     // rating slot. Claim the native fields before generic words or prose.
     append_adventure_personality_matches(screen_rows, result, only_y, screen_override);
+#endif
     // The arrival popup also exists in announcement history. Reserve its
     // complete colored document before any announcement reader masks it.
     append_embark_introduction_matches(screen_rows, result, only_y, screen_override != nullptr);
@@ -20133,7 +20861,8 @@ std::vector<Match> Overlay::find_native_matches(int only_y,
     // captions before UI messages can consume a word inside an item name.
     // Early glyph suppression reads one raw layer; recover the same current
     // composed context used by the final draw, then project source spans.
-    if (!announcement_panel_only && !local_fortress_hud && config_.compositional_rules) {
+    if (!native_inventory_menu && !announcement_panel_only && !local_fortress_hud &&
+            config_.compositional_rules) {
         auto action_rows = screen_rows;
         // Earlier complete UI-message claims can already have consumed the
         // selection heading. Establish the native modal from the current
@@ -20195,12 +20924,14 @@ std::vector<Match> Overlay::find_native_matches(int only_y,
     context_detail.checkpoint(RenderTimingStage::Workshops);
 
     context_detail.checkpoint(RenderTimingStage::Sites);
+#ifndef _WIN32
     // Capture the native widget BEFORE generic matching consumes its text.
     // Its frame owns all rows, regardless of vocabulary/translation coverage.
     const auto reclaim_history = local_fortress_hud || fortress_gameplay
         ? std::optional<NativeTextCard>{} : capture_embark_reclaim_history();
     if (reclaim_history)
         append_world_site_phrases(*reclaim_history, screen_rows, result, only_y, false, true);
+#endif
     // The world map can leave the local HUD visible. Its detail popup shares
     // ordinary hover borders, but belongs to the world-page field readers.
     const bool world_map = !local_fortress_hud && native_world_map_screen();
@@ -20271,8 +21002,6 @@ std::vector<Match> Overlay::find_native_matches(int only_y,
         world_site.reset();
         world_site_actions.clear();
     }
-    const auto civilization_details = local_fortress_hud || fortress_gameplay ? std::optional<NativeTextCard>{}
-        : capture_world_civilization_details();
     append_river_name_matches(screen_rows, result, only_y);
     append_volcano_name_matches(screen_rows, result, only_y);
     if (embark_site) {
@@ -20284,11 +21013,6 @@ std::vector<Match> Overlay::find_native_matches(int only_y,
     }
     if (world_site) {
         append_world_site_phrases(*world_site, screen_rows, result, only_y);
-    }
-    if (civilization_details) {
-        append_world_civilization_trade_summary(*civilization_details, screen_rows, result, only_y);
-        append_world_civilization_messages(*civilization_details, screen_rows, result, only_y);
-        append_world_civilization_officials(*civilization_details, screen_rows, result, only_y);
     }
     for (const auto &action : world_site_actions)
         append_world_site_phrases(action, screen_rows, result, only_y, true);
@@ -20309,7 +21033,9 @@ std::vector<Match> Overlay::find_native_matches(int only_y,
     }
     context_detail.checkpoint(RenderTimingStage::Roster);
     if (!announcement_panel_only) {
+#ifndef _WIN32
     append_embark_civilization_rows(screen_rows, result, only_y);
+#endif
     append_fortress_task_rows(screen_rows, result, only_y);
     append_fortress_creature_activities(screen_rows, result, only_y);
     append_fortress_labor_rows(screen_rows, result, only_y);
@@ -20340,7 +21066,9 @@ std::vector<Match> Overlay::find_native_matches(int only_y,
     // UI messages can claim a directional prefix such as Above or Below.
     // Hover documents have already reserved their foreground source above.
     append_adventure_skill_matches(screen_rows, result, only_y, screen_override);
+#ifndef _WIN32
     append_embark_skill_matches(screen_rows, result, only_y, screen_override);
+#endif
     if (!announcement_panel_only)
         append_fortress_pressure_plate(screen_rows, result, only_y);
     if (!announcement_panel_only)
@@ -20458,8 +21186,8 @@ std::vector<Match> Overlay::find_native_matches(int only_y,
             compose_native_text_rows(row, result, only_y, kCharacterGroupRowRule);
         }
         if (map_hover) compose_native_text_rows(*map_hover, result, only_y, kMapHoverRowRule);
-        if (embark_site) compose_native_text_rows(
-            *embark_site, result, only_y, kEmbarkSiteRowRule, true);
+        if (embark_site)
+            compose_native_text_rows(*embark_site, result, only_y, kEmbarkSiteRowRule, true);
         if (world_site) compose_native_text_rows(*world_site, result, only_y, kWorldSiteRowRule);
 #ifndef _WIN32
         if (world_mission_summary) compose_native_text_rows(
@@ -20597,6 +21325,7 @@ std::vector<Match> Overlay::find_native_matches(int only_y,
                         name.x < match.x + match.length;
                 });
         });
+#ifndef _WIN32
         // Raw caption recovery cannot turn these two-column controls back
         // into a paragraph or reclaim only a translated mineral's suffix.
         std::erase_if(result, [&](const Match &match) {
@@ -20608,6 +21337,7 @@ std::vector<Match> Overlay::find_native_matches(int only_y,
         });
         result.insert(result.end(), std::make_move_iterator(embark_finder_fields.begin()),
             std::make_move_iterator(embark_finder_fields.end()));
+#endif
         // Raw help/card readers can rebuild already-consumed source bytes.
         // The live announcement queue and markup own this complete body;
         // restore its one measured paragraph after all such recoveries.
@@ -20648,7 +21378,7 @@ std::vector<Match> Overlay::find_native_matches(int only_y,
                 match.layout_prepared = true;
             }
         }
-        for (const auto &card : adventure_background_cards) {
+        for (const auto &card : adventure_sheet_fields) {
             if (!card.layout_native_clip) continue;
             const auto &clip = *card.layout_native_clip;
             const int tile_w = gps_->tile_pixel_x, tile_h = gps_->tile_pixel_y;
@@ -20660,10 +21390,8 @@ std::vector<Match> Overlay::find_native_matches(int only_y,
                 return SDL_HasIntersection(&clip, &source) == SDL_TRUE;
             });
         }
-        result.insert(result.end(), std::make_move_iterator(adventure_background_cards.begin()),
-            std::make_move_iterator(adventure_background_cards.end()));
-        result.insert(result.end(), std::make_move_iterator(native_embark_list_matches.begin()),
-            std::make_move_iterator(native_embark_list_matches.end()));
+        result.insert(result.end(), std::make_move_iterator(adventure_sheet_fields.begin()),
+            std::make_move_iterator(adventure_sheet_fields.end()));
         return std::move(result);
     };
 
@@ -20834,7 +21562,9 @@ std::vector<Match> Overlay::find_native_matches(int only_y,
         mask_native_knowledge(context);
 #include "adventure_conversation_portrait.inc"
 #include "adventure_conversation_tone.inc"
+        bool native_conversation_menu = false;
 #ifdef _WIN32
+#include "adventure_conversation_rows.inc"
 #include "adventure_talk_target_rows.inc"
 #include "adventure_ranged_target_rows.inc"
 #endif
@@ -20888,6 +21618,7 @@ std::vector<Match> Overlay::find_native_matches(int only_y,
             if (const size_t x = context[y].find(origin_title); x != std::string::npos)
                 add_choice_panel(y, static_cast<int>(x), static_cast<int>(origin_title.size()),
                     ChoiceKind::NativeSite);
+            if (native_conversation_menu) continue;
             // Reviewed conversation prompts share the same table as their
             // complete translations. Keywords also identify scrolled lists
             // whose prompt is outside this visible frame.
@@ -20913,7 +21644,7 @@ std::vector<Match> Overlay::find_native_matches(int only_y,
                 }
             }
         }
-        for (int y = 0; y < gps_->dimy; ++y) {
+        for (int y = 0; !native_conversation_menu && y < gps_->dimy; ++y) {
             if (const size_t x = context[y].find("Keywords:"); x != std::string::npos)
                 add_choice_panel(y, static_cast<int>(x), 9, ChoiceKind::Conversation, true);
         }
@@ -20975,8 +21706,7 @@ std::vector<Match> Overlay::find_native_matches(int only_y,
                     std::vector<NativeChoiceText> records;
                     std::map<std::string, std::vector<std::pair<size_t, size_t>>> lines;
                     std::map<std::string, std::vector<size_t>> keywords;
-                    // Sorting changes row order, not a caption's translation.
-                    // Retain both successes and failures by complete source.
+                    // A new record can bind the same caption to a different event.
                     std::unordered_map<std::string, std::optional<std::string>> targets;
                 };
                 auto &cache = reloadable_thread_state<ChooserTextCache, struct ConversationChooserCacheTag>();
@@ -20996,6 +21726,7 @@ std::vector<Match> Overlay::find_native_matches(int only_y,
                 }
                 if (cache.snapshot != native_conversation_choices) {
                     cache.snapshot = native_conversation_choices;
+                    cache.targets.clear();
                     cache.records.clear();
                     cache.lines.clear();
                     cache.keywords.clear();
@@ -23273,7 +24004,7 @@ std::vector<Match> Overlay::find_native_matches(int only_y,
                             break;
                         }
                     }
-                    target = translate_site_reference(source, true);
+                    target = translate_adventure_home_name(source);
                     // An unresolved/ambiguous site still owns one full name.
                     // Never turn it back into independently translated roots.
                     if (!target) target = native_text_to_utf8(title->text);
@@ -23292,7 +24023,8 @@ std::vector<Match> Overlay::find_native_matches(int only_y,
                     // later generic name matcher assign a different role.
                     if (!target && adventure_belief_choices) target = native_text_to_utf8(source);
                 }
-                const auto category = exact_literal_translation(kind.text);
+                auto category = home_card ? translate_world_site_type(kind.text) : std::nullopt;
+                if (!category) category = exact_literal_translation(kind.text);
                 if (!target || !category) continue;
                 background_labels.push_back({title->start, y - 1, title->end - title->start,
                     kAdventureBackgroundLabelRule, *target, title->text});
@@ -23533,9 +24265,13 @@ std::vector<Match> Overlay::find_native_matches(int only_y,
         }
     }
 
-    // Keep the species picker and its wilderness child on the same path.
-    // The child has an adjacent Back action, not the difficulty-page footer.
     std::vector<std::string_view> direct_setup_paragraphs;
+#ifdef _WIN32
+    // The native race/subrace writers own this page, including incomplete draws.
+    constexpr bool adventure_race_screen = false;
+    constexpr int species_heading_y = -1;
+#else
+    // Keep the species picker and its wilderness child on the same path.
     int species_heading_y = -1;
     bool species_difficulty_back = false;
     bool species_child_actions = false;
@@ -23567,6 +24303,7 @@ std::vector<Match> Overlay::find_native_matches(int only_y,
             const std::string normalized = normalize_utterance(source);
             source = normalized;
             if (auto target = exact_literal_translation(source)) return target;
+            if (auto target = translate_generated_description(source)) return target;
             // Reuse the TSV's complete templates and creature vocabulary,
             // including plurals and mod-provided names. No second glossary.
             for (int index : template_rules_) {
@@ -23807,6 +24544,7 @@ std::vector<Match> Overlay::find_native_matches(int only_y,
         }
     }
 
+#endif
     const bool adventure_destiny_screen = std::any_of(
         screen_rows.begin(), screen_rows.end(), [](const std::string &row) {
             return row.find("Adventurer, choose your destiny!") != std::string::npos;
@@ -24228,7 +24966,7 @@ std::vector<Match> Overlay::find_native_matches(int only_y,
     // weapon is outside the item grammar. Both retain raw source spans.
     std::vector<std::vector<Match>> inventory_rows(
         static_cast<size_t>(gps_->dimy));
-    if (config_.compositional_rules) {
+    if (!native_inventory_menu && config_.compositional_rules) {
         for (Match &match : capture_inventory_rows(
                  screen_rows, character_page ? quote_rows : background_rows,
                  character_quote_tabs_y)) {
@@ -24407,6 +25145,12 @@ std::vector<Match> Overlay::find_native_matches(int only_y,
     // raw layer at a time, so fall back to the composed grid when the headings
     // and item rows were issued on different layers.
     context_detail.checkpoint(RenderTimingStage::ItemsContext);
+#ifdef _WIN32
+    // The native prepare panel has already returned its own draw records.
+    // Missing records are never reconstructed from the screen.
+    constexpr bool embark_items_context = false;
+    constexpr int embark_available_items_x = -1;
+#else
     auto has_embark_items_signature = [](const std::vector<std::string> &rows) {
         ItemPickerSignature signature;
         for (const std::string &probe : rows) {
@@ -24414,8 +25158,8 @@ std::vector<Match> Overlay::find_native_matches(int only_y,
         }
         return signature.complete();
     };
-    bool embark_items_context = !native_embark_tab && has_embark_items_signature(screen_rows);
-    if (!native_embark_tab && !embark_items_context && screen_override) {
+    bool embark_items_context = has_embark_items_signature(screen_rows);
+    if (!embark_items_context && screen_override) {
         std::vector<std::string> composed_rows;
         composed_rows.reserve(static_cast<size_t>(gps_->dimy));
         for (int row_y = 0; row_y < gps_->dimy; ++row_y) {
@@ -24454,6 +25198,7 @@ std::vector<Match> Overlay::find_native_matches(int only_y,
         if (embark_available_items_x < 0)
             embark_available_items_x = gps_->dimx / 2;
     }
+#endif
 
     // Captured item names used to be resolved by locking and walking the
     // complete global position table for every candidate start of every
@@ -24853,7 +25598,7 @@ std::vector<Match> Overlay::find_native_matches(int only_y,
         // names even though the grammar resolver covered the row.
         if (rule_index == -2 &&
             (source.starts_with("World:") ||
-             source.starts_with("Creating ") ||
+             world_creation_caption(source) ||
              source.starts_with("In "))) {
             return 5;
         }
@@ -28089,6 +28834,7 @@ std::vector<Match> Overlay::find_native_matches(int only_y,
     // the closed description frame. Read context across layers; source ink
     // below still belongs exclusively to the layer being matched.
     int creation_tabs_y = -1, appearance_accept_y = -1, personality_accept_y = -1;
+#ifndef _WIN32
     for (int y = 0; y < gps_->dimy; ++y) {
         auto inspect_context = [&](const std::string &context) {
             if (context.find("Background") != std::string::npos &&
@@ -28110,6 +28856,7 @@ std::vector<Match> Overlay::find_native_matches(int only_y,
         }
         inspect_context(context);
     }
+#endif
     const bool personality_creation = creation_tabs_y >= 0 &&
         personality_accept_y > creation_tabs_y;
     const int creation_accept_y = personality_creation ? personality_accept_y : appearance_accept_y;
@@ -28118,10 +28865,12 @@ std::vector<Match> Overlay::find_native_matches(int only_y,
         const std::string paragraph = normalize_utterance(source);
         // Control captions can have ordinary exact translations too. An
         // unpunctuated RAW description must instead prove that its complete
-        // source belongs to the existing shared P prose index.
+        // source belongs to a creature grammar or the shared P prose index.
         if (paragraph.empty()) return false;
         if (std::string_view(".!?").find(paragraph.back()) == std::string_view::npos) {
-            if (personality_creation || ui_message_trie_.empty()) return false;
+            if (personality_creation) return false;
+            if (translate_generated_description(paragraph)) return true;
+            if (ui_message_trie_.empty()) return false;
             int node = 0;
             for (unsigned char ch : paragraph) {
                 if (native_prose_space(ch)) continue;
@@ -28192,7 +28941,7 @@ std::vector<Match> Overlay::find_native_matches(int only_y,
                 panel.x, panel.x + panel.w, panel.y, panel.y + panel.h};
         }
     }
-    if (character_health_tabs_y >= 0 && native_knowledge.empty()) {
+    if (character_health_tabs_y >= 0 && native_knowledge.empty() && !native_health_description_open()) {
         const int first_tab = static_cast<int>(std::min(
             character_health_tabs.find("Status"), character_health_tabs.find("Overview")));
         const int last_tab = static_cast<int>(character_health_tabs.find("Description") + 11);
@@ -28990,6 +29739,32 @@ bool Overlay::prepare_immediate_row(bool top_layer, int y) {
         ? immediate_top_full_scan_epoch_
         : immediate_base_full_scan_epoch_;
     NativeHistoryFrameScope history_frame(gps_);
+#ifdef _WIN32
+    if (const auto *frame = native_embark_list_frame(gps_)) {
+        mask_native_setup_writes(native_embark_list_matches(*frame, -1, nullptr),
+            immediate_suppress_base_, immediate_suppress_top_);
+        std::fill(immediate_base_row_epoch_.begin(), immediate_base_row_epoch_.end(), draw_epoch_);
+        std::fill(immediate_top_row_epoch_.begin(), immediate_top_row_epoch_.end(), draw_epoch_);
+        return true;
+    }
+    if (const auto view = native_embark_site_view()) {
+        NativeCapturedTextReadScope captured_text_reads;
+        mask_native_setup_writes(find_native_embark_site_matches(view, -1, nullptr),
+            immediate_suppress_base_, immediate_suppress_top_);
+        std::fill(immediate_base_row_epoch_.begin(), immediate_base_row_epoch_.end(), draw_epoch_);
+        std::fill(immediate_top_row_epoch_.begin(), immediate_top_row_epoch_.end(), draw_epoch_);
+        return true;
+    }
+    std::vector<Match> setup;
+    if (find_native_adventure_species_matches(-1, nullptr, setup) ||
+            find_native_adventure_origin_matches(-1, nullptr, setup) ||
+            find_native_adventure_profile_matches(-1, nullptr, setup)) {
+        mask_native_setup_writes(setup, immediate_suppress_base_, immediate_suppress_top_);
+        std::fill(immediate_base_row_epoch_.begin(), immediate_base_row_epoch_.end(), draw_epoch_);
+        std::fill(immediate_top_row_epoch_.begin(), immediate_top_row_epoch_.end(), draw_epoch_);
+        return true;
+    }
+#endif
 
     // Cross-page ownership and mod-list geometry are shared by all glyph
     // rows in this native SDL draw.
@@ -29521,6 +30296,7 @@ static constexpr std::array<std::string_view, 7> embark_preparation_tabs = {{
     "Dwarves", "Items", "Animals", "Crucial", "Labor", "Combat", "Other",
 }};
 
+#ifndef _WIN32
 static int embark_preparation_tab_index(std::string_view source) {
     for (size_t index = 0; index < embark_preparation_tabs.size(); ++index) {
         if (source == embark_preparation_tabs[index])
@@ -29528,6 +30304,7 @@ static int embark_preparation_tab_index(std::string_view source) {
     }
     return -1;
 }
+#endif
 
 void Overlay::normalize_native_split_text() {
     if (!gps_ || gps_->dimx <= 0 || gps_->dimy <= 0) return;
@@ -29564,6 +30341,7 @@ void Overlay::normalize_native_split_text() {
                 match.rule == kConversationToneRule ||
                 match.rule == kCharacterRelationRowRule ||
                 match.rule == kEmbarkSiteResourceRule ||
+                match.rule == kNativeEmbarkResidentFieldRule ||
                 match.rule == kEmbarkFinderFieldRule) continue;
         // Tooltip wrapping owns its physical source rows and output lines.
         // Flags retained from a covered picture caption cannot turn those
@@ -30257,9 +31035,6 @@ int Overlay::layout_embark_named_item_rows(std::vector<Match> &matches,
         }
     }
     if (available_items_x < 0 || !signature.complete()) return 0;
-#ifdef _WIN32
-    if (native_embark_item_frame(gps_)) return 0;
-#endif
 
     int rebuilt = 0;
     const int visual_height = std::min(tile_pixel_y, font_pixels + 1);
@@ -32986,6 +33761,11 @@ static std::optional<std::string> translate_writing_material_qualifier(
         std::string_view raw_source, bool require_material) {
     std::string material_source = lower(trim(std::string(raw_source)));
     if (material_source.empty()) return std::nullopt;
+
+    // Some mods use numbered, solid material as the writing surface itself,
+    // not as a plant that supplies paper. Require a complete scoped match.
+    if (auto stock = legends_raw_field(raw_source, "::legends_interactions::writing_material"))
+        return stock;
 
     // Parchment is made from the named creature's hide.  The conventional
     // dictionary rendering “羊皮纸” loses that identity and is factually wrong
@@ -36243,6 +37023,7 @@ void Overlay::prepare_frame() {
     RenderTimingScope prepare_timing(render_timings_, config_.trace_render_timing, RenderTimingStage::Prepare);
     apply_requested_reload();
     fortress_map_frame_ = false;
+    adventure_profile_frame_ = false;
     main_menu_frame_ = false;
     settings_video_frame_ = false;
     prepared_matches_.clear();
@@ -36268,6 +37049,34 @@ void Overlay::prepare_frame() {
     }
     if (config_.enabled && face_ && !rules_.empty() && gps_ && gps_->screen &&
         gps_->dimx > 0 && gps_->dimx <= 1000 && gps_->dimy > 0 && gps_->dimy <= 1000) {
+#ifdef _WIN32
+        if (const auto *frame = native_embark_list_frame(gps_)) {
+            NativeHistoryFrameScope history_frame(gps_);
+            prepared_matches_ = native_embark_list_matches(*frame, -1, nullptr);
+            mask_native_setup_writes(prepared_matches_, suppress_base_, suppress_top_);
+            frame_prepared_ = true;
+            return;
+        }
+        // The native chooser owns this whole view, including empty reports.
+        // Never send missing writes to page discovery or raw layer recovery.
+        if (const auto view = native_embark_site_view()) {
+            NativeHistoryFrameScope history_frame(gps_);
+            NativeCapturedTextReadScope captured_text_reads;
+            prepared_matches_ = find_native_embark_site_matches(view, -1, nullptr);
+            mask_native_setup_writes(prepared_matches_, suppress_base_, suppress_top_);
+            frame_prepared_ = true;
+            return;
+        }
+        // Native setup pages own even an empty or partially submitted frame.
+        adventure_profile_frame_ = find_native_adventure_profile_matches(-1, nullptr, prepared_matches_);
+        if (adventure_profile_frame_ ||
+                find_native_adventure_species_matches(-1, nullptr, prepared_matches_) ||
+                find_native_adventure_origin_matches(-1, nullptr, prepared_matches_)) {
+            mask_native_setup_writes(prepared_matches_, suppress_base_, suppress_top_);
+            frame_prepared_ = true;
+            return;
+        }
+#endif
         // Settings are a native modal over the title/game viewscreen. Claim
         // the typed modal before looking at any underlying page captions.
         settings_video_frame_ = find_settings_announcement_matches(-1, nullptr, prepared_matches_);
@@ -36368,6 +37177,7 @@ void Overlay::prepare_frame() {
                 }
             }
 
+#ifndef _WIN32
             // Creation description ownership includes both source suppression and
             // translated lines. Recover the whole group from an intact widget
             // layer when the final composite retained only some of its words.
@@ -36430,6 +37240,7 @@ void Overlay::prepare_frame() {
                     std::make_move_iterator(recovered.begin()), std::make_move_iterator(recovered.end()));
                 creation_description_bytes = bytes;
             }
+#endif
 
             // The character sheet is built from several graphical widget layers.
             // Its paragraph can remain intact in screen or screen_top while the
@@ -36537,6 +37348,7 @@ void Overlay::prepare_frame() {
                 }
             }
 
+#ifndef _WIN32
             bool available_items_heading = false;
             bool available_items_landmark = false;
             for (const Match &match : prepared_matches_) {
@@ -36549,9 +37361,6 @@ void Overlay::prepare_frame() {
                     match.source == "Embark!";
             }
             if (available_items_heading && available_items_landmark &&
-#ifdef _WIN32
-                    !native_embark_item_frame(gps_) &&
-#endif
                     std::none_of(prepared_matches_.begin(), prepared_matches_.end(),
                         [](const Match &m) { return m.rule == kNativeEmbarkItemRule; })) {
                 auto normalize_embark_field_sequence = [](std::string_view source) {
@@ -36810,11 +37619,7 @@ void Overlay::prepare_frame() {
             // Synthesize the visible captions at the widget's 16-column pitch
             // only on that page, and let draw_match sample each tab's live fill to
             // choose active/inactive text colour and erase the baked English ink.
-            if (!recovered_embark_tabs && embark_page && gps_->dimx >= 160
-#ifdef _WIN32
-                    && !native_embark_item_frame(gps_)
-#endif
-                    ) {
+            if (!recovered_embark_tabs && embark_page && gps_->dimx >= 160) {
                 // The primary group is anchored to the left edge, while the
                 // skill group is anchored to the centre divider.  Treating the
                 // latter as right-aligned happens to work at a 174-column grid,
@@ -36864,6 +37669,7 @@ void Overlay::prepare_frame() {
                 }
             }
 
+#endif
             recover_embark_knowledge_list();
         }
         suppress_base_.assign(cells, 0);
@@ -36895,6 +37701,7 @@ void Overlay::prepare_frame() {
                          match.rule == kHealthHistoryRowRule || is_fortress_justice_field(match) ||
                          match.rule == kAdventureBackgroundDescriptionRule ||
                          match.rule == kAdventureCreationDescriptionRule ||
+                         match.rule == kNativeAdventureAppearanceRule ||
                          match.rule == kFortressEconomyRule ||
                          match.rule == kFortressDepotFieldRule || match.rule == kFortressTradeFieldRule ||
                          match.rule == kEmbarkFinderFieldRule ||
@@ -38441,6 +39248,7 @@ void Overlay::restore_embark_pause_edge_patch(SDL_Renderer *renderer) {
     }
 }
 
+#ifndef _WIN32
 static bool layout_embark_skill_rows(std::vector<Match> &matches,
                                      int screen_columns,
                                      int tile_pixel_y,
@@ -38522,6 +39330,7 @@ static bool layout_embark_skill_rows(std::vector<Match> &matches,
 
 
 
+#endif
 // Fixed font size does not grant a caption any additional control space.
 static void preserve_fixed_font_text_box(Match &match) {
     match.layout_prepared = true;
@@ -38705,7 +39514,9 @@ std::optional<SDL_Rect> Overlay::native_caption_button_rect(const Match &match) 
 }
 
 #include "adventure_skills.inc"
+#ifndef _WIN32
 #include "personality_needs.inc"
+#endif
 #include "adventure_personality.inc"
 #include "adventure_hover.inc"
 #include "adventure_background.inc"
@@ -39801,99 +40612,6 @@ void Overlay::layout_character_panels(SDL_Renderer *renderer) {
 
 #include "character_military_rows.inc"
 
-        // Labor -> Work details is one list, not a collection of separately
-        // centred English labels. Identify its complete four-tab band before
-        // touching any work names, so the similarly named global Labor page,
-        // Skills -> Labor, and adjacent map text retain their own geometry.
-        auto layout_work_details = [&] {
-            auto display_y = [](const Match &match) {
-                return match.native_split_text ? match.native_split_top_y : match.y;
-            };
-            std::array<const Match *, 4> tabs{};
-            for (const Match &first : prepared_matches_) {
-                if ((first.source != "Work details" && first.source != "Work Details") ||
-                    first.target.empty() || first.native_split_duplicate ||
-                    first.y <= character_info_tabs_y || first.y >= panel_bottom ||
-                    first.x < panel_left) continue;
-                std::array<const Match *, 4> row{{&first, nullptr, nullptr, nullptr}};
-                for (const Match &tab : prepared_matches_) {
-                    if (tab.target.empty() || tab.native_split_duplicate ||
-                        display_y(tab) != display_y(first) || tab.x <= first.x ||
-                        tab.x + tab.length > panel_right) continue;
-                    if (tab.source == "Workshops") row[1] = &tab;
-                    else if (tab.source == "Locations") row[2] = &tab;
-                    else if (tab.source == "Work animals") row[3] = &tab;
-                }
-                if (std::all_of(row.begin(), row.end(),
-                        [](const Match *tab) { return tab != nullptr; }) &&
-                    row[0]->x + row[0]->length < row[1]->x &&
-                    row[1]->x + row[1]->length < row[2]->x &&
-                    row[2]->x + row[2]->length < row[3]->x) {
-                    tabs = row;
-                    break;
-                }
-            }
-            if (!tabs[0]) return;
-
-            const int tabs_y = display_y(*tabs[0]);
-            auto content = [&](const Match &match) {
-                return !match.target.empty() && !match.native_split_duplicate &&
-                    display_y(match) > tabs_y && match.y < panel_bottom &&
-                    match.x >= panel_left && match.x + match.length <= panel_right;
-            };
-            // Require the Work-details policy above the names, not just the
-            // tab captions that remain visible on Workshops/Locations/Animals.
-            Match *policy = nullptr;
-            for (Match &match : prepared_matches_) {
-                if (content(match) &&
-                    (match.source == "Will do available tasks anywhere" ||
-                     match.source == "Will only do assigned tasks")) {
-                    policy = &match;
-                    break;
-                }
-            }
-            if (!policy) return;
-
-            struct Detail { Match *match; int left, right; };
-            std::vector<Detail> details;
-            int inset = gps_->dimx;
-            for (Match &match : prepared_matches_) {
-                if (!content(match) || display_y(match) <= display_y(*policy)) continue;
-                const auto span = character_work_detail_text_span(*gps_, match.x,
-                    match.x + match.length, match.y);
-                if (!span || span->first < panel_left || span->second > panel_right ||
-                    span->first > policy->x || span->second <= policy->x ||
-                    match.x < span->first || match.x + match.length > span->second) continue;
-                // Classic picture/control rows contain ASCII ']' caps.
-                // They are artwork, not part of a work-detail name. Read
-                // only the proven caption slot, never split the whole raw
-                // row and accidentally include its adjoining icon/frame.
-                std::string source(span->second - span->first, ' ');
-                for (int x = span->first; x < span->second; ++x) {
-                    const auto ch = character_header_char(x, match.y);
-                    source[x - span->first] = ch ? ch : ' ';
-                }
-                const auto caption = trim_view(source);
-                const int first = span->first + static_cast<int>(caption.data() - source.data());
-                if (!matches_character_field(match, {first,
-                        first + static_cast<int>(caption.size()), std::string(caption)})) continue;
-                details.push_back({&match, span->first, span->second});
-                inset = std::min(inset, first - span->first);
-            }
-            if (details.empty()) return;
-            int left = panel_right, right = panel_left;
-            for (const Detail &detail : details) {
-                const int first = detail.left + inset;
-                layout_fortress_text_rows(renderer, {{detail.match}}, first, detail.right);
-                left = std::min(left, first);
-                right = std::max(right, detail.right);
-            }
-            // Every native/default/custom name uses the same inset and
-            // fixed font. Each row ends before its own assignment toggle.
-            // Keep source masks, half-font baselines and native hit targets.
-            layout_fortress_text_rows(renderer, {{policy}}, left, right);
-        };
-        layout_work_details();
 
     }
 
@@ -40895,6 +41613,7 @@ void Overlay::layout_structured_panels(SDL_Renderer *renderer) {
         }
         return;
     }
+#ifndef _WIN32
     layout_embark_named_item_rows(
         prepared_matches_, gps_->dimx, gps_->tile_pixel_y,
         arena_font_pixels);
@@ -40905,6 +41624,7 @@ void Overlay::layout_structured_panels(SDL_Renderer *renderer) {
     layout_embark_skill_rows(
         prepared_matches_, gps_->dimx, gps_->tile_pixel_y,
         arena_font_pixels);
+#endif
     layout_arena_equipment_list(
         prepared_matches_, gps_->dimx, gps_->tile_pixel_y,
         arena_font_pixels);
@@ -43706,10 +44426,20 @@ void Overlay::draw_match(SDL_Renderer *renderer, const Match &match) {
             justified = true;
         }
     }
-    GlyphTexture *glyph = justified ? nullptr : get_glyph_texture(
-        renderer, *display_text, span_width, foregrounds);
+    // A RAW separator owns one measured line in the native document. Draw
+    // it within the same clip as the prose, independent of font advances.
+    GlyphTexture *glyph = justified || match.layout_horizontal_rule ? nullptr :
+        get_glyph_texture(renderer, *display_text, span_width, foregrounds);
     texture_timing.checkpoint(RenderTimingStage::DrawCopy);
-    if (glyph && glyph->texture) {
+    if (match.layout_horizontal_rule) {
+        const int thickness = std::max(1, line_height / 16);
+        const SDL_Rect divider{span_x,
+            origin_y + text_y * tile_h + pixel_y + (line_height - thickness) / 2,
+            span_width, thickness};
+        SDL_SetRenderDrawColor(renderer, fg_r, fg_g, fg_b, 255);
+        SDL_RenderFillRect(renderer, &divider);
+        note_graphical_clear_write(renderer, divider);
+    } else if (glyph && glyph->texture) {
         const bool left_align = tooltip_layout || match.layout_x >= 0 ? match.layout_left :
             (match.rule >= 0 && rules_[static_cast<size_t>(match.rule)].left_align);
         // Keep the native anchor and line allocation. Paragraph owners wrap
@@ -44230,7 +44960,7 @@ SDL_Rect Overlay::native_text_draw_region(const Match &match, bool *owner_bounds
     // The paragraph fitter combines the current clips before assigning its
     // shared viewport. Complete multiline controls also move their captions
     // off the source rows, while retaining the writer's horizontal limits.
-    if (!match.native_dfhack_foreground && !match.native_squads_foreground &&
+    if (!match.native_map_text_top && !match.native_dfhack_foreground && !match.native_squads_foreground &&
             match.rule != kNativeSettingsAnnouncementRule &&
             !native_announcement_log_foreground_view(gps_) &&
             !native_character_foreground_view(gps_) &&
@@ -44334,6 +45064,18 @@ SDL_Rect Overlay::native_paragraph_draw_region(const std::vector<Match> &rows) c
 }
 std::shared_ptr<NativeTooltipPage> Overlay::prepare_frame_layout(SDL_Renderer *renderer) {
     flame::Scope profile("Overlay::prepare_frame_layout");
+#ifdef _WIN32
+    if (adventure_profile_frame_) {
+        repair_native_adventure_sheet_edges();
+        return {};
+    }
+    if (!prepared_matches_.empty() && std::all_of(prepared_matches_.begin(), prepared_matches_.end(),
+            [](const Match &m) {
+                return m.layout_prepared && (m.rule == kAdventureRaceDescriptionRule ||
+                    m.rule == kAdventureSetupCaptionRule || m.rule == kAdventureOriginLabelRule ||
+                    m.rule == kAdventureOriginDescriptionRule);
+            })) return {};
+#endif
     if (native_character_foreground_view(gps_)) {
         NativePanelReadScope panels(gps_);
         normalize_native_split_text();
@@ -44366,6 +45108,19 @@ std::shared_ptr<NativeTooltipPage> Overlay::prepare_frame_layout(SDL_Renderer *r
         normalize_native_split_text();
         return nullptr;
     }
+#ifdef _WIN32
+    if (native_embark_list_frame(gps_)) {
+        // The producer supplied the actual name, price and button clips.
+        // Do not regroup the columns by matching headings or visible costs.
+        embark_pause_matches_active_ = embark_pre_pause_capture_pending_ = false;
+        embark_pause_menu_active_ = embark_pause_snapshot_active_ = false;
+        return nullptr;
+    }
+    if (native_embark_site_view()) {
+        layout_embark_site_card(renderer);
+        return nullptr;
+    }
+#endif
     const bool isolated_management_background = native_info_background_view(gps_);
     NativePanelReadScope panel_reads(gps_);
     std::shared_ptr<NativeTooltipPage> layout_page;
@@ -44499,8 +45254,16 @@ std::shared_ptr<NativeTooltipPage> Overlay::prepare_frame_layout(SDL_Renderer *r
     // here for page semantics and native half-row normalization; their own
     // picture geometry is fitted after the page owners have run.
     std::vector<Match> tooltip_foreground;
+#ifdef _WIN32
+    repair_native_adventure_sheet_edges();
+#endif
     const auto is_toolbar_tooltip = [](const Match &match) {
         return match.native_fortress_creature_field || match.native_adventure_target_row ||
+            match.rule == kNativeConversationChoiceRule ||
+            match.rule == kNativeAdventureInventoryRule ||
+            match.rule == kNativeAdventureSheetRule ||
+            match.rule == kNativeAdventureAppearanceRule ||
+            match.rule == kNativeEmbarkResidentFieldRule ||
             match.rule == kEmbarkFinderFieldRule ||
             is_credits_row(match) || match.rule == kToolbarTooltipBodyRule ||
             match.rule == kFortressUnitChooserRule ||
@@ -44598,8 +45361,10 @@ std::shared_ptr<NativeTooltipPage> Overlay::prepare_frame_layout(SDL_Renderer *r
         layout_fortress_help(renderer);
         if (!native_squads_layer_hook_active()) layout_fortress_squads(renderer);
         layout_adventure_background_cards(renderer);
+#ifndef _WIN32
         layout_adventure_personality_needs(renderer);
         layout_adventure_personality_actions(renderer);
+#endif
         layout_adventure_identity_fields(renderer);
         layout_multiline_matches();
     }
@@ -44699,6 +45464,24 @@ std::shared_ptr<NativeTooltipPage> Overlay::prepare_frame_layout(SDL_Renderer *r
 }
 
 void Overlay::mask_native_ui_matches(NativeUiLayerGrid &input) {
+#ifdef _WIN32
+    if (native_embark_list_frame(gps_)) {
+        // Consume the original addst spans, not the current contents of the
+        // raster. Leave button artwork, sprites and the upper plane alone.
+        for (const auto &m : prepared_matches_) {
+            if (m.rule != kNativeEmbarkItemRule || !m.native_embark_top || *m.native_embark_top ||
+                    m.x < 0 || m.y < 0 || m.y >= gps_->dimy) continue;
+            const auto ink = native_match_source(m);
+            for (size_t i = 0; i < ink.size() && m.x + i < size_t(gps_->dimx); ++i) {
+                if (ink[i] == ' ') continue;
+                const size_t tile = (m.x + i) * gps_->dimy + m.y;
+                suppress_base_[tile] = ink[i];
+                input.planes[0].screen[tile * 8] = ' ';
+            }
+        }
+        return;
+    }
+#endif
     const NativeBitmapFontTextures fonts(!prepared_matches_.empty());
     for (const Match &match : prepared_matches_) {
         if (match.native_help_source_only || match.native_dfhack_foreground) continue;
@@ -44722,8 +45505,15 @@ void Overlay::mask_native_ui_matches(NativeUiLayerGrid &input) {
                 const auto expected = static_cast<unsigned char>(source[static_cast<size_t>(offset)]);
                 if (!expected || expected == ' ') continue;
                 const size_t tile = static_cast<size_t>(x) * gps_->dimy + y;
+                if (match.native_map_text_top) {
+                    const bool top_plane = *match.native_map_text_top;
+                    (top_plane ? suppress_top_ : suppress_base_)[tile] = expected;
+                    input.planes[top_plane ? 1 : 0].screen[tile * 8] = ' ';
+                    continue;
+                }
                 for (size_t i = 0; i < input.planes.size(); ++i) {
                     if (i && !gps_->top_in_use) continue;
+                    if (match.native_embark_top && i != size_t(*match.native_embark_top)) continue;
                     auto &plane = input.planes[i];
                     auto &character = plane.screen[tile * 8];
                     const bool same = source_byte(character) == source_byte(expected);
@@ -44783,7 +45573,12 @@ bool Overlay::prepare_native_ui_input(NativeUiLayerGrid &input, SDL_Renderer *re
     // Select retained caption ownership for the pinned native display before
     // either semantic cache keys or any page/layout reader sees the records.
     // Private components install their own captured-text registries separately.
-    bind_native_drawn_text_frame(*gps_);
+#ifdef _WIN32
+    const bool prepare_lists = native_embark_list_frame(gps_) != nullptr;
+#else
+    constexpr bool prepare_lists = false;
+#endif
+    if (!prepare_lists) bind_native_drawn_text_frame(*gps_);
     const auto read_cache_context = [this]() -> std::optional<std::string> {
         // Widget visibility and flag values can change without changing the
         // glyph grid. This modal always consumes its current native snapshot.
@@ -44792,7 +45587,7 @@ bool Overlay::prepare_native_ui_input(NativeUiLayerGrid &input, SDL_Renderer *re
         catch (...) { return std::nullopt; }
     };
     flame::RenderPhase cache_lookup(flame::Phase::UiCache);
-    const auto cache_context = read_cache_context();
+    const auto cache_context = prepare_lists ? std::nullopt : read_cache_context();
     const auto cached_frame = cache_context
         ? std::find_if(native_prepared_ui_frame_.begin(), native_prepared_ui_frame_.end(),
             [&](const auto &frame) {
@@ -44809,6 +45604,7 @@ bool Overlay::prepare_native_ui_input(NativeUiLayerGrid &input, SDL_Renderer *re
         suppress_base_ = cached.suppress_base;
         suppress_top_ = cached.suppress_top;
         main_menu_frame_ = cached.main_menu;
+        adventure_profile_frame_ = false; // native profiles never reuse the grid cache
         settings_video_frame_ = cached.settings_video;
         fortress_map_frame_ = cached.fortress_map;
         captured_embark_item_suppress_.clear();
@@ -44824,7 +45620,7 @@ bool Overlay::prepare_native_ui_input(NativeUiLayerGrid &input, SDL_Renderer *re
     if (!cache_context) native_prepared_ui_frame_ = {};
     // Retained frames exclude overview documents in their semantic key.
     // Discover quote ownership only when this frame needs fresh matching.
-    refresh_character_overview_context(true);
+    if (!prepare_lists) refresh_character_overview_context(true);
     frame_prepared_ = false;
     prepare_frame();
     rematch.stop();
@@ -45031,11 +45827,15 @@ void Overlay::render(SDL_Renderer *renderer) {
     const bool isolated_management_background = native_info_background_view(gps_);
     NativePanelReadScope panel_reads(gps_);
     publish_dfhack_stonesense_announcements();
-    const auto rendered_help_frames = !main_menu_frame_ && !settings_video_frame_ &&
+    auto rendered_help_frames = !adventure_profile_frame_ && !main_menu_frame_ && !settings_video_frame_ &&
         !isolated_management_background && !fortress_map_frame_ &&
         gps_ && gps_->dimx > 0 && gps_->dimx <= 1000 &&
         gps_->dimy > 0 && gps_->dimy <= 1000
         ? native_text_overlay_frames(*gps_) : std::vector<SDL_Rect>{};
+    if (adventure_profile_frame_) {
+        if (const auto widget = captured_native_tooltip_widget(*gps_))
+            rendered_help_frames.push_back(widget->bounds);
+    }
     const bool should_dump = dump_requested_.exchange(false) ||
                              (config_.dump_first_screen && !dumped_first_);
     if (should_dump) {
@@ -45053,7 +45853,7 @@ void Overlay::render(SDL_Renderer *renderer) {
         ? native_ui_layout_page_ : prepare_frame_layout(renderer);
     {
         RenderTimingScope collect_timing(render_timings_, config_.trace_render_timing, RenderTimingStage::Collect);
-        collect_untranslated_fragments();
+        if (!adventure_profile_frame_) collect_untranslated_fragments();
     }
 
     if (retry_native_knowledge && native_knowledge_frame_matches_ &&
@@ -45163,7 +45963,7 @@ void Overlay::render(SDL_Renderer *renderer) {
         RenderTimingScope part_timing(render_timings_, config_.trace_render_timing,
             RenderTimingStage::DrawWorkOrder);
         if (!main_menu_frame_ && !settings_video_frame_ && !fortress_map_frame_ &&
-                !isolated_management_background)
+                !isolated_management_background && !adventure_profile_frame_)
             draw_with_help_clips(renderer, *gps_, rendered_help_frames, nullptr,
                 [&] { draw_work_order_buttons(renderer); });
         part_timing.checkpoint(RenderTimingStage::DrawBorderRepairs);
@@ -45572,6 +46372,9 @@ static void native_compose_output(SDL_Renderer *renderer, SlowBoundaryTiming &bo
                 g_overlay.render_native_help_layer(help_renderer);
             });
         } else {
+#ifdef _WIN32
+            native_species_present_layers(renderer);
+#endif
             native_embark_civilization_present_layer(renderer, [](SDL_Renderer *civilization_renderer) {
                 g_overlay.render_native_embark_civilization_layer(civilization_renderer);
             });
@@ -45757,6 +46560,14 @@ extern "C" int dfcn_render_copy(SDL_Renderer *renderer, SDL_Texture *texture,
 static void native_settings_menu_prepare();
 static void native_settings_menu_release();
 #include "native_hooks.inc"
+#ifdef _WIN32
+#include "native_adventure_species.inc"
+#include "native_adventure_origin.inc"
+#include "native_adventure_appearance.inc"
+#include "native_adventure_background.inc"
+#include "native_adventure_profile.inc"
+#include "native_adventure_loadout.inc"
+#endif
 #include "native_text_editor_render.inc"
 #include "native_blueprint_export.inc"
 #include "native_game_info_export.inc"

@@ -16,6 +16,12 @@ std::optional<std::string> Overlay::translate_legends_written_item(
     TranslationWorkFrame work_frame("historical written item", raw);
     const std::string source = lower(normalize_utterance(raw));
     if (source.empty() || source.ends_with("...")) return std::nullopt;
+    // A reviewed whole material + carrier can include an opaque ID. Match
+    // the original spelling before the stock paper/skin-only ASCII guard.
+    if (config_.compositional_rules && (source.ends_with(" scroll") || source.ends_with(" scrolls") ||
+            source.ends_with(" quire") || source.ends_with(" quires") || source.ends_with(" codex") ||
+            source.ends_with(" codices") || source.ends_with(" slab") || source.ends_with(" slabs")))
+        if (auto item = legends_raw_field(raw, "::legends_interactions::written_item")) return item;
     const std::string memo_key = "legends written item:" +
         std::to_string(reinterpret_cast<std::uintptr_t>(this)) + ":" +
         std::to_string(native_identity_translation_context()) + ":" + source;

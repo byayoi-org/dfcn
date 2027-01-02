@@ -22,6 +22,11 @@ std::string Overlay::translate_toolbar_tooltip(std::string_view source, bool cat
         }
         const auto found = toolbar_translations_.find(identity);
         if (found != toolbar_translations_.end()) return found->second;
+        // Both recipe previews and description-only workshop widgets own
+        // a complete RAW paragraph here, as in the adventure crafting menu.
+        if (catalog_only && config_.compositional_rules)
+            if (auto description = translate_catalog_description(source, "::menu::reaction_description"))
+                return *description;
         // Workshop tool/instrument descriptions come from generated RAW, not
         // the fixed tooltip initializer. Resolve their complete document with
         // the same instrument grammar used by item information pages.

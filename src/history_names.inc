@@ -265,6 +265,14 @@ std::optional<std::string> Overlay::translate_history_name(
         return english ? std::optional<std::string>(native_text_to_utf8(*english)) : std::nullopt;
     }
     if (!character && name.site_id >= 0) return translate_site_name(name);
+    // A historical river reference has the language_name slots, but no
+    // flow/terrain record. Share the map's name core without guessing its size.
+    if (!character && name.type == 20 && name.entity_type < 0 &&
+            name.first_name.empty() && name.nickname.empty()) {
+        const auto river = localize_river_name(name);
+        if (river.issues.empty())
+            if (auto core = river.display(""); !core.empty()) return core;
+    }
     // All real entity names share their own complete naming identity. The
     // owned context marks the inner rendering call and avoids recapturing it.
     if (!character && name.entity_id >= 0 && name.entity_type >= 0 && !government_context)
@@ -287,13 +295,79 @@ std::optional<std::string> Overlay::translate_history_name(
     const bool site_government = !character &&
         (name.entity_type == 1 || (government_role &&
             name.entity_type >= 1 && name.entity_type <= 10));
+    const bool polity = !character && !site_government && (name.entity_type == 0 ||
+        (name.entity_type < 0 && name.type == 2));
+    // The active world's WORDs can be absent from the bundled languages.
+    // Use the native English form and the real noun slot, not a guessed
+    // tokenization of an entity's utterance, first name or nickname.
+    const auto &head_word = name.words[5];
+    std::optional<std::string> extension_head;
+    if (!character && config_.compositional_rules && head_word.has_form &&
+            (head_word.part_of_speech == 0 || head_word.part_of_speech == 1)) {
+        const auto lookup = [&](const std::string &scope) {
+            return generated_name_term(scope, head_word.english_form.empty()
+                ? head_word.id : head_word.english_form);
+        };
+        if (name.entity_type == 5 || name.type == 18)
+            extension_head = lookup("::generated_names::religion");
+        else if (name.type == 21)
+            extension_head = lookup("::generated_names::temple");
+        else if (name.entity_type == 9 || name.entity_type == 10 ||
+                name.type == 49 || name.type == 51)
+            extension_head = lookup("::generated_names::company");
+        if (!extension_head && ((site_government && !history_english_name_forms_.contains(head_word.id)) ||
+                (polity && !civilization_name_terms_.contains(head_word.id))))
+            extension_head = lookup("::generated_names::polity");
+        else if (name.type == 5) extension_head = lookup("::generated_names::world");
+        else if (name.type == 6 || name.type == 7 || name.type == 19) {
+            extension_head = lookup("::generated_names::region");
+            if (!extension_head && name.type == 6)
+                extension_head = lookup("::generated_names::landform");
+        }
+    }
+    // Recreate the English title from the captured WORD/POS, not from the
+    // displayed link (it may be abbreviated). Use the exact same adjective,
+    // compound and "of" grammar in the event, catalog and geography sidebar.
+    if (extension_head && name.entity_type < 0 && name.first_name.empty() &&
+            name.nickname.empty() && (name.type == 5 || name.type == 6 ||
+                name.type == 7 || name.type == 19)) {
+        if (auto title = reconstruct_site_english_name(name)) {
+            auto target = name.type == 5
+                ? translate_extension_heading(*title, "::generated_names::world")
+                : translate_world_region_heading(*title);
+            if (target) return target;
+        }
+    }
+    // A custom WORD can also modify an ordinary HEAD, e.g. a battle, a
+    // federation or the local government of an otherwise vanilla city.
+    // Look up only the missing slots, never an alias or the rendered string.
+    std::array<std::string, 7> entity_terms;
+    if (extension_head) entity_terms[5] = *extension_head;
+    bool extension_modifier = false;
+    if (!character && config_.compositional_rules && name.type != 3 &&
+            (extension_head || polity || site_government || name.entity_type >= 0 ||
+             name.type == 5 || name.type == 6 || name.type == 19 ||
+             name.type == 21 || (name.type >= 29 && name.type <= 35)) &&
+            RULESETS.has_rules("::generated_names::word")) {
+        for (size_t slot = 0; slot < name.words.size(); ++slot) {
+            const auto &word = name.words[slot];
+            if (slot == 5 || !word.has_form || word.id.empty() ||
+                    (!extension_head && history_english_name_forms_.contains(word.id))) continue;
+            auto term = generated_name_modifier(word.english_form, word.part_of_speech == 2);
+            if (!term && (word.english_form.empty() || word.id.find('_') != std::string::npos))
+                term = generated_name_term("::generated_names::word", word.id);
+            if (term) {
+                entity_terms[slot] = *term;
+                extension_modifier = true;
+            }
+        }
+    }
     // Generated local governments share the settlement WORD-slot grammar.
     // Keep the entity's owned context so its parent polity supplies the
     // local-government suffix, while literal name fields retain their rules.
-    if (site_government && name.first_name.empty() && name.nickname.empty())
+    if (site_government && !extension_head && !extension_modifier &&
+            name.first_name.empty() && name.nickname.empty())
         return translate_site_government_name(name, government_context);
-    const bool polity = !character && !site_government && (name.entity_type == 0 ||
-        (name.entity_type < 0 && name.type == 2));
     if (character) {
         // Reproduce the game's English display, keeping the native proper
         // name separate from the surname and epithet imagery.
@@ -347,6 +421,9 @@ std::optional<std::string> Overlay::translate_history_name(
                     pos == 3 ? "PREFIX" : "VERB";
                 const auto found = procedural_word_senses_.find(word.id + "\t" + part);
                 if (found != procedural_word_senses_.end()) meanings[slot] = found->second;
+                if (meanings[slot].empty() && config_.compositional_rules)
+                    if (auto term = generated_name_modifier(forms[slot], pos == 2))
+                        meanings[slot] = *term;
                 senses[slot] = english_character_names_.resolve_native_senses(
                     word.id, pos, forms[slot], meanings[slot]);
                 if (pos == 2) {
@@ -499,8 +576,8 @@ std::optional<std::string> Overlay::translate_history_name(
     // Reviewed entity terms own their complete imagery and collective title.
     // Generic name computation is only a fallback for names without a scoped
     // entry; it must never replace a known HEAD or its ADJ/OF modifiers.
-    std::array<std::string, 7> entity_terms;
-    bool reviewed_entity_name = false;
+    const bool extension_front = !entity_terms[0].empty() || !entity_terms[1].empty();
+    bool reviewed_entity_name = extension_head.has_value() || extension_modifier;
     // A local government's own HEAD is a name stem. Only its proved parent
     // or independent governing context supplies the separate local suffix.
     const std::string entity_suffix = site_government
@@ -521,7 +598,7 @@ std::optional<std::string> Overlay::translate_history_name(
     if (polity || site_government) {
         for (size_t slot = 0; slot < name.words.size(); ++slot) {
             const auto &word = name.words[slot];
-            if (word.id.empty() || !word.has_form) continue;
+            if (word.id.empty() || !word.has_form || !entity_terms[slot].empty()) continue;
             const char *part = nullptr;
             switch (word.part_of_speech) {
             case 0: case 1: part = "NOUN"; break;
@@ -670,7 +747,7 @@ std::optional<std::string> Overlay::translate_history_name(
 
     std::string compound = render_procedural_compound(
         glosses[0], glosses[1], roles[0], roles[1]);
-    if (polity || site_government) {
+    if ((polity || site_government) && !extension_front) {
         // Preserve the natural front-name computation without letting it
         // absorb the reviewed political HEAD or any title/ownership slot.
         std::array<std::string, 2> forms;

@@ -1,0 +1,274 @@
+base = "menu::the_long_night_programs"
+
+# 一个程序在工坊、冒险能力、数据包和秘传知识中共用同一组标识。
+# 前缀内可含下划线；强度和目标范围分别解析，不截短后缀。
+[[rulesets]]
+[rulesets.rules]
+"{program}" = "{program}"
+"{packet}" = "{packet}"
+"compile {program}" = "编译{program}"
+"execute {program}" = "执行{program}"
+"fire {program}" = "发射{program}"
+"{description}" = "{description}"
+"Transmutation Arts- Digital" = "嬗变术：数字战"
+"Transmutation Arts- Energy" = "嬗变术：能量战"
+"Transmutation Arts- Nanite" = "嬗变术：纳米机战"
+"{secrets}" = "{secrets}"
+
+[[rulesets]]
+name = "description"
+[rulesets.rules]
+# 只有 REACTION:DESCRIPTION 使用配置中的 ability.name 和自然语言范围。
+# 任务、数据包、战报和冒险指令用 token_prefix，仍走简短的 program。
+"Compile a severity-{effect} {target_description} program." = "编译{target_description}。{effect}。"
+
+[[rulesets]]
+name = "effect"
+[rulesets.rules]
+# 数字战。带 soak 的程序按强度扣除目标的先天防火墙等级，故只写上限。
+"1 {weakening}" = "一级{weakening}最多降低10%"
+"2 {weakening}" = "二级{weakening}最多降低20%"
+"3 {weakening}" = "三级{weakening}最多降低30%"
+"4 {weakening}" = "四级{weakening}最多降低40%"
+"5 {weakening}" = "五级{weakening}最多降低50%"
+"6 {weakening}" = "六级{weakening}最多降低60%"
+"{level} Hack" = "{level}级「入侵」：目标在120刻内无法编译数字战或纳米机战程序"
+"{level} Firewall" = "{level}级「防火墙」：在300刻内拦截同级及以下的数字战攻击"
+"1 Optimizer" = "一级「优化程序」：技能判定有5%的概率取最高值"
+"2 Optimizer" = "二级「优化程序」：技能判定有10%的概率取最高值"
+"3 Optimizer" = "三级「优化程序」：技能判定有15%的概率取最高值"
+"4 Optimizer" = "四级「优化程序」：技能判定有20%的概率取最高值"
+"5 Optimizer" = "五级「优化程序」：技能判定有25%的概率取最高值"
+"6 Optimizer" = "六级「优化程序」：技能判定有30%的概率取最高值"
+"1 Malware" = "一级「恶意程序」：技能判定取最低值的概率最高为5%"
+"2 Malware" = "二级「恶意程序」：技能判定取最低值的概率最高为10%"
+"3 Malware" = "三级「恶意程序」：技能判定取最低值的概率最高为15%"
+"4 Malware" = "四级「恶意程序」：技能判定取最低值的概率最高为20%"
+"5 Malware" = "五级「恶意程序」：技能判定取最低值的概率最高为25%"
+"6 Malware" = "六级「恶意程序」：技能判定取最低值的概率最高为30%"
+"1 Overclock" = "一级「超频」：精神属性暂时提高10%"
+"2 Overclock" = "二级「超频」：精神属性暂时提高20%"
+"3 Overclock" = "三级「超频」：精神属性暂时提高30%"
+"4 Overclock" = "四级「超频」：精神属性暂时提高40%"
+"5 Overclock" = "五级「超频」：精神属性暂时提高50%"
+"6 Overclock" = "六级「超频」：精神属性暂时提高60%"
+"1 Signature Detection" = "一级「特征侦测」：标出生物的类型和体型，持续30刻"
+"2 Signature Detection" = "二级「特征侦测」：标出生物的类型和体型，持续300刻"
+"3 Signature Detection" = "三级「特征侦测」：标出生物的类型和体型，持续1200刻"
+"4 Signature Detection" = "四级「特征侦测」：标出生物的类型和体型，持续2400刻"
+"5 Signature Detection" = "五级「特征侦测」：标出生物的类型和体型，持续6000刻"
+"6 Signature Detection" = "六级「特征侦测」：标出生物的类型和体型，持续12000刻"
+
+# 能量战。材料倍率改变冲击力，并非直接对最终伤害乘算。
+"{level} Counterforce" = "{level}级「反作用力」：在300刻内抵挡同级及以下的冲击波和失稳效果"
+"{level} Blast" = "{level}级「冲击波」：用能量冲击将目标推开"
+"1 Destabilize" = "一级「失稳」：使目标承受的冲击力增加10%"
+"2 Destabilize" = "二级「失稳」：使目标承受的冲击力增加30%"
+"3 Destabilize" = "三级「失稳」：使目标承受的冲击力增加50%"
+"4 Destabilize" = "四级「失稳」：使目标承受的冲击力增加70%"
+"5 Destabilize" = "五级「失稳」：使目标承受的冲击力增加90%"
+"6 Destabilize" = "六级「失稳」：使目标承受的冲击力增加110%"
+"1 Anchor" = "一级「锚定」：使目标承受的冲击力降低10%"
+"2 Anchor" = "二级「锚定」：使目标承受的冲击力降低30%"
+"3 Anchor" = "三级「锚定」：使目标承受的冲击力降低40%"
+"4 Anchor" = "四级「锚定」：使目标承受的冲击力降低60%"
+"5 Anchor" = "五级「锚定」：使目标承受的冲击力降低70%"
+"6 Anchor" = "六级「锚定」：使目标承受的冲击力降低90%"
+"1 {shield}" = "一级{shield}降至原来的1/4"
+"2 {shield}" = "二级{shield}降至原来的1/10"
+"3 {shield}" = "三级{shield}降至原来的1/25"
+"4 {shield}" = "四级{shield}降至原来的1/50"
+"5 {shield}" = "五级{shield}降至原来的1/75"
+"6 {shield}" = "六级{shield}降至原来的1/100"
+"{level} Phase" = "{level}级「相移」：折射光线，隐匿身形"
+
+# 纳米机战。武器先构筑再发射，强度影响准备间隔而非弹体威力。
+"{level} Autogun" = "{level}级「自动枪」：构筑自动枪，发射含能化合物弹"
+"{level} Blade" = "{level}级「利刃」：构筑超构合金刀刃，近身斩击"
+"{level} Cannon" = "{level}级「加农炮」：构筑远射火炮，发射含能化合物弹"
+"{level} Nanomachine Cloud" = "{level}级「纳米机云」：释放一团向四周扩散的纳米机"
+"{level} Nanomachine Jet" = "{level}级「纳米机射流」：向目标喷射一股纳米机"
+"{level} Rotorgun" = "{level}级「转管机枪」：构筑机枪，快速连射含能化合物弹"
+"{level} Nanomachine Webbing" = "{level}级「纳米机网」：喷出网丝缠住目标"
+"1 {enhancement}" = "一级{enhancement}提高20%"
+"2 {enhancement}" = "二级{enhancement}提高40%"
+"3 {enhancement}" = "三级{enhancement}提高60%"
+"4 {enhancement}" = "四级{enhancement}提高80%"
+"5 {enhancement}" = "五级{enhancement}提高100%"
+"6 {enhancement}" = "六级{enhancement}提高120%"
+"{level} Regenerate" = "{level}级「再生」：止血、愈合伤口、修复神经并清除感染"
+"{level} Revive" = "{level}级「复苏」：使符合条件的死者复生，修复伤势并再生断肢"
+"{level} Saturate" = "{level}级「饱和」：释放纳米机，使当地笼罩在浓雾中"
+
+[[rulesets]]
+name = "weakening"
+[rulesets.rules]
+"SLOWDOWN" = "「减速」：300刻内，移动速度"
+"Mindbreak" = "「心智瓦解」：200刻内，精神属性"
+"Bodybreak" = "「躯体瓦解」：200刻内，身体属性"
+
+[[rulesets]]
+name = "shield"
+[rulesets.rules]
+"EC Shield" = "「近战护盾」：90刻内，将超构合金和超级合金的冲击力"
+"HT Shield" = "「弹道护盾」：90刻内，将含能化合物和制式弹体的冲击力"
+
+[[rulesets]]
+name = "enhancement"
+[rulesets.rules]
+"Enhance Strength" = "「强化力量」：10000刻内，力量"
+"Enhance Agility" = "「强化敏捷」：10000刻内，敏捷"
+"Enhance Toughness" = "「强化韧性」：10000刻内，韧性"
+"Enhance Endurance" = "「强化耐力」：10000刻内，耐力"
+"Enhance Speed" = "「强化速度」：10000刻内，移动速度"
+
+[[rulesets]]
+name = "packet"
+[rulesets.rules]
+"data packet- {program}" = "数据包：{program}"
+"data packets- {program}" = "数据包：{program}"
+
+[[rulesets]]
+name = "program"
+[rulesets.rules]
+"{ability}_SEV_{level}_{target}" = "「{ability}」{level}级（{target}）"
+
+[[rulesets]]
+name = "level"
+[rulesets.rules]
+"1" = "一"
+"2" = "二"
+"3" = "三"
+"4" = "四"
+"5" = "五"
+"6" = "六"
+
+[[rulesets]]
+name = "target"
+[rulesets.rules]
+"SELF" = "自身"
+"MELEE" = "近程单体"
+"RANGED" = "远程单体"
+"FIELD" = "近程范围"
+"SPREAD" = "远程范围"
+"TOTAL" = "大范围"
+
+[[rulesets]]
+name = "target_description"
+[rulesets.rules]
+"self-only" = "自用程序"
+"melee" = "近程单体程序"
+"ranged single-target" = "远程单体程序"
+"melee area" = "近程范围程序（最多10个目标）"
+"ranged area" = "远程范围程序（最多10个目标）"
+"mass effect" = "大范围程序（最多100个目标）"
+
+[[rulesets]]
+name = "ability"
+[rulesets.rules]
+"SLOWDOWN" = "减速"
+"HACK" = "入侵"
+"GUARD" = "防火墙"
+"Firewall" = "防火墙"
+"POSPROB" = "优化程序"
+"Optimizer" = "优化程序"
+"NEGPROB" = "恶意程序"
+"Malware" = "恶意程序"
+"MINDBREAK" = "心智瓦解"
+"OVERCLOCK" = "超频"
+"BODYBREAK" = "躯体瓦解"
+"DETECT" = "特征侦测"
+"Signature Detection" = "特征侦测"
+"COUNTERFORCE" = "反作用力"
+"BLAST" = "冲击波"
+"DESTABILIZE" = "失稳"
+"ANCHOR" = "锚定"
+"EC_SHIELD" = "近战护盾"
+"EC Shield" = "近战护盾"
+"HT_SHIELD" = "弹道护盾"
+"HT Shield" = "弹道护盾"
+"PHASE" = "相移"
+"AUTOGUN" = "自动枪"
+"BLADE" = "利刃"
+"CANNON" = "加农炮"
+"CLOUD" = "纳米机云"
+"Nanomachine Cloud" = "纳米机云"
+"NANOJET" = "纳米机射流"
+"Nanomachine Jet" = "纳米机射流"
+"ROTORGUN" = "转管机枪"
+"NANOWEB" = "纳米机网"
+"Nanomachine Webbing" = "纳米机网"
+"ENHANCE_STRENGTH" = "强化力量"
+"Enhance Strength" = "强化力量"
+"ENHANCE_AGILITY" = "强化敏捷"
+"Enhance Agility" = "强化敏捷"
+"ENHANCE_TOUGHNESS" = "强化韧性"
+"Enhance Toughness" = "强化韧性"
+"ENHANCE_ENDURANCE" = "强化耐力"
+"Enhance Endurance" = "强化耐力"
+"ENHANCE_SPEED" = "强化速度"
+"Enhance Speed" = "强化速度"
+"REGENERATE" = "再生"
+"REVIVE" = "复苏"
+"SATURATE" = "饱和"
+
+[[rulesets]]
+name = "secrets"
+[rulesets.rules]
+"Raise Servant ({::creatures::name::the_long_night::singular})" = "唤起仆从（{::creatures::name::the_long_night::singular}）"
+"secrets of the {::menu::the_long_night::blueprint_body}" = "{::menu::the_long_night::blueprint_body}的奥秘"
+"N-core ({::menu::the_long_night::blueprint_body})" = "Ｎ核心：{::menu::the_long_night::blueprint_body}"
+"{design} ({rating})" = "{design}（{rating}）"
+"Technarch ({rating} {machine} Controller)" = "技术执政官（{rating}·{machine}操控者）"
+
+[[rulesets]]
+name = "rating"
+[rulesets.rules]
+"Sophont" = "智性体"
+"Deviant" = "离群型"
+
+[[rulesets]]
+name = "design"
+[rulesets.rules]
+"designs of primordial Era biomechanical phyla" = "太初纪生物机械谱系设计图"
+"designs of modern biomechanical phyla" = "现代生物机械谱系设计图"
+"designs of Transitional Era biomechanical phyla" = "过渡纪生物机械谱系设计图"
+"designs of modern nanomechanical phyla" = "现代纳米机械谱系设计图"
+"designs of Transitional Era nanomechanical phyla" = "过渡纪纳米机械谱系设计图"
+"designs of Atropic Era nanomechanical phyla" = "衰退纪纳米机械谱系设计图"
+"designs of middle Transitional Era demimechanical phyla" = "过渡纪中期半机械谱系设计图"
+"designs of late Transitional Era demimechanical phyla" = "过渡纪晚期半机械谱系设计图"
+"designs of Atropic Era demimechanical phyla" = "衰退纪半机械谱系设计图"
+"designs of ancient cybermechanical schematics" = "古代控制机械蓝图"
+"designs of late Transitional Era cybermechanical schematics" = "过渡纪晚期控制机械蓝图"
+"designs of irregular cybermachine schematics" = "非常规控制机械蓝图"
+"designs of Atropic Era cybermachine schematics" = "衰退纪控制机械蓝图"
+"designs of modern machine schematics" = "现代机械蓝图"
+"designs of late Transitional Era holomechanical schematics" = "过渡纪晚期全息机械蓝图"
+"designs of irregular holomechanical programs" = "非常规全息机械程序设计图"
+"designs of modern plasmechanical schematics" = "现代等离子机械蓝图"
+"designs of modern plasmechanical programs" = "现代等离子机械程序设计图"
+"designs of Atropic Era plasmechanical schematics" = "衰退纪等离子机械蓝图"
+
+[[rulesets]]
+name = "machine"
+[rulesets.rules]
+"Devil Biomachine" = "恶魔型生物机械"
+"Human Biomachine" = "人型生物机械"
+"Ogre Biomachine" = "食人魔型生物机械"
+"Corrupt Nanomachine" = "腐化型纳米机械"
+"Pristine Nanomachine" = "纯净型纳米机械"
+"Wet Nanomachine" = "湿式纳米机械"
+"Mecha Demimachine" = "机甲型半机械"
+"Swarm Demimachine" = "集群型半机械"
+"Frankenstein Demimachine" = "拼合型半机械"
+"Industrial Cybermachine" = "工业型控制机械"
+"Doll Cybermachine" = "人偶型控制机械"
+"Scrap Cybermachine" = "废料型控制机械"
+"Skinwalker Cybermachine" = "披皮型控制机械"
+"Android Cybermachine" = "仿人型控制机械"
+"Hybrid Holomachine" = "混合型全息机械"
+"Fairy Holomachine" = "精灵型全息机械"
+"Control Plasmachine" = "控制型等离子机械"
+"Ghost Plasmachine" = "幽灵型等离子机械"
+"Chaos Plasmachine" = "混沌型等离子机械"

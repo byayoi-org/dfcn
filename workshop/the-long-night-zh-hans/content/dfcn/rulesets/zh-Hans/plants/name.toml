@@ -1,0 +1,16 @@
+base = "plants::name"
+
+[[rulesets]]
+name = "singular"
+[rulesets.rules]
+"{::plants::the_long_night::singular}" = "{::plants::the_long_night::singular}"
+
+[[rulesets]]
+name = "plural"
+[rulesets.rules]
+"{::plants::the_long_night::plural}" = "{::plants::the_long_night::plural}"
+
+[[rulesets]]
+name = "adjective"
+[rulesets.rules]
+"{::plants::the_long_night::adjective}" = "{::plants::the_long_night::adjective}"

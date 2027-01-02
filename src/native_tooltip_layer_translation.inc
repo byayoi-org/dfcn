@@ -128,7 +128,7 @@ void Overlay::render_native_tooltip_layer(SDL_Renderer *renderer) {
                 }
                 return !target.empty();
             };
-            const bool translated = frame.adventure_belief
+            bool translated = frame.adventure_belief
                 ? translate_document(frame.adventure_belief, [&](size_t paragraph) {
                     return translate_adventure_belief_source(paragraph, *frame.adventure_belief);
                 })
@@ -136,6 +136,30 @@ void Overlay::render_native_tooltip_layer(SDL_Renderer *renderer) {
                     return translate_adventure_home_source(
                         frame.adventure_home->paragraphs[paragraph], *frame.adventure_home);
                 });
+            // A hover change can invalidate the live site/controller pair
+            // after the private writer has already submitted the paragraph.
+            // Keep only a complete Home production from this frame; never
+            // re-read the parent grid or borrow a different hover's fields.
+            if (!translated && !frame.adventure_belief && box.w >= 4 && box.h >= 3 &&
+                    frame.rows.size() == static_cast<size_t>(box.h)) {
+                std::string submitted;
+                for (int i = 1; i + 1 < box.h; ++i) {
+                    const auto &line = frame.rows[static_cast<size_t>(i)];
+                    if (line.size() != static_cast<size_t>(box.w)) { submitted.clear(); break; }
+                    if (!submitted.empty()) submitted += ' ';
+                    submitted += trim_view(std::string_view(line).substr(2, box.w - 3));
+                }
+                const auto kind = submitted.find(" is a ");
+                const auto stop = submitted.find(". ");
+                if (kind != std::string::npos && stop != std::string::npos && stop > kind + 6 &&
+                        submitted.ends_with('.') && world_site_type_shape(
+                            std::string_view(submitted).substr(kind + 6, stop - kind - 6))) {
+                    if (auto paragraph = translate_adventure_background_source(submitted)) {
+                        target = std::move(*paragraph);
+                        translated = true;
+                    }
+                }
+            }
             if (!translated || box.w < 4 || box.h < 3) continue;
             NativeToolbarTooltip card;
             card.left = box.x;

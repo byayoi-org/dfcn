@@ -1,6 +1,6 @@
 // The native world-generation renderer owns this page and publishes its
 // actual addst captions, token positions and panel geometry. Matching reads
-// only those writes; it never discovers text by walking the screen grid.
+// only those writes and the panel's own title strip, not the map grid.
 std::vector<Match> Overlay::find_native_worldgen_matches() const {
     std::vector<Match> result;
     if (!gps_ || !gps_->screen || !g_native_worldgen_layer.ready ||
@@ -195,6 +195,49 @@ std::vector<Match> Overlay::find_native_worldgen_matches() const {
         row_fields.push_back(std::move(field));
     }
     if (mod_list) append_mod_list_details(*mod_list, context, mod_fields, true);
+    // The first interior row of the progress frame is one world caption.
+    // Its label, an empty OriginalName, quotes, title and counter can come
+    // from different writers. A missing/space-only write leaves a hole in
+    // the captured runs. Bind just this strip of the private panel, and
+    // only for a complete quoted world, never buttons or the map sidebar.
+    const int title_y = g_native_worldgen_panel.y + 1;
+    if (!mod_list && title_y >= 0 && title_y < panel_bottom) {
+        int x = left;
+        while (x < right && (!visible_char_at(x, title_y) || visible_char_at(x, title_y) == ' ')) ++x;
+        if (x < right && visible_char_at(x, title_y) == 'C') {
+            NativeTextCardRow caption;
+            caption.x = x;
+            caption.y = title_y;
+            for (int col = x; col < right; ++col) {
+                const auto ch = visible_char_at(col, title_y);
+                caption.source.push_back(ch ? static_cast<char>(ch) : ' ');
+            }
+            while (!caption.source.empty() && caption.source.back() == ' ') caption.source.pop_back();
+            const auto text = normalize_utterance(caption.source);
+            const auto close = text.rfind('"');
+            if (world_creation_caption(text) && close != std::string::npos &&
+                    (close + 1 == text.size() || text.ends_with(" rejected)")) &&
+                    translate_worldgen_creation(text)) {
+                auto &runs = fields[title_y];
+                const int end = x + static_cast<int>(caption.source.size());
+                const auto overlaps = [&](const Field &f) {
+                    return f.row.x < end && f.row.x + static_cast<int>(f.row.source.size()) > x;
+                };
+                // Keep a proven unabridged name when the renderer shortened
+                // its visible text. Do not consume separate typed fields.
+                if (std::none_of(runs.begin(), runs.end(), [&](const Field &f) {
+                        return overlaps(f) && (f.editable || f.resource || f.geography != Geography::None ||
+                            f.row.x < x || f.row.x + static_cast<int>(f.row.source.size()) > end ||
+                            complete_text(f.row) != f.row.source);
+                    })) {
+                    for (int col = x; col < end; ++col)
+                        caption.foregrounds.push_back(source_color(col, title_y));
+                    std::erase_if(runs, overlaps);
+                    runs.push_back(Field{std::move(caption)});
+                }
+            }
+        }
+    }
     // Native labels, names and counters may be emitted by several addst
     // calls. Join adjacent writes without merging a distant right-side key
     // hint into the title, or merging authored text with a translated label.
@@ -289,6 +332,8 @@ std::vector<Match> Overlay::find_native_worldgen_matches() const {
             continue;
         }
         if (field.resource || field.geography != Geography::None) continue;
+        if (inside_panel(row) && (heading_y < 0 || y < heading_y) &&
+                world_creation_caption(complete_text(row))) continue;
         const auto button = settings ? native_intro_button_text_rect(*gps_, row.x,
             row.x + static_cast<int>(row.source.size()), y, *settings, true) : std::nullopt;
         if (!button) continue;
@@ -529,12 +574,20 @@ std::vector<Match> Overlay::find_native_worldgen_matches() const {
             return field.site_name ? translate_site_display(*field.site_name, source) : std::nullopt;
         if (kind == Geography::SiteGloss) {
             // These three writers own the quotes even if clipping hides one.
-            if (source.starts_with('"')) source.remove_prefix(1);
-            if (source.ends_with('"')) source.remove_suffix(1);
+            if (const auto title = title_only_place_gloss(source)) {
+                source = *title;
+            } else {
+                if (!field.site_name && (source.starts_with('"') || source.ends_with('"')))
+                    return std::nullopt;
+                if (source.starts_with('"')) source.remove_prefix(1);
+                if (source.ends_with('"')) source.remove_suffix(1);
+            }
             // The shared site compositor owns WORD/POS, reviewed whole names,
             // phonetic fallback and the suffix from this site's real class.
-            return field.site_name ? translate_site_display(*field.site_name,
-                "\"" + std::string(trim_view(source)) + "\"") : std::nullopt;
+            const auto gloss = "\"" + std::string(trim_view(source)) + "\"";
+            if (field.site_name)
+                if (auto site = translate_site_display(*field.site_name, gloss)) return site;
+            return translate_legends_place(gloss, true);
         }
         if (kind == Geography::RiverLabel) return exact_literal_translation(source);
         if (kind == Geography::Volcano) {
@@ -576,14 +629,22 @@ std::vector<Match> Overlay::find_native_worldgen_matches() const {
             continue;
         const bool geography = field.geography != Geography::None;
         const auto source = normalize_utterance(complete_text(row));
-        const bool summary_row = inside_panel(row) && row.x == left && (heading_y < 0 || y <= heading_y);
-        const bool identity = summary_row && (source.starts_with("Creating ") ||
+        const bool creating = world_creation_caption(source);
+        const bool summary_row = inside_panel(row) && (row.x == left || creating) &&
+            (heading_y < 0 || y <= heading_y);
+        const bool identity = summary_row && (creating ||
             source.find(", year ") != std::string::npos);
-        if (identity || geography || field.resource) {
-            const auto target = field.resource
-                ? exact_literal_translation("Embark site resource: " + source)
+        // The map sidebar writes a world construction without a separate
+        // label. Resolve the complete joined title before literal matching
+        // can take a single word (e.g. Incidents) out of its "of" clause.
+        const auto construction = !mod_list && !inside_panel(row) && !field.editable &&
+                !geography && !field.resource && (source.starts_with("The ") || source.starts_with("the "))
+            ? translate_extension_heading(source, "::generated_names::construction") : std::nullopt;
+        if (identity || geography || field.resource || construction) {
+            const auto target = construction ? construction : field.resource
+                ? translate_embark_resources(source)
                 : geography ? translate_geography(field, source)
-                : source.starts_with("Creating ") ? translate_worldgen_creation(source)
+                : creating ? translate_worldgen_creation(source)
                 : translate_procedural_fragment(source);
             if (target && !target->empty()) {
                 Match match{row.x, y, static_cast<int>(row.source.size()), kWorldgenSummaryRule,
@@ -614,6 +675,9 @@ std::vector<Match> Overlay::find_native_worldgen_matches() const {
                 } else {
                     auto &line = metal_cards.back().rows.front();
                     const size_t offset = static_cast<size_t>(row.x - line.x);
+                    // Adjacent complete metal writes are separate items.
+                    // Never split the words of a single material name.
+                    if (offset >= line.source.size()) result.back().target.insert(0, "、");
                     const size_t end = std::max(line.source.size(), offset + row.source.size());
                     line.source.resize(end, ' ');
                     line.foregrounds.resize(end, row.foregrounds.front());

@@ -47,6 +47,16 @@ static bool native_history_war_selection(uintptr_t collection, int32_t &category
 #include "native_arena_tree_capture.inc"
 #include "native_workshop_choice_capture.inc"
 #include "native_caravan_picker.inc"
+#ifdef _WIN32
+#include "native_embark_neighbor_travel.inc"
+#include "native_embark_neighbors.inc"
+#include "native_embark_ruler.inc"
+#include "native_embark_region.inc"
+#include "native_embark_report.inc"
+#include "native_embark_skills.inc"
+#include "native_embark_animal_rows.inc"
+#include "native_embark_list_fields.inc"
+#endif
 #include "native_adventure_belief_source.inc"
 #include "native_adventure_belief_choices.inc"
 #include "native_announcement_popup.inc"
@@ -85,6 +95,9 @@ static NativeString *native_burrow_edit_draw(uintptr_t caller, const graphicst *
 #include "native_stockpile_search_hooks.inc"
 #include "native_symbol_search_hooks.inc"
 #include "native_conversation_search_hooks.inc"
+#ifdef _WIN32
+#include "native_conversation_choice_capture.inc"
+#endif
 #include "native_journal_search_hooks.inc"
 #include "native_item_picker_search_hooks.inc"
 #include "native_kitchen_search_hooks.inc"
@@ -118,6 +131,7 @@ static NativeString *native_burrow_edit_draw(uintptr_t caller, const graphicst *
 #include "native_ui_cache_context.inc"
 #include "native_help_layer_render.inc"
 #ifdef _WIN32
+#include "native_species_layer_hooks.inc"
 #include "native_fortress_popup_layer.inc"
 #endif
 #include "native_resolution_layer_render.inc"
@@ -237,6 +251,11 @@ static bool install_sdl_hooks() {
             return false;
         }
     }
+#ifdef _WIN32
+    // The object-backed chooser still translates on an unrecognized native
+    // renderer. Do not disable all other pages if its private outputs fail.
+    if (!install_native_species_layers() && g_native_species_hook.active()) return false;
+#endif
     // DFHack may be loaded after this core. Present retries this optional
     // observer until its exported tile hook is available.
     (void)install_native_dfhack_texture_hook();
@@ -294,6 +313,7 @@ static void uninstall_sdl_hooks() {
     uninstall_native_info_layer_hook();
     uninstall_native_character_layer_hook();
 #ifdef _WIN32
+    uninstall_native_species_layers();
     uninstall_native_fortress_popup_layer_hook();
 #endif
     uninstall_native_resolution_layer_hook();
@@ -381,6 +401,7 @@ static bool native_hooks_detached() {
         !native_info_layer_hook_active() &&
         !native_character_layer_hook_active() &&
 #ifdef _WIN32
+        !g_native_species_hook.active() &&
         !g_native_fortress_popup_hook.active() &&
 #endif
         !native_stocks_layer_hook_active() &&

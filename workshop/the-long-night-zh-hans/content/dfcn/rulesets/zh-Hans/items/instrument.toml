@@ -1,0 +1,26 @@
+base = "items::instrument"
+
+[[rulesets]]
+name = "main"
+[rulesets.rules]
+"{ln_instrument}" = "{ln_instrument}"
+
+[[rulesets]]
+name = "ln_instrument"
+[rulesets.rules]
+"{ln_class} amplifier" = "{ln_class}扩声杖"
+"{ln_class} amplifiers" = "{ln_class}扩声杖"
+"{ln_class} shrieker" = "{ln_class}尖啸号"
+"{ln_class} shriekers" = "{ln_class}尖啸号"
+"{ln_class} keyboard" = "{ln_class}键盘琴"
+"{ln_class} keyboards" = "{ln_class}键盘琴"
+"{ln_class} string" = "{ln_class}弦琴"
+"{ln_class} strings" = "{ln_class}弦琴"
+"{ln_class} drumkit" = "{ln_class}套鼓"
+"{ln_class} drumkits" = "{ln_class}套鼓"
+
+[[rulesets]]
+name = "ln_class"
+[rulesets.rules]
+"light" = "轻型"
+"heavy" = "重型"

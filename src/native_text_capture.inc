@@ -261,6 +261,7 @@ static void capture_native_knowledge_selection(NativeKnowledgeDocument &document
 static void recover_native_knowledge_selection(const char *row);
 static std::shared_ptr<const NativeFormDescription> capture_native_form_preferences(
     const void *sheet, std::string_view source);
+static std::shared_ptr<const NativeHealthRaw> capture_native_health_raw(const void *sheet);
 
 static void capture_native_reading_box(
         NativeKnowledgeTextBox *box, std::shared_ptr<NativeKnowledgeDocument> document,
@@ -429,6 +430,7 @@ static bool native_character_page_binding_current(
     if (found == g_native_knowledge_documents.end()) return false;
     const auto &page = *found->second;
     const size_t line = static_cast<size_t>(row->second.second);
+    if (health && (!page.health_raw || !native_health_unit_current(page.health_raw->unit_id))) return false;
     if (page.personality != !health || page.health != health || page.thoughts ||
         page.overview_footer || line >= page.rows.size() ||
         page.row_addresses.size() != page.rows.size() ||
@@ -668,7 +670,8 @@ static void capture_native_character_document(
         std::vector<NativeKnowledgeTextBox *> boxes;
         uintptr_t owner = 0;
         if (!native_character_page(sheet, health, sources, boxes, thoughts,
-                thoughts ? box : nullptr, thoughts ? source : nullptr, &owner, current_row)) {
+                (thoughts || health) ? box : nullptr, (thoughts || health) ? source : nullptr,
+                &owner, current_row)) {
             if (thoughts && !current_row)
                 capture_native_reading_box(box, read_native_reading_box(
                     box, source, false, false, false), timing, grow_rows);
@@ -751,12 +754,14 @@ static void capture_native_character_document(
             last_box = boxes[i];
             last_document = parts[i];
         }
+        if (health) page->health_raw = capture_native_health_raw(sheet);
         if (personality) page->form = capture_native_form_preferences(sheet, page->source);
         int required_rows = 0;
         if (!current_row && grow_rows) {
             auto required_timing = timing.phase(NativeWrapTiming::Stage::RequiredRows);
             required_rows = g_overlay.native_knowledge_required_rows(
-                page->source, page->width, personality, health, thoughts, -1, page->form);
+                page->source, page->width, personality, health, thoughts, -1, page->form,
+                page->health_raw);
         }
         if (required_rows > static_cast<int>(page->rows.size()) && required_rows <= 16384) {
             // Grow just the final box by the whole document's measured deficit.
@@ -811,7 +816,16 @@ static void dfcn_capture_native_overview_thoughts_wrap(
 
 static void dfcn_capture_native_knowledge_draw(
         graphicst *graphics, const char *text, const char *colors) {
-#ifndef _WIN32
+#ifdef _WIN32
+    // Existing boxes can be drawn without a new wrap. Bind by the native
+    // row address in unit_health_box, never by reading displayed words.
+    if (graphics && graphics == g_native_character_write_graphics && text &&
+            native_health_description_open()) {
+        NativeWrapTiming timing("health-draw", nullptr, nullptr, false, true, false);
+        capture_native_character_document(nullptr, nullptr,
+            reinterpret_cast<const void *>(g_native_character_owner), true, false, timing, text, false);
+    }
+#else
     if (graphics && text) {
         bool classified = false;
         {
@@ -1051,9 +1065,34 @@ static void capture_native_field_draw(PendingNativeField &storage, graphicst *gr
                 remember_embark_item_field(-1, -1, visible, complete);
             }
         } else if (kind == NativeFieldKind::Origin) {
-            if (!complete.starts_with("From ") || complete.ends_with("...") ||
-                complete.find(", ") == std::string::npos) return;
             NativeOriginCaption capture{x, y, std::string(visible), std::move(complete)};
+#ifdef _WIN32
+            // The origin writer reuses this temporary for every visible
+            // civilization. Freeze its actual index before the loop advances.
+            const auto address = reinterpret_cast<uintptr_t>(source);
+            if (address < 0x11a0 + 0x100) return;
+            const auto frame = address - 0x11a0;
+            uintptr_t vector = 0;
+            int32_t index = -1, right = -1;
+            NativeBorrowedVector<int32_t> ids;
+            if (!native_history_copy(frame - 0x50, capture.screen) || !capture.screen ||
+                    !native_history_object_is(capture.screen, "viewscreen_setupadventurest") ||
+                    !native_history_copy(frame - 0x70, vector) || !vector ||
+                    vector != native_history_object_member(capture.screen,
+                        "viewscreen_setupadventurest", "valid_civ_id", sizeof(ids)) ||
+                    !native_history_copy(vector, ids) || !ids.valid() ||
+                    !native_history_copy(frame - 0x90, index) || index < 0 ||
+                    static_cast<size_t>(index) >= ids.size() ||
+                    !native_history_copy(reinterpret_cast<uintptr_t>(ids.begin + index), capture.civ_id) ||
+                    !native_history_copy(frame - 0x84, right) || right <= x || right >= graphics->dimx)
+                return;
+            capture.width = right - x;
+            if (capture.civ_id == -1) {
+                if (capture.complete != "Outsider") return;
+            } else
+#endif
+            if (!capture.complete.starts_with("From ") || capture.complete.ends_with("...") ||
+                    capture.complete.find(", ") == std::string::npos) return;
             std::lock_guard<std::mutex> lock(g_origin_caption_mutex);
             if (g_origin_caption_epoch != epoch) {
                 g_origin_captions.clear(); g_origin_caption_epoch = epoch;

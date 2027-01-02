@@ -148,6 +148,13 @@ std::optional<std::string> Overlay::translate_creature_descriptor(
         // material fields, admit only RAW-backed names or the typed creature
         // grammar below, so commands cannot turn into material prefixes.
         auto target = RULESETS.translate_static_creature_name(cp437_to_utf8(lower(std::string(value))));
+        // A generated name must match a complete typed production. Do not
+        // re-enter the singular/plural namespaces that call this resolver.
+        if (!target && !static_only && RULESETS.has_rules("::creatures::name::generated")) {
+            std::vector<size_t> offsets;
+            target = RULESETS.translate_with_origins(
+                native_text_to_utf8(value), "::creatures::name::generated", offsets);
+        }
         if (!complete(target)) return std::nullopt;
         if (auto reviewed = literal(value)) return reviewed;
         return target;

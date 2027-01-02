@@ -1,0 +1,163 @@
+base = "creatures::description::the_long_night"
+
+# 每栏独立匹配。原脚本可能跳过评级、属性或移动方式；家养聚合虫没有 TYPE 和 DESC 标签。
+[[rulesets]]
+[rulesets.rules]
+"/TYPE = {type}" = "【类型】{type}"
+"/DESC = {form}" = "【外形】{form}"
+"/HISTORY = {history}" = "【沿革】{history}"
+"/RATING = {rating}" = "【评级】{rating}"
+"/TYPE =" = "【类型】"
+"/DESC =" = "【外形】"
+"/HISTORY =" = "【沿革】"
+"/RATING =" = "【评级】"
+"/THREAT_RANK = {affinity}" = "【威胁等级】{affinity}"
+"/DIGITAL_AFFINITY = {affinity}/ENERGY_AFFINITY = {energy}/NANITE_AFFINITY = {nano}" = "【亲和度】数字 {affinity}、能量 {energy}、纳米机 {nano}"
+"/DIGITAL_AFFINITY = {affinity} /ENERGY_AFFINITY = {energy} /NANITE_AFFINITY = {nano}" = "【亲和度】数字 {affinity}、能量 {energy}、纳米机 {nano}"
+"/ APPROX_STAT= | {attributes} |" = "【属性估值】{attributes}"
+"/ APPROX_SPEED= | {speeds}" = "【速度估值】{speeds}"
+"/APPROX_MASS = {amount}su" = "【质量估值】{amount}su"
+"/APPROX_MASS = {amount}su {origin}" = "【质量估值】{amount}su {origin}"
+"/ ARMAMENTS = {weapons}" = "【武装】{weapons}"
+"/ ARMAMENTS = {weapons} {origin}" = "【武装】{weapons} {origin}"
+"/ ARMAMENTS =" = "【武装】"
+"/SPECIATION = {@race|::creatures::description::the_long_night::race}, {@author|::creatures::description::the_long_night::identity}, {@capital|::creatures::description::the_long_night::identity}, {affinity}" = "【物种起源】{affinity}年，实验者：{@author|::creatures::description::the_long_night::identity}（{@race|::creatures::description::the_long_night::race}），都城：{@capital|::creatures::description::the_long_night::identity}。"
+"{type} {form}" = "【类型】{type} 【外形】{form}"
+"{rating}" = "{rating}"
+"{history}" = "{history}"
+"{type}" = "{type}"
+"{origin}" = "{origin}"
+
+[[rulesets]]
+name = "origin"
+[rulesets.rules]
+"It was born from failed experiments, ambient N-matter sparking feral nanotechne colonies into half-formed life." = "【物种起源】它诞生于失败的实验。周围的N物质激活了失控的纳米机群，催生出这种尚未成形的生命。"
+
+[[rulesets]]
+name = "identity"
+[rulesets.rules]
+"Unknown" = "不详"
+
+[[rulesets]]
+name = "race"
+[rulesets.rules]
+"{identity}" = "{identity}"
+"{::creatures::name::the_long_night::singular}" = "{::creatures::name::the_long_night::singular}"
+"{::creatures::name::the_long_night::plural}" = "{::creatures::name::the_long_night::plural}"
+"human" = "人类"
+
+[[rulesets]]
+name = "gap"
+optional = true
+[rulesets.rules]
+" " = ""
+"  " = ""
+
+[[rulesets]]
+name = "amount"
+[rulesets.rules]
+"{#digits}" = "{#digits}"
+"{#digits}.{#digits1}" = "{#digits}.{#digits1}"
+
+[[rulesets]]
+name = "affinity"
+[rulesets.rules]
+"{#digits}" = "{#digits}"
+"-{#digits}" = "-{#digits}"
+
+[[rulesets]]
+name = "energy"
+[rulesets.rules]
+"{affinity}" = "{affinity}"
+
+[[rulesets]]
+name = "nano"
+[rulesets.rules]
+"{affinity}" = "{affinity}"
+
+[[rulesets]]
+name = "attributes"
+[rulesets.rules]
+"{attribute}= ({grade}) || {attributes}" = "{attribute}（{grade}）、{attributes}"
+"{attribute}= ({grade})" = "{attribute}（{grade}）"
+
+[[rulesets]]
+name = "grade"
+[rulesets.rules]
+"+" = "+"
+"++" = "++"
+"+++" = "+++"
+"++++" = "++++"
+"-" = "-"
+"--" = "--"
+"---" = "---"
+"----" = "----"
+
+[[rulesets]]
+name = "attribute"
+[rulesets.rules]
+"STRONG" = "力量"
+"AGILE" = "敏捷"
+"TOUGH" = "韧性"
+"ENDURE" = "耐力"
+"RECOVER" = "恢复力"
+"DIS_RES" = "抗病力"
+"ANALYZE" = "分析力"
+"FOCUS" = "专注力"
+"WIL_PWR" = "意志力"
+"CREATIV" = "创造力"
+"INTUITN" = "直觉"
+"PATIENC" = "耐心"
+"MEMORY" = "记忆力"
+"LNGUIST" = "语言能力"
+"SPT_SNS" = "空间感"
+"KIN_SNS" = "运动感"
+"MUSIC" = "乐感"
+"EMPATHY" = "共情力"
+"SOC_AWR" = "社交洞察力"
+
+[[rulesets]]
+name = "speeds"
+[rulesets.rules]
+"{mode}= {amount}mu || {speeds}" = "{mode} {amount}mu、{speeds}"
+"{mode}= {amount}mu" = "{mode} {amount}mu"
+
+[[rulesets]]
+name = "mode"
+[rulesets.rules]
+"MOVE" = "移动"
+"SWIM" = "游泳"
+"CLIMB" = "攀爬"
+"CRAWL" = "爬行"
+"FLY" = "飞行"
+
+[[rulesets]]
+name = "rating"
+[rulesets.rules]
+"It is classified as a Carrier; a form optimized for hauling goods, but unsuited for riding." = "驮运型。专为搬运货物而生，不宜骑乘。"
+"It is classified as a Companion; it offers no benefits save comfort." = "伴侣型。除了慰藉人心，别无用处。"
+"It is classified as a Hunter; it is used by foragers and trackers to aid them in bringing down prey, but not in open conflicts." = "狩猎型。可帮采集者和追踪者猎杀猎物，但不参与正面交战。"
+"It is classified as a Laborer; it has sub-sophont intelligence but is capable of thinking critically and performing complex tasks." = "劳工型。智力虽不及智性体，却能独立判断、执行复杂任务。"
+"It is classified as a Servant; it has sub-sophont intelligence but is capable of thinking critically and solving complex tasks, and can be used for both labor and combat." = "仆役型。智力虽不及智性体，却能独立判断、处理复杂任务，既可劳动也能作战。"
+"It is classified as a Vessel; it is a node of a distributed system or intelligence, bound to the will of its creator." = "载体型。作为分布式系统或智能的一个节点，受其创造者意志支配。"
+"It is classified as a Weapon; it can be trained for war and hunting." = "武器型。可训练用于作战或狩猎。"
+"It is classified as a Weapon; it is used as a tool for combat." = "武器型。用作战斗工具。"
+"It is classified as Ambient; it is very small and mostly benign." = "环境型。体形很小，通常无害。"
+"It is classified as an Avatar; it is a host body of a powerful hyperintelligence of the Datasphere or a sophont that ascended to that level." = "化身。既可能是数据圈内强大超级智能的宿体，也可能是升华至同等层次的智性体。"
+"It is classified as an Incursion, the instantiation of a hyperintelligence of the deep Datasphere, the remnant of the predatory pseudosingularities that threatened to consume the solar system." = "侵入体。数据圈深处的超级智能具现于此，是那些一度险些吞噬整个太阳系的掠食性伪奇点的残余。"
+"It is classified as Benign; it avoids conflict and generally does not pose a danger unless in an extreme situation, and will generally avoid the attention of sophonts." = "温顺型。会躲避冲突，尽量不引起智性体的注意，除非遭遇极端情况，否则通常没有危险。"
+"It is classified as Dangerous; it is an active threat to other organisms and will deliberately harm or kill those it comes across, and is capable of and willing to target sophonts." = "危险型。会主动伤害乃至杀死遇到的其他生物，既有能力也有意愿袭击智性体。"
+"It is classified as Deviant; it is an intelligent being capable of reason and metacognition, but has abandoned or lost human values and psychology in favor of competitiveness within the technosystem." = "离群型。虽能推理和反思自身的思维，却已舍弃或丧失人类的价值观与心理特征，以求在技术生态系统中更具竞争力。"
+"It is classified as Domestic; it is a companion for sophonts, and may aid them in minor ways but ultimately lacks a distinct purpose or utility." = "家养型。陪伴智性体，偶尔能帮点小忙，但没有专门的用途或特长。"
+"It is classified as Domestic; it will keep the area clean of vermin and provide comfort, but offers no special services." = "家养型。能清除附近的害物、慰藉人心，但没有其他专长。"
+"It is classified as Existential; It represents a threat to entire settlements or even civilizations and cannot be reasoned with." = "存亡威胁。足以危及整个聚落乃至文明，且无法沟通。"
+"It is classified as Hazardous; it does not deliberately prey on other organisms but will attack any that come near, and may come into conflict with sophonts over mutual food or energy sources." = "高危型。不主动捕猎其他生物，却会攻击一切靠近者，也可能因争夺食物或能源与智性体发生冲突。"
+"It is classified as Hostile; while effectively sapient in terms of problem solving skill, its behaviors are dictated by deep-set programming which align it against other sophonts." = "敌对型。虽有与智性体相当的解难能力，根深蒂固的程序却驱使它与其他智性体为敌。"
+"It is classified as Military; it is a thing made solely for combat." = "军用型。专为战斗而造。"
+"It is classified as Nomadic; it can easily serve as a vehicle or a carrier type, though it lacks the agility of a true vehicular form or the cargo capacity of a dedicated hauler." = "游牧型。可载人，也能运货，但灵活性不及专用载具，负重也不及专职驮兽。"
+"It is classified as Problematic; it generally avoids violence but may steal supplies, food, or energy stores, and can infiltrate poorly maintained settlements and otherwise cause minor issues." = "滋扰型。通常不诉诸暴力，但可能偷窃物资、食物或能源储备，也会潜入疏于维护的聚落，惹些小麻烦。"
+"It is classified as Product; it produces something useful for the settlement." = "生产型。能为聚落提供有用的产物。"
+"It is classified as Sanitation; it is exceedingly efficient at removing vermin from a settlement." = "清洁型。能极其高效地清除聚落里的害物。"
+"It is classified as Sophontic; it is an intelligent being capable of reason and metacognition, aligned with human values and psychology." = "智性体。能够推理，也能反思自身的思维，价值观和心理特征与人类相符。"
+"It is classified as Vehicular; it is optimized for being used as a means of transport, sacrificing carrying capacity for speed and maneuverability." = "载具型。专为代步而生，牺牲部分运载能力换取速度和机动性。"
+"It is classified as Vermin; it is very small but can infest settlements or otherwise inconvenience other organisms." = "害物型。个头虽小，却能在聚落中泛滥成灾，或给其他生物带来麻烦。"

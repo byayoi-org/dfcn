@@ -17,13 +17,8 @@ std::optional<std::string> Overlay::translate_workshop_recipe_source(
     const std::string cache_key = item_translation_cache_prefix() + "recipe-strict:" + source;
     if (const auto found = workshop_recipe_translation_cache_.find(cache_key);
         found != workshop_recipe_translation_cache_.end()) return found->second;
-    const auto complete = [](const std::optional<std::string> &target) {
-        return target && !target->empty() &&
-            target->find("[C:") == std::string::npos &&
-            std::none_of(target->begin(), target->end(), [](unsigned char ch) {
-                return (ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z') ||
-                    ch == '\r' || ch == '\n';
-            });
+    const auto complete = [&](const std::optional<std::string> &target) {
+        return complete_crafting_field(target, source);
     };
     const auto scoped = [&](std::string_view role, std::string_view value) {
         return exact_literal_translation("Workshop recipe: " + std::string(role) +
@@ -85,6 +80,12 @@ std::optional<std::string> Overlay::translate_workshop_recipe_source(
         };
         const auto resolve = [&]() -> std::optional<std::string> {
             if (auto target = scoped("", folded); complete(target)) return target;
+            if (RULESETS.has_rules("::menu::reaction_requirement")) {
+                std::vector<size_t> origins;
+                auto target = RULESETS.translate_with_origins(native_text_to_utf8(value),
+                    "::menu::reaction_requirement", origins);
+                if (complete(target)) return target;
+            }
             // The chooser's additional field is independent of its red
             // requirement. PE 8c5680 (ELF 13841c0) writes an integer availability,
             // optionally prefixed by "At least" and a paired dye resource.

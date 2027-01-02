@@ -1,0 +1,128 @@
+base = "creatures::description::the_long_night::organic"
+
+# Wild and domesticated chimeras use the same subcharts. The caller joins
+# these desc_part fields, including cases where the next has no leading space.
+# Protochimera, macrocell and polymerid fields already live in form::feature.
+[[rulesets]]
+[rulesets.rules]
+"It has a squat, flat body with" = "身躯低矮扁平。"
+"It has a bulky, hunched body with" = "身躯庞大，背部隆起。"
+"It has a hefty, robust body with" = "身躯厚重结实。"
+"It has a long, sinuous body with" = "身体修长，蜿蜒曲折。"
+"It has a sleek, narrow body with" = "身体窄长，线条流畅。"
+"It has an upright body with" = "身躯直立。"
+
+# Weight-bearing and splayed legs have different continuations. Consume the
+# complete limb description so the variable wings, hands and arms stay paired.
+"{legs} short straight legs supporting its weight." = "靠{legs}条短而笔直的腿支撑身体。"
+"{legs} long, straight, pillar-like legs supporting its weight." = "靠{legs}条笔直如柱的长腿支撑身体。"
+"{legs} short legs splayed out from its sides, resting on its belly when not in motion." = "{legs}条短腿向身体两侧伸展，静止时腹部贴地。"
+"{legs} short, web-finned legs splayed out from its sides, resting on its belly when not in motion." = "{legs}条带蹼鳍的短腿向身体两侧伸展，静止时腹部贴地。"
+"six, web-finned legs splayed out from its sides, resting on its belly when not in motion." = "六条带蹼鳍的腿向身体两侧伸展，静止时腹部贴地。"
+"two short front legs and two powerful rear legs, allowing it to move quickly in short bursts." = "前腿短小，后腿强健有力，能在短时间内迅速冲刺。"
+"{legs} {stance} digitigrade legs supporting its weight{appendages}" = "靠{legs}条{stance}的腿支撑身体，以趾着地。{appendages}"
+"{legs} {build} digitigrade legs splayed out from its sides in an almost arthropod-like configuration, resting on its belly when not in motion.{arms}" = "{legs}条{build}的腿像节肢动物的足一样向两侧张开，以趾着地，静止时腹部贴地。{arms}"
+"a pair of flippers on its sides." = "身体两侧长着一对鳍肢。"
+"two pairs of flippers on its sides." = "身体两侧长着两对鳍肢。"
+"three pairs of flippers on its sides." = "身体两侧长着三对鳍肢。"
+"no limbs at all, slithering along the ground to move." = "没有四肢，靠扭动身体在地上爬行。"
+"no legs, slithering along the ground to move, and a pair of eerily humanoid arms and hands hanging from the front of its body." = "没有腿，靠扭动身体在地上爬行。身体前端垂着一双手臂，连手掌都像极了人类，令人不寒而栗。"
+"a pair of membraneous wings." = "长着一对膜翼。"
+"two pairs of membraneous wings." = "长着两对膜翼。"
+"a pair of membraneous wings, along with a pair of eerily humanoid arms and hands hanging from the front of its body." = "长着一对膜翼。身体前端垂着一双手臂，连手掌都像极了人类，令人不寒而栗。"
+"It has a long, broad, tapering tail." = "尾巴宽长，向末端逐渐收细。"
+"It has a long, narrow tail." = "尾巴细长。"
+"It has a short, broad, tapering tail." = "尾巴短而宽，向末端逐渐收细。"
+"It has a short, narrow tail." = "尾巴短而细。"
+"It has a long, paddle-shaped tail." = "长尾形似船桨。"
+"It has a long, fluked tail." = "尾巴很长，末端长着一对水平尾鳍。"
+
+# The head is followed by neck, eyes, teeth and, for fleshy faces, ears.
+"It has a rounded, almost neotenic head" = "头部浑圆，几乎还保留着幼年的模样。"
+"It has an uncannily humanoid head" = "头部像极了人头，令人不安。"
+"It has a long, narrow, tapering head with a jaw running lengthwise across it" = "头部狭长，向前逐渐收尖，颌骨纵贯整个头部。"
+"It has a long, flat head with a jaw running lengthwise across it" = "头部扁长，颌骨纵贯整个头部。"
+"It has a wide, flat head with a jaw running lengthwise across it" = "头部宽扁，颌骨纵贯整个头部。"
+"It has a bullet-shaped head with its mouth below the point" = "头部形似子弹，嘴长在尖端下方。"
+"It has a simple, blunt head" = "头部构造简单，前端钝圆。"
+"It has a simple, blunt head with an elongated chin" = "头部构造简单，前端钝圆，下巴细长。"
+"It has a {head} head with a short jaw below its extended upper skull" = "头部{head}，颅骨上部前伸，下方是短小的颌。"
+"It has a {head} head with a short jaw below its extended upper skull and an elongated chin below that, all" = "头部{head}，颅骨上部前伸，下方是短小的颌，再往下是细长的下巴。"
+"at the end of a thick, tapering neck, with" = "颈部粗壮，向头部逐渐收细。"
+"at the end of a long, narrow neck, with" = "颈部细长。"
+"at the end of a long neck as wide as its head, with" = "颈部很长，与头部等宽。"
+"at the end of a short neck, with" = "颈部短小。"
+"small side-facing eyes and" = "双眼小而朝向两侧，"
+"small forward-facing eyes and" = "双眼小而朝向前方，"
+"large forward-facing eyes and" = "双眼硕大，朝向前方，"
+"{dentition} teeth on an enfleshed face with" = "面颊饱满，长着{dentition}，"
+"{dentition} teeth on a bony, lipless face." = "脸上骨骼突起，没有嘴唇，露出{dentition}。"
+"a pair of short, pointed ears." = "还有一对短尖耳。"
+"a pair of long, pointed ears." = "还有一对细长的尖耳。"
+"a pair of long, floppy ears." = "还有一对耷拉着的长耳朵。"
+"It has a layer of cybernetics and dermal plating growing from its body, a relic of failed domestication attempts." = "体表长着一层机械义体和皮下装甲，是早年驯化失败留下的痕迹。"
+"It has a layer of cybernetics and dermal plating growing from its body." = "体表长着一层机械义体和皮下装甲。"
+"It makes no noise when it hunts." = "它捕猎时悄无声息。"
+
+[[rulesets]]
+name = "head"
+[rulesets.rules]
+"long, flat" = "扁长"
+"long, narrow, pointed" = "狭长尖锐"
+"wide, pointed" = "宽阔，前端尖锐"
+
+[[rulesets]]
+name = "dentition"
+[rulesets.rules]
+"blunt" = "一口钝齿"
+"narrow, hooked" = "一口细长的钩齿"
+"sharp, conical" = "一口尖锐的锥形牙齿"
+
+[[rulesets]]
+name = "legs"
+[rulesets.rules]
+"two" = "两"
+"four" = "四"
+"six" = "六"
+"eight" = "八"
+
+[[rulesets]]
+name = "stance"
+[rulesets.rules]
+"long, slender, straight" = "细长笔直"
+"muscular, straight" = "笔直健壮"
+
+[[rulesets]]
+name = "build"
+[rulesets.rules]
+"long slender" = "细长"
+"muscular" = "肌肉发达"
+
+[[rulesets]]
+name = "appendages"
+[rulesets.rules]
+"." = ""
+", a pair of eerily humanoid arms and hands hanging from the front of its body." = "身体前端垂着一双手臂，连手掌都像极了人类，令人不寒而栗。"
+# Some four-legged entries end with two full stops in both configs.
+", a pair of eerily humanoid arms and hands hanging from the front of its body.." = "身体前端垂着一双手臂，连手掌都像极了人类，令人不寒而栗。"
+" along with a pair of membraneous wings." = "还长着一对膜翼。"
+" along with a pair of membranous wings." = "还长着一对膜翼。"
+" along with a pair of membraneous wings, a pair of eerily humanoid arms and hands hanging from the front of its body." = "还长着一对膜翼。身体前端垂着一双手臂，连手掌都像极了人类，令人不寒而栗。"
+" along with a pair of membranous wings, a pair of eerily humanoid arms and hands hanging from the front of its body." = "还长着一对膜翼。身体前端垂着一双手臂，连手掌都像极了人类，令人不寒而栗。"
+", along with an eerily humanoid upper body {upper_body}" = "上身像极了人类，令人不安。{upper_body}"
+
+[[rulesets]]
+name = "arms"
+optional = true
+[rulesets.rules]
+" A pair of eerily humanoid arms and hands hang from the front of its body." = "身体前端垂着一双手臂，连手掌都像极了人类，令人不寒而栗。"
+
+[[rulesets]]
+name = "upper_body"
+[rulesets.rules]
+"and set of arms." = "长着一双手臂。"
+"and set of membranous wings instead of arms." = "本该长手臂的地方却长着一对膜翼。"
+"and two sets of arms, one pair at its shoulders and another emerging from its midsection." = "长着两对手臂，一对生在肩头，另一对从腰间伸出。"
+"and two sets of arms, one pair at its shoulders and another emerging from its midsection. A pair of membranous wings emerge from its back." = "长着两对手臂，一对生在肩头，另一对从腰间伸出。背上还长着一对膜翼。"
+"and three sets of arms, one pair at its shoulders, another emerging from its midsection, and a third pair hanging from its back." = "长着三对手臂，一对生在肩头，一对从腰间伸出，还有一对从背后垂下。"
+"with a set of membranous wings emerging from its back." = "背上长着一对膜翼。"

@@ -1,0 +1,111 @@
+base = "health::bodypart::raw_names"
+
+# STP plurals and leading ordinals use the core anatomy grammar. Embedded
+# ordinals (left first ocular lens) and secondary arms belong to the RAW name.
+[[rulesets]]
+[rulesets.rules]
+"cable cluster" = "线缆束"
+"cable clusters" = "线缆束"
+"central mass" = "中央团块"
+"central masses" = "中央团块"
+"central turret" = "中央炮塔"
+"central turrets" = "中央炮塔"
+"chassis" = "底盘"
+"cnidocyst" = "刺丝囊"
+"computing core" = "计算核心"
+"computing cores" = "计算核心"
+"core guard" = "核心护甲"
+"data core" = "数据核心"
+"front gun turret" = "前炮塔"
+"rear gun turret" = "后炮塔"
+"middle gun turret" = "中部炮塔"
+"front {ln_side} gun turret" = "{ln_side}前炮塔"
+"rear {ln_side} gun turret" = "{ln_side}后炮塔"
+"gravity engine" = "引力引擎"
+"missile battery" = "导弹发射阵列"
+"missile launcher" = "导弹发射器"
+"N-matter node" = "N物质节点"
+"N-matter pseudo-core" = "N物质伪核心"
+# The eighth BP in body_mechanical is literally 'eight'.
+"eight N-matter node" = "第八N物质节点"
+"nanite core" = "纳米机核心"
+"nucleus" = "细胞核"
+"nucleus cluster" = "细胞核簇"
+"plasma core" = "等离子核心"
+"power core" = "动力核心"
+"power cores" = "动力核心"
+"sensor cluster" = "传感器组"
+"sensory cluster" = "感官簇"
+"tendril" = "触须"
+"{ln_part}" = "{ln_part}"
+"{ln_side} {ln_part}" = "{ln_side}{ln_part}"
+"{ln_side} {ln_arm}" = "{ln_side}{ln_arm}"
+"{ln_side} secondary {ln_arm}" = "{ln_side}侧副{ln_arm}"
+"{ln_side} {ln_location} {ln_mobile}" = "{ln_side}{ln_location}{ln_mobile}"
+"{ln_side} {::health::bodypart::native_ordinal} ocular lens" = "{ln_side}{::health::bodypart::native_ordinal}光学透镜"
+"{ln_side} {::health::bodypart::native_ordinal} pseudo-leg" = "{ln_side}{::health::bodypart::native_ordinal}拟足"
+"{ln_side} eye spot" = "{ln_side}眼斑"
+"{ln_side} eye socket" = "{ln_side}眼窝"
+"{ln_side} cybernetic eye" = "{ln_side}义眼"
+"{ln_side} cybernetic eyesocket" = "{ln_side}义眼眼窝"
+"{ln_side} circulator" = "{ln_side}循环器"
+"{ln_side} wing-arm" = "{ln_side}翼臂"
+"{ln_side} ear hole" = "{ln_side}耳孔"
+"{ln_side} nostril" = "{ln_side}鼻孔"
+"{ln_side} cnidocyst" = "{ln_side}刺丝囊"
+
+[[rulesets]]
+name = "ln_side"
+[rulesets.rules]
+"left" = "左"
+"right" = "右"
+
+[[rulesets]]
+name = "ln_location"
+[rulesets.rules]
+"front" = "前"
+"middle-front" = "中前"
+"middle" = "中"
+"middle-rear" = "中后"
+"rear" = "后"
+
+[[rulesets]]
+name = "ln_mobile"
+[rulesets.rules]
+"gunbank" = "炮组"
+"missile pod" = "导弹吊舱"
+"pseudo-leg" = "拟足"
+"tread" = "履带"
+"wheel" = "车轮"
+
+[[rulesets]]
+name = "ln_part"
+[rulesets.rules]
+"{ln_mobile}" = "{ln_mobile}"
+"cannon" = "加农炮"
+"force emitter" = "力场发射器"
+"gun turret" = "炮塔"
+"heatlauncher" = "热能发射器"
+"manipulator" = "机械手"
+"ocular lens" = "光学透镜"
+"pseudo-arm" = "拟臂"
+"rotor" = "旋翼"
+"rotorgun" = "转管机枪"
+
+[[rulesets]]
+name = "ln_arm"
+[rulesets.rules]
+"arm-gun" = "臂枪"
+"axe" = "斧"
+"blade" = "刃"
+"club" = "棍棒"
+"heavy manipulator" = "重型机械手"
+"lance" = "长枪"
+"maul" = "重锤"
+"pilebunker" = "打桩枪"
+"pincer" = "钳"
+"saw" = "锯"
+"scythe" = "镰刀"
+"shock emitter" = "冲击波发射器"
+"stinger" = "刺针"
+"weapon arm" = "武器臂"

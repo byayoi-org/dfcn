@@ -112,12 +112,15 @@
                         draw.y < 0 || draw.y >= gps_->dimy || draw.x < 0 ||
                         draw.x >= gps_->dimx)
                         continue;
+                    if (paragraph.conversation_y && (draw.y < 7 ||
+                            draw.y != *paragraph.conversation_y + static_cast<int>(line)))
+                        continue;
                     // The native 95-column wrap does not subtract the speech
                     // inset. Its right tail can lie behind the scrollbar or
                     // frame. Establish that frame from the draw origin, then
                     // match only its exposed prefix, retaining parent::text
                     // as the complete translation unit.
-                    const auto panel = paragraph.fortress_alert
+                    const auto panel = paragraph.fortress_alert || paragraph.conversation_y
                         ? std::optional<SDL_Rect>{} : report_panel(draw);
                     const int clip_right = paragraph.width > 0
                         ? std::min(gps_->dimx, draw.x + paragraph.width)
@@ -132,10 +135,21 @@
                     // complete report because its final space is now a widget.
                     while (exposed && row.source[exposed - 1] == ' ') --exposed;
                     if (!exposed) continue;
-                    if (screen_rows[draw.y].compare(draw.x, exposed,
+                    // Current native history writes are already bound by the
+                    // exact wrapped string, owner and row. Earlier field
+                    // consumers may have blanked a word in the work buffer.
+                    bool owned_history = false;
+#ifdef _WIN32
+                    owned_history = paragraph.conversation_y &&
+                        draw.conversation_writer == ConversationWriter::History &&
+                        draw.draw_grid == gps_->screen && draw.draw_dimx == gps_->dimx &&
+                        draw.draw_dimy == gps_->dimy;
+#endif
+                    if (!owned_history && screen_rows[draw.y].compare(draw.x, exposed,
                             row.source, 0, exposed) != 0) continue;
                     bool visible = true;
-                    for (size_t i = 0; i < exposed; ++i) {
+                    if (owned_history && screen_override && screen_override != draw.draw_grid) continue;
+                    for (size_t i = 0; !owned_history && i < exposed; ++i) {
                         if (row.source[i] == ' ') continue;
                         bool top = false;
                         cell_at(draw.x + static_cast<int>(i), draw.y, &top);
@@ -163,7 +177,12 @@
                 left = std::min(left, span.x);
                 right = std::max(right, span.x + span.length);
             }
-            if (paragraph.width > 0) {
+            if (paragraph.conversation_y) {
+                // PE 868855 draws @: / 1: separately and advances two cells
+                // only on speaker changes. Wrapped lines can start further
+                // left; erase their ink but never paint over that first tag.
+                if (!paragraph.centered) left = first.x;
+            } else if (paragraph.width > 0) {
                 left = first.x;
                 right = std::min(gps_->dimx, left + paragraph.width);
             } else if (const auto &panel = paragraph_panel) {

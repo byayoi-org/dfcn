@@ -1,0 +1,39 @@
+base = "tiles"
+
+# 仅限地图上的植物部位，不能把全局 Tower、Pillar 当成树木。
+[[rulesets]]
+name = "plants::tile"
+[rulesets.rules]
+"{plants::the_long_night::custom_part}" = "{plants::the_long_night::custom_part}"
+"{::plants::the_long_night::tower} {plants::the_long_night::custom_part}" = "{::plants::the_long_night::tower}·{plants::the_long_night::custom_part}"
+# 长满苔藓、地衣或真菌的塔保留 STANDARD_TILE_NAMES；thick/smooth
+# 位于塔名前，不能把它们并入物种。枝条等通用部位不单独接入全局规则。
+"{::plants::the_long_night::tower} trunk" = "{::plants::the_long_night::tower}·塔身"
+"{::plants::the_long_night::tower} roots" = "{::plants::the_long_night::tower}·根基"
+"thick {::plants::the_long_night::tower} branches" = "{::plants::the_long_night::tower}·粗枝"
+"smooth {::plants::the_long_night::tower} branches" = "{::plants::the_long_night::tower}·光滑枝条"
+"{::plants::the_long_night::tower} branches" = "{::plants::the_long_night::tower}·枝条"
+"{::plants::the_long_night::tower} twigs" = "{::plants::the_long_night::tower}·细枝"
+"{::plants::the_long_night::tower} cap" = "{::plants::the_long_night::tower}·顶盖"
+
+# BUILDINGRUINS、PILLAR、CONNECTION1/2/3 的 TRUNK_NAME、
+# HEAVY_BRANCHES_NAME、ROOTS_NAME 也会独立显示。
+[[rulesets]]
+name = "plants::the_long_night::custom_part"
+[rulesets.rules]
+"tower" = "塔身"
+"walkway" = "步道"
+"foundation" = "地基"
+
+# 由原生植物对象确认属于上述塔类后，按独立的部位字段查找。
+[[rulesets]]
+name = "plants::the_long_night::part"
+[rulesets.rules]
+"{plants::the_long_night::custom_part}" = "{plants::the_long_night::custom_part}"
+"trunk" = "塔身"
+"roots" = "根基"
+"thick branches" = "粗枝"
+"smooth branches" = "光滑枝条"
+"branches" = "枝条"
+"twigs" = "细枝"
+"cap" = "顶盖"

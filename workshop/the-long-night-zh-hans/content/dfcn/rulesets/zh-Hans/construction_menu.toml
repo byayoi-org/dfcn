@@ -1,0 +1,9 @@
+base = "construction_menu"
+
+[[rulesets]]
+name = "workshops"
+[rulesets.rules]
+"N-Matter Incubator" = "N物质孵化器"
+"Transcendence Chamber" = "超脱舱"
+"Manufacturing Block" = "制造区块"
+"Scrap Refinery" = "废料精炼厂"

@@ -1185,6 +1185,19 @@ namespace Hooks {
             collect(collect, identifier);
     }
 
+    std::string_view RulesetsManager::creature_description_separator(std::string_view text) const {
+        const auto it = rulesets_.find("::creatures::description::separator");
+        if (it == rulesets_.end()) return {};
+        std::string_view best;
+        for (const auto& [source, target] : it->second) {
+            if (source.size() != 1 || source.front().type != Type::Literal) continue;
+            const std::string_view word = source.front().value;
+            if (word.size() > best.size() && text.find(word) != std::string_view::npos)
+                best = word;
+        }
+        return best;
+    }
+
     std::optional<std::string> RulesetsManager::translate_static_creature_name(
             const std::string& text) const {
         dfcn::TranslationStateScope translation_scope;
@@ -2230,12 +2243,15 @@ namespace Hooks {
                         }
                     }
                 } else if (is_placeholder(token.value)) {
-                    // Placeholder（@ 前缀）：捕获文本并原样穿透输出。
-                    // 加载时已保证后面若有 token 则必为 Literal，见 parse_file()。
+                    // A scoped capture owns its complete delimited field. Only
+                    // @bt_ searches alternative delimiters; ordinary RAW slots
+                    // must not consume a neighbouring name or the year.
                     const auto scope_at = token.value.starts_with("@bt_")
-                        ? token.value.find('|') : std::string::npos;
+                        ? token.value.find('|') : token.value.find("|::creatures::description::");
                     const std::string_view capture_scope = scope_at == std::string::npos
                         ? std::string_view{} : std::string_view(token.value).substr(scope_at + 1);
+                    const bool raw_identity = capture_scope.starts_with("::creatures::description::") &&
+                        capture_scope.ends_with("::identity");
                     const bool story_identity = capture_scope.starts_with("::subscribed_books::") &&
                         (capture_scope.ends_with("::person") ||
                          capture_scope.ends_with("::plain_person") ||
@@ -2258,6 +2274,17 @@ namespace Hooks {
                                 if (result->remaining.empty() && !result->translated.empty() &&
                                         (!best || result->preferred_to(*best))) best = result.get();
                             if (best) translated = best->translated;
+                            else if (raw_identity && phrase_resolver_ && !captured.empty()) {
+                                // The vocabulary supplies literal placeholders
+                                // (e.g. Unknown). Generated identities retain
+                                // the role declared by the RAW production.
+                                const auto role = std::string_view(token.value).substr(0, scope_at);
+                                if (role == "@author" || role == "@capital") {
+                                    auto name = phrase_resolver_(captured,
+                                        role == "@author" ? "raw_author" : "raw_capital");
+                                    if (name && !name->empty()) translated = std::move(*name);
+                                }
+                            }
                         }
                         const bool changed = translated != captured;
                         return std::make_shared<const ResultTree>(token.value, captured,
@@ -2666,7 +2693,7 @@ namespace Hooks {
     }
 
     /// 检查标识符是否为 Placeholder（@ 前缀）。
-    /// Placeholder 没有对应规则集，用于捕获任意文本并原样穿透输出。
+    /// 普通占位符原样输出；书籍和生物描述的带作用域字段按完整捕获内容查词。
     bool RulesetsManager::is_placeholder(std::string_view identifier) {
         return !identifier.empty() && identifier[0] == '@';
     }

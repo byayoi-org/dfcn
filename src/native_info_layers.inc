@@ -72,7 +72,21 @@ static bool native_info_background_copy_hidden(SDL_Renderer *renderer,
         int64_t(destination->y) + destination->h <= top + g_native_info_panel.h * tile_y;
 }
 
+#ifdef _WIN32
+// Only live inside the selected info widget's draw. Retain the copied
+// description with the private layer, never a pointer into the world.
+static thread_local uintptr_t g_native_info_administrators = 0;
+struct NativeNobleDescription {
+    int x = 0, y = 0, width = 0, color = 0xffffff;
+    std::string original;
+    std::vector<std::string> lines;
+};
+#endif
+
 struct NativeInfoCapturedText {
+#ifdef _WIN32
+    std::optional<NativeNobleDescription> noble_description;
+#endif
     std::array<std::vector<NativeDrawnTextRow>, 2> rows;
     std::vector<NativeDrawnTextRow> overwritten;
     std::array<std::unordered_set<uint64_t>, 2> positions;
@@ -124,6 +138,9 @@ struct NativeInfoCapturedText {
         std::swap(paragraph_order, g_native_paragraph_registry_order);
     }
     void clear() {
+#ifdef _WIN32
+        noble_description.reset();
+#endif
         for (auto &plane : rows) plane.clear();
         overwritten.clear();
         for (auto &plane : positions) plane.clear();

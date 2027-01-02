@@ -9,6 +9,9 @@ std::optional<std::string> Overlay::translate_fortress_material_use(
     // The shared template resolver treats the metal capture as a material
     // state, never a color, generated name or independently guessed word.
     if (source.starts_with("Ore of ")) {
+        if (config_.compositional_rules)
+            if (auto detail = translate_catalog_description(source, "::materials::resource_detail"))
+                return detail;
         for (int index : template_rules_) {
             const Rule &rule = rules_[static_cast<size_t>(index)];
             if (!rule.source.starts_with("Ore of ")) continue;
@@ -82,6 +85,11 @@ void Overlay::append_fortress_stone_rows(std::vector<std::string> &rows,
     const auto captures = captured_clipped_captions();
     const auto translate_name = [&](std::string_view source) -> std::optional<std::string> {
         const auto stone = [&](std::string_view name) -> std::optional<std::string> {
+            // This column owns the short RAW name. The adjacent Uses
+            // column supplies its individual extraction percentages.
+            if (config_.compositional_rules)
+                if (auto target = translate_catalog_description(name, "::materials::resource_name"))
+                    return target;
             if (auto target = translate_named_stone_material(name)) return target;
             if (config_.compositional_rules)
                 if (auto target = RULESETS.translate_material_state(lower(std::string(name))))

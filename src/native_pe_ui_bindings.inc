@@ -235,7 +235,9 @@ inline constexpr PeUiBlock kExpandedUiBindings[] = {
         {0x3dc119, 5}, {0x3dc37b, 5}, {0x3dc579, 5}, {0x3dc729, 5}, {0x3dc869, 5}, {0x3dc9d9, 5},
         {0x3dcc2b, 5}, {0x3dce8b, 5}, {0x3dd0b9, 5}, {0x3dd299, 5}, {0x3dd459, 5}, {0x3dd5a9, 5},
         {0x3dd679, 5}, {0x3dd808, 5}, {0x3dd898, 5}, {0x3dd9f8, 5}, {0x3ddada, 5}, {0x3ddd1b, 5},
-        {0x3ddefd, 5}, {0x3e611c, 1}, {0x3e6195, 1}, {0x3e82a7, 1}, {0x3e895e, 1}, {0x3e9692, 1},
+        {0x3ddefd, 5},
+        // Placement heading addst returns to cmp [buildreq.building_type], 0x22.
+        {0x3e54eb, 1}, {0x3e611c, 1}, {0x3e6195, 1}, {0x3e82a7, 1}, {0x3e895e, 1}, {0x3e9692, 1},
         {0x3e99e0, 1}, {0x3e9b32, 1}, {0x3e9e17, 5}, {0x3e9e2f, 5}, {0x3e9eb7, 5}, {0x3ecdb2, 1},
         {0x3ece8d, 1}, {0x3edac3, 1}, {0x3edbac, 1},
     }},

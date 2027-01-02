@@ -1,0 +1,6 @@
+schema = 1
+id = "the-long-night-zh-hans"
+language = "zh-Hans"
+name = "长夜（The Long Night）简体中文扩展包"
+translations = "dfcn/translations.tsv"
+rulesets = "dfcn/rulesets/zh-Hans"

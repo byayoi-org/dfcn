@@ -8,7 +8,7 @@
 {"has a great deal of respect for the law", "很尊重法律"},
 {"respects the law", "尊重法律"},
 {"doesn't feel strongly about the law", "对法律没什么特别看法"},
-{"does not respect the law", "不太尊重法律"},
+{"does not respect the law", "不尊重法律"},
 {"disdains the law", "看不起法律"},
 {"finds the idea of laws abhorrent", "讨厌法律"},
 
@@ -22,7 +22,7 @@
 {"is disgusted by the idea of loyalty", "讨厌忠诚"},
 
 // FAMILY
-{"sees family as one of the most important things in life", "觉得家庭最重要"},
+{"sees family as one of the most important things in life", "视家庭为人生中最重要的事物之一"},
 {"values family greatly", "很看重家庭"},
 {"values family", "看重家庭"},
 {"does not care about family one way or the other", "对家庭无所谓"},
@@ -32,7 +32,7 @@
 
 // FRIENDSHIP
 {"believes friendship is a key to the ideal life", "觉得生活不能没有朋友"},
-{"sees friendship as one of the finer things in life", "觉得有朋友是生活中很美好的事"},
+{"sees friendship as one of the finer things in life", "视友谊为人生中的一大美事"},
 {"thinks friendship is important", "看重友情"},
 {"does not care about friendship", "不在乎友情"},
 {"finds friendship burdensome", "觉得友情是负担"},
@@ -114,7 +114,7 @@
 // COOPERATION
 {"places cooperation as one of the highest ideals", "觉得合作最重要"},
 {"sees cooperation as very important in life", "觉得合作对生活很重要"},
-{"values cooperation", "愿意合作"},
+{"values cooperation", "看重合作"},
 {"doesn't see cooperation as valuable", "觉得合作没价值"},
 {"dislikes cooperation", "不喜欢合作"},
 {"views cooperation as a low ideal not worthy of any respect", "看不起合作"},
@@ -130,7 +130,7 @@
 {"hates freedom and would crush the independent spirit wherever {p} is found", "讨厌自由，也想压制所有独立想法"},
 
 // STOICISM
-{"views any show of emotion as offensive", "觉得流露感情很不合适"},
+{"views any show of emotion as offensive", "反感任何形式的情感流露"},
 {"thinks {p} is of the utmost importance to present a bold face and never grouse, complain or even show emotion", "觉得人应该一直坚强，不发牢骚、不抱怨，也不流露感情"},
 {"believes {p} is important to conceal emotions and refrain from complaining", "觉得隐藏情绪、不抱怨很重要"},
 {"doesn't see much value in being stoic", "不觉得克制情绪有价值"},
@@ -143,7 +143,7 @@
 {"deeply values introspection", "很看重自我反省"},
 {"sees introspection as important", "看重自我反省"},
 {"doesn't really see the value in self-examination", "不觉得自我反省有价值"},
-{"finds introspection to be a waste of time", "觉得反省自己浪费时间"},
+{"finds introspection to be a waste of time", "觉得自我反省是在浪费时间"},
 {"thinks that introspection is valueless and those that waste time in self-examination are deluded fools", "觉得自我反省没用，花时间反省的人很蠢"},
 {"finds the whole idea of introspection completely offensive and contrary to the ideals of a life well-lived", "讨厌自我反省，也觉得这不利于好好生活"},
 
@@ -153,13 +153,13 @@
 {"values self-control", "看重自控"},
 {"doesn't particularly value self-control", "不太看重自控"},
 {"finds those that deny their impulses somewhat stiff", "觉得克制冲动的人有点死板"},
-{"sees the denial of impulses as a vain and foolish pursuit", "觉得克制冲动又虚荣又蠢"},
+{"sees the denial of impulses as a vain and foolish pursuit", "觉得压抑冲动既徒劳又愚蠢"},
 {"has abandoned any attempt at self-control and finds the whole concept deeply offensive", "不再控制自己，也讨厌自控"},
 
 // TRANQUILITY
 {"views tranquility as one of the highest ideals", "觉得安静最重要"},
 {"strongly values tranquility and quiet", "很喜欢安静"},
-{"values tranquility and a peaceful day", "喜欢安静的日子"},
+{"values tranquility and a peaceful day", "珍视宁静与安稳的日子"},
 {"doesn't have a preference between tranquility and tumult", "对安静还是热闹无所谓"},
 {"prefers a noisy, bustling life to boring days without activity", "更喜欢热闹忙碌的生活"},
 {"is greatly disturbed by quiet and a peaceful existence", "不喜欢安静的生活"},
@@ -177,7 +177,7 @@
 // MERRIMENT
 {"believes that little is better in life than a good party", "觉得没有什么比聚会更好"},
 {"truly values merrymaking and parties", "很喜欢聚会"},
-{"finds merrymaking and partying worthwhile activities", "喜欢聚会"},
+{"finds merrymaking and partying worthwhile activities", "认为欢庆和聚会都值得参加"},
 {"doesn't really value merrymaking", "不太喜欢聚会"},
 {"sees merrymaking as a waste", "觉得聚会浪费时间"},
 {"is disgusted by merrymakers", "讨厌参加聚会的人"},
@@ -193,7 +193,7 @@
 {"views {craft} with disgust and would desecrate a so-called masterwork or two if {p} could get away with {p}", "讨厌手艺，没人追究时还会毁掉好作品"},
 
 // MARTIAL_PROWESS
-{"believes that martial prowess defines the good character of an individual", "觉得武艺能体现一个人的品格"},
+{"believes that martial prowess defines the good character of an individual", "认为武艺是衡量个人品格好坏的标准"},
 {"deeply respects skill at arms", "很尊重武艺"},
 {"values martial prowess", "看重武艺"},
 {"does not really value skills related to fighting", "不太看重战斗技能"},
@@ -204,7 +204,7 @@
 // SKILL
 {"believes that the mastery of a skill is one of the highest pursuits", "觉得掌握技能最重要"},
 {"really respects those that take the time to master a skill", "很尊重肯花时间掌握技能的人"},
-{"respects the development of skill", "看重提高技能"},
+{"respects the development of skill", "看重技艺的精进"},
 {"doesn't care if others take the time to master skills", "不在乎别人是否钻研技能"},
 {"finds the pursuit of skill mastery off-putting", "不喜欢钻研技能"},
 {"believes that the time taken to master a skill is a horrible waste", "觉得钻研技能很浪费时间"},
@@ -231,7 +231,7 @@
 // COMPETITION
 {"holds the idea of competition among the most important and would encourage {p} wherever possible", "觉得竞争最重要，也会鼓励竞争"},
 {"views competition as a crucial driving force in the world", "觉得竞争是推动世界的关键"},
-{"sees competition as reasonably important", "觉得竞争很重要"},
+{"sees competition as reasonably important", "觉得竞争颇为重要"},
 {"doesn't have strong views on competition", "对竞争没什么特别看法"},
 {"sees competition as wasteful and silly", "觉得竞争又浪费又蠢"},
 {"deeply dislikes competition", "很不喜欢竞争"},
@@ -239,7 +239,7 @@
 
 // PERSEVERANCE
 {"believes that perseverance is one of the greatest qualities somebody can have", "觉得坚持是最好的品质之一"},
-{"greatly respects individuals that persevere through their trials and labors", "很尊重在困难中坚持的人"},
+{"greatly respects individuals that persevere through their trials and labors", "十分敬重历尽艰辛仍坚持不懈的人"},
 {"respects perseverance", "看重坚持"},
 {"doesn't think much about the idea of perseverance", "不太在乎坚持"},
 {"sees perseverance in the face of adversity as bull-headed and foolish", "觉得在困难中坚持又固执又蠢"},
@@ -297,5 +297,5 @@
 {"values knowledge", "看重知识"},
 {"doesn't see the attainment of knowledge as important", "不觉得知识重要"},
 {"finds the pursuit of knowledge to be a waste of effort", "觉得追求知识浪费力气"},
-{"thinks the quest for knowledge is a delusional fantasy", "觉得追求知识是妄想"},
+{"thinks the quest for knowledge is a delusional fantasy", "视求知为不切实际的妄想"},
 {"sees the attainment and preservation of knowledge as an offensive enterprise engaged in by arrogant fools", "讨厌获取和保存知识，也觉得做这些事的人很傲慢"},

@@ -204,6 +204,44 @@ void Overlay::render_native_fortress_layer(SDL_Renderer *renderer, NativeFortres
         layout_fortress_creature_fields(renderer);
     }
 
+#ifdef _WIN32
+    // The original DESCRIPTION, not DF's wrapped substrings, is the key
+    // into the complete tooltip catalog. Layout never needs a tab caption,
+    // the first office row or an English word to locate this field.
+    const auto &doc = g_native_info_text.noble_description;
+    if (g_native_info_page == NativeInfoPage::Nobles && doc && !doc->lines.empty() &&
+            !doc->original.empty()) {
+        const auto target = translate_toolbar_tooltip(doc->original, true);
+        std::vector<std::string> lines;
+        std::vector<std::vector<int>> colors;
+        int font_pixels = 0;
+        if (!target.empty() && measure_paragraph_layout(target, doc->width, {}, {},
+                lines, colors, font_pixels) && !lines.empty()) {
+            // DF reserves at most three rows. Keep the entire final phrase
+            // together for the renderer's width fitting on narrow panels.
+            const size_t slots = std::min<size_t>(3, gps_->dimy - doc->y);
+            if (lines.size() > slots) {
+                for (size_t i = slots; i < lines.size(); ++i) lines[slots - 1] += lines[i];
+                lines.resize(slots);
+            }
+            for (size_t i = 0; i < std::max(lines.size(), doc->lines.size()); ++i) {
+                const std::string ink = i < doc->lines.size() ? doc->lines[i] : std::string{};
+                Match field{doc->x, doc->y + int(i), int(ink.size()), kNativeNobleDescriptionRule,
+                    i < lines.size() ? std::move(lines[i]) : std::string{}, ink};
+                field.layout_x = doc->x;
+                field.layout_y = field.y;
+                field.layout_length = doc->width;
+                field.layout_clip_right = doc->x + doc->width;
+                field.layout_left = field.layout_prepared = field.layout_fixed_baseline = true;
+                field.layout_line_height_pixels = gps_->tile_pixel_y;
+                field.layout_foreground_rgb = doc->color;
+                field.language_converted = config_.language == "zh-Hant";
+                prepared_matches_.push_back(std::move(field));
+            }
+        }
+    }
+#endif
+
     // Hide only owned source bytes in this grid, then use the same native
     // base/top tile and anchored-artwork painters as the tutorial layer.
     native_ui_paint_grid(layer, renderer, prepared_matches_);

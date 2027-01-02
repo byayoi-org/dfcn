@@ -1,0 +1,15 @@
+base = "announcements"
+
+# 使用与编译、学习和物品界面相同的程序字段。战报自己处理引号和句末标点。
+[[rulesets]]
+name = "ability"
+[rulesets.rules]
+"{::menu::the_long_night_programs}" = "{::menu::the_long_night_programs}"
+
+[[rulesets]]
+name = "material"
+[rulesets.rules]
+"{::materials::the_long_night}" = "{::materials::the_long_night}"
+"{::menu::the_long_night_programs::program}" = "{::menu::the_long_night_programs::program}"
+"{::creatures::name::the_long_night::coded} {::materials::the_long_night}" = "{::creatures::name::the_long_night::coded}的{::materials::the_long_night}"
+"{::creatures::name::the_long_night::coded}'s {::materials::the_long_night}" = "{::creatures::name::the_long_night::coded}的{::materials::the_long_night}"

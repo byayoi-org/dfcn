@@ -834,6 +834,124 @@ std::optional<std::string> Overlay::translate_arena_numbered_creature(
     return body ? std::optional(unit + "的" + condition + *body) : std::nullopt;
 }
 
+// This is a formatter for a *bound* look record or terrain sheet title.
+// A branch label such as "walkway" alone has no species information.
+// Resolve the tile's plant first, then the part and growths of that RAW.
+std::optional<std::string> Overlay::translate_native_terrain(std::string_view source,
+        const NativeMapHoverContext &context) const {
+    source = trim_view(source);
+    if (source.empty()) return std::nullopt;
+    const auto &plant = context.plant;
+    const auto lookup = [](const std::string &key, const char *ns) {
+        std::vector<size_t> origins;
+        return RULESETS.translate_with_origins(key, ns, origins);
+    };
+    if (plant && config_.compositional_rules) {
+        const auto name = lookup(plant->id, "::plants::the_long_night::raw_name");
+        if (name && !name->empty()) {
+            // The look formatter already filtered the RAWs by host, season
+            // and harvest. Consume only its actual suffixes, from the right:
+            // an authored tree name can itself contain a comma. ViewSheets
+            // normally omits the entire list.
+            auto head = source;
+            std::string tail;
+            while (!head.empty() && !plant->growths.empty()) {
+                const size_t comma = head.rfind(',');
+                const auto field = lower(std::string(trim_view(head.substr(
+                    comma == std::string_view::npos ? 0 : comma + 1))));
+                const auto growth = std::find_if(plant->growths.begin(), plant->growths.end(),
+                    [&](const auto &g) {
+                        return field == lower(g.name) || field == lower(g.plural) ||
+                            (g.plural == "STP" && field == lower(g.name) + "s");
+                    });
+                if (growth == plant->growths.end()) break;
+                const auto fruit = lookup(plant->id + ":" + growth->id,
+                    "::plants::the_long_night::raw_growth");
+                if (!fruit || fruit->empty()) break;
+                if (comma == std::string_view::npos) return *fruit + tail;
+                tail.insert(0, "、" + *fruit);
+                head = trim_view(head.substr(0, comma));
+            }
+            const auto singular = lower(plant->name);
+            const auto part = lower(plant->part);
+            const auto plural = lower(plant->plural);
+            const auto noun = [&](std::string_view field) -> std::optional<std::string> {
+                // The RAW identifies the part, but a standalone part caption
+                // does not contain the name of the plant it belongs to.
+                if (!part.empty() && field == part)
+                    return lookup(part, "::tiles::plants::the_long_night::part");
+                if (field == singular || field == plural) return name;
+                if (part.empty()) return std::nullopt;
+                if (field != singular + " " + part &&
+                        !(part == "thick branches" && field == "thick " + singular + " branches") &&
+                        !(part == "smooth branches" && field == "smooth " + singular + " branches"))
+                    return std::nullopt;
+                auto label = lookup(part, "::tiles::plants::the_long_night::part");
+                if (!label || label->empty()) return std::nullopt;
+                return *name + "·" + *label;
+            };
+            // Qualifiers belong to the original text object, never to the
+            // species ID. Reuse the ordinary tile adjective dictionaries.
+            auto field = lower(std::string(head));
+            if (auto base = noun(field)) return *base + tail;
+            std::string prefix;
+            for (const auto *ns : {"::tiles::^0", "::tiles::^1", "::tiles::^2",
+                    "::tiles::^3", "::tiles::^4", "::tiles::prefix::may_sparse_dense",
+                    "::tiles::prefix::may_dead_dry"}) {
+                const auto space = field.find(' ');
+                if (space == std::string::npos) break;
+                auto word = field.substr(0, space + 1);
+                if (word.front() >= 'a' && word.front() <= 'z') word.front() -= 'a' - 'A';
+                if (auto adjective = lookup(word, ns); adjective && !adjective->empty()) {
+                    prefix += *adjective;
+                    field.erase(0, word.size());
+                }
+            }
+            if (auto base = noun(field)) return prefix + *base + tail;
+            // Preserve named plants, saplings, ramps, tags and other full
+            // terrain productions rather than dropping an unknown affix.
+            if (auto base = RULESETS.translate_tile_description(native_text_to_utf8(head)))
+                return *base + tail;
+        }
+    }
+    if (auto target = exact_literal_translation(source)) return target;
+    if (config_.compositional_rules)
+        return RULESETS.translate_tile_description(native_text_to_utf8(source));
+    return std::nullopt;
+}
+
+void Overlay::append_native_terrain_draw(const NativeDrawnTextRow &draw,
+        std::vector<std::string> &rows, std::vector<Match> &matches) const {
+    if (!draw.address || draw.editable_text || !draw.draw_grid || !draw.draw_clip ||
+            draw.draw_dimx != gps_->dimx || draw.draw_dimy != gps_->dimy ||
+            draw.draw_grid != (draw.top_layer ? gps_->screen_top : gps_->screen) ||
+            draw.y < 0 || size_t(draw.y) >= rows.size() || draw.x < 0 ||
+            size_t(draw.x) + draw.source.size() > rows[draw.y].size()) return;
+    const auto &clip = *draw.draw_clip;
+    if (draw.y < clip.y || draw.y >= clip.y + clip.h || draw.x < clip.x) return;
+    const int end = draw.x + static_cast<int>(draw.source.size());
+    if (end > clip.x + clip.w || std::any_of(matches.begin(), matches.end(),
+            [&](const Match &m) { return m.rule == kNativeTerrainRule && m.x == draw.x &&
+                m.y == draw.y && m.native_map_text_top == draw.top_layer; })) return;
+    // Reserve this writer even on a miss. Generic item/word matchers must
+    // not decompose an untranslated part or consume an authored name.
+    std::fill_n(rows[draw.y].begin() + draw.x, draw.source.size(), ' ');
+    const auto &full = draw.complete_source.empty() ? draw.source : draw.complete_source;
+    const auto target = translate_native_terrain(full, draw.map_hover);
+    if (!target || target->empty() || target->find_first_of("\r\n") != std::string::npos) return;
+    const int right = std::max(end, std::min(clip.x + clip.w, draw.info_title_right));
+    Match m{draw.x, draw.y, end - draw.x, kNativeTerrainRule, *target, draw.source};
+    m.native_map_text_top = draw.top_layer;
+    m.layout_x = draw.x;
+    m.layout_y = draw.y;
+    m.layout_foreground_rgb = draw.foreground_rgb;
+    m.layout_length = right - draw.x;
+    m.layout_clip_right = right;
+    m.layout_prepared = m.layout_left = m.layout_fixed_baseline = true;
+    m.layout_line_height_pixels = gps_->tile_pixel_y;
+    matches.push_back(std::move(m));
+}
+
 // Recovered from the installed PE 53.16 constructor at RVA 0x406860.
 // Its 16-way table at 0x4084e0 selects item, terrain, unit, building,
 // vermin, flow, campfire, item/deposit, item, fire, water, magma, spoor,
@@ -860,11 +978,7 @@ std::optional<std::string> Overlay::translate_map_hover_phrase(std::string_view 
     case NativeMapHoverKind::BuildingItem:
         return item();
     case NativeMapHoverKind::Terrain:
-        if (auto target = exact_literal_translation(source)) return target;
-        if (config_.compositional_rules)
-            if (auto target = RULESETS.translate_tile_description(native_text_to_utf8(source)))
-                return target;
-        return std::nullopt;
+        return translate_native_terrain(source, context);
     case NativeMapHoverKind::Unit: {
         std::string prefix;
         const size_t conflict_identity_at = map_hover_conflict_identity_offset(source);
@@ -1184,6 +1298,12 @@ void Overlay::append_native_map_hover_phrases(std::vector<std::string> &rows,
                     draw.map_hover.kind < NativeMapHoverKind::Item ||
                     draw.source.empty() || draw.x < 0 || draw.y < 0 ||
                     draw.y >= gps_->dimy || (only_y >= 0 && draw.y != only_y)) continue;
+#ifdef _WIN32
+            if (draw.map_hover.kind == NativeMapHoverKind::Terrain) {
+                append_native_terrain_draw(draw, rows, matches);
+                continue;
+            }
+#endif
             const auto source = trim_view(draw.source);
             if (source.empty()) continue;
             const int x = draw.x + static_cast<int>(source.data() - draw.source.data());

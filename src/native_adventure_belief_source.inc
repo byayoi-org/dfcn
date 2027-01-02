@@ -1,7 +1,13 @@
-// The background hover producer keeps all wrapped rows in the selected
-// character sheet. Its renderer may stop at the screen bottom, so visible
-// punctuation or the last drawn row cannot establish the complete source.
-static bool native_adventure_belief_raw_singular(int16_t race, int16_t caste,
+// The active column persists across tabs; it cannot identify Background.
+static bool native_adventure_background_active(uintptr_t sheet) {
+    int32_t submode = -1;
+    return sheet && native_history_copy(native_history_object_member(sheet,
+        "setup_character_info", "sub_mode", sizeof(submode)), submode) && submode == 9;
+}
+
+// The sheet header and belief description both use the caste singular,
+// falling back to the race singular when the caste supplies none.
+static bool native_adventure_raw_singular(int16_t race, int16_t caste,
         std::string &result) {
     result.clear();
     NativeBorrowedVector<uintptr_t> creatures;
@@ -79,7 +85,7 @@ static bool native_adventure_belief_objects(NativeAdventureBeliefCache &cache) {
         cache.figure_flags = (deity ? 4u : 0u) | (force ? 8u : 0u);
         cache.figure_sex = sex;
         if (!deity && !force && cache.figure_race != -1) {
-            if (!native_adventure_belief_raw_singular(cache.figure_race, caste,
+            if (!native_adventure_raw_singular(cache.figure_race, caste,
                     cache.creature_singular)) return false;
         } else {
             NativeHistoryName name;
@@ -181,6 +187,9 @@ static bool native_adventure_belief_objects(NativeAdventureBeliefCache &cache) {
     return true;
 }
 
+// The background hover producer keeps all wrapped rows in the selected
+// character sheet. Its renderer may stop at the screen bottom, so visible
+// punctuation or the last drawn row cannot establish the complete source.
 static std::optional<NativeAdventureBeliefCache> native_adventure_belief_cache() {
     const uintptr_t screen = native_current_viewscreen();
     if (!screen || !native_history_object_is(screen, "viewscreen_setupadventurest"))

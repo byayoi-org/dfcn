@@ -37,6 +37,32 @@ std::optional<std::string> Overlay::translate_inventory_item_name(
     // A complete written-title production owns its subject meanings before
     // generic equipment/description segmentation can reinterpret its words.
     if (auto target = translate_written_item_caption(source); complete(target)) return target;
+    // Adventure supplies one item name but no item_type. For a registered
+    // model, try the same complete RAW families as the embark list before
+    // the arena parser lowercases and splits material, modifiers and noun.
+    // A model alone never selects a family: the entire phrase must match.
+    const size_t last_space = source.rfind(' ');
+    if (config_.compositional_rules && last_space != std::string_view::npos &&
+            source.find('-', last_space) != std::string_view::npos &&
+            RULESETS.has_rules("::catalog::identifier")) {
+        auto target = memoize_item_translation("inventory-model|" + std::string(source),
+            [&]() -> std::optional<std::string> {
+                std::vector<size_t> origins;
+                const auto model = RULESETS.translate_with_origins(
+                    std::string(source.substr(last_space + 1)), "::catalog::identifier", origins);
+                if (!model || model->empty()) return std::nullopt;
+                const auto original = native_text_to_utf8(source);
+                for (const char *scope : {"::items::weapon", "::items::helm", "::items::gloves",
+                        "::items::armor", "::items::shoes", "::items::pants", "::items::shield",
+                        "::items::ammo", "::items::tool", "::items::trapcomp"}) {
+                    auto item = RULESETS.translate_with_origins(original, scope, origins);
+                    if (item && item->find(*model) != std::string::npos && complete(item))
+                        return item;
+                }
+                return std::nullopt;
+            });
+        if (target) return target;
+    }
     if (auto target = translate_wood_item_caption(source)) return target;
     if (auto target = translate_item_caption_grammar(source)) return target;
     if (auto target = translate_arena_equipment_source_phrase(source); complete(target))

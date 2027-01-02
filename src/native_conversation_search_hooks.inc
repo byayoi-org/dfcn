@@ -104,22 +104,88 @@ static bool join_native_conversation_strings(const unsigned char *entry,
     return true;
 }
 
-static std::optional<std::string> capture_native_conversation_artifact_name(
-        const unsigned char *entry) {
-    // SPREAD_RUMOR: both PE dispatchers use choice+8 as entity_event*.
-    // Its type getter (reference bbb20) reads +24; rumor 25..33 all
-    // carry their artifact ID at +0. Missing destination objects can leave
-    // only keywords, so preserve the original name before unique-word loss.
+// SPREAD_RUMOR: both PE dispatchers use choice+8 as entity_event*.
+// The type getter reads +24. The caption alone cannot tell a figure,
+// organization and artifact apart; all three use "'s presence in".
+static uintptr_t native_conversation_rumor(const unsigned char *entry, int32_t &rumor_type) {
     uintptr_t choice = 0, rumor = 0;
-    int32_t type = -1, rumor_type = -1, artifact_id = -1;
+    int32_t type = -1;
     if (!native_history_copy(reinterpret_cast<uintptr_t>(entry), choice) ||
             !choice || choice > UINTPTR_MAX - 0x10 ||
             !native_history_copy(choice, type) || type != 13 ||
             !native_history_copy(choice + 8, rumor) ||
             !rumor || rumor > UINTPTR_MAX - 0x28 ||
-            !native_history_copy(rumor + 0x24, rumor_type) ||
-            rumor_type < 25 || rumor_type > 33 ||
-            !native_history_copy(rumor, artifact_id) || artifact_id < 0) return std::nullopt;
+            !native_history_copy(rumor + 0x24, rumor_type)) return 0;
+    return rumor;
+}
+
+// The office is *not* part of the search words. The chooser uses the
+// appointee's gendered singular, falling back to the neutral singular, and
+// can replace the employer with a jurisdiction in the displayed caption.
+static void capture_native_conversation_office(Overlay::ConversationRumor &value,
+        int32_t assignment_id) {
+    const uintptr_t base = native_history_profile_base();
+    uintptr_t position = 0;
+    if (!capture_native_history_assignment_position(base, value.second_id,
+            assignment_id, position) || !position) return;
+    const auto figure = native_history_find_subject(base, NativeHistoryObjectKind::Figure, value.first_id);
+    int8_t sex = -1;
+    if (figure) native_history_copy(figure + 6, sex);
+    if (sex == 0 || sex == 1)
+        native_history_copy_string(position + (sex == 0 ? 0xd8 : 0x118), value.office);
+    if (value.office.empty()) native_history_copy_string(position + 0x98, value.office);
+    const auto entity = native_history_find_subject(base, NativeHistoryObjectKind::Entity, value.second_id);
+    uintptr_t assignment = 0;
+    NativeHistoryEventData context;
+    if (entity && native_history_material_find_id(entity + 0x1110, 0, assignment_id, assignment) &&
+            assignment && native_history_page_position_site(entity, assignment, position, context))
+        value.position_site = context.fields.at("position_site").front();
+}
+
+static void capture_native_conversation_rumor(uintptr_t rumor, int32_t type,
+        std::string_view caption, Overlay::ConversationRumors &rumors) {
+    if (caption.empty() || type < 0 || type > 24 || type == 2 || (type >= 13 && type <= 15)) return;
+    std::array<int32_t, 4> ids;
+    if (!native_history_copy(rumor, ids) || ids[0] < 0) return;
+    Overlay::ConversationRumor value;
+    value.type = type;
+    value.first_id = ids[0];
+    // Succession +4 is the former holder (not printed). Diplomacy and
+    // succession use +8 for the other organization, not the +4 site slot.
+    if (type != 1) value.second_id = (type == 16 || type >= 18) ? ids[2] : ids[1];
+    if (type == 4 && ids[1] < 0) value.region_id = ids[2];
+    if (type == 16) capture_native_conversation_office(value, ids[3]);
+    auto [found, inserted] = rumors.try_emplace(normalize_utterance(caption), value);
+    // A spelling collision is not permission to substitute the first owner.
+    if (!inserted && found->second != value) found->second = {};
+}
+
+static std::optional<NativeHistoryName> native_conversation_rumor_name(
+        NativeHistoryObjectKind kind, int32_t id) {
+    using Kind = NativeHistoryObjectKind;
+    const auto base = native_history_profile_base();
+    const auto object = native_history_find_subject(base, kind, id);
+    if (!object) return std::nullopt;
+    const auto address = kind == Kind::Figure || kind == Kind::Entity
+        ? native_history_object_member(object, kind == Kind::Figure ? "historical_figure" :
+            "historical_entity", "name.first_name", sizeof(NativeString)) : object;
+    NativeHistoryName name;
+    if (!address || !capture_native_history_name(base, address, name) || !name.has_name)
+        return std::nullopt;
+    if (kind == Kind::Figure && name.first_name.empty())
+        capture_native_history_original_name(base, address, name.native_name);
+    if (kind == Kind::Entity)
+        capture_native_history_entity_name_context(base, object, name, true, nullptr, true);
+    if (kind == Kind::Site)
+        capture_native_history_site_name_context(base, object, name, true);
+    return name;
+}
+
+static std::optional<std::string> capture_native_conversation_artifact_name(uintptr_t rumor) {
+    // Rumors 25..33 all carry their artifact ID at +0. Missing destination
+    // objects can leave only keywords, so preserve the original name.
+    int32_t artifact_id = -1;
+    if (!native_history_copy(rumor, artifact_id) || artifact_id < 0) return std::nullopt;
     const uintptr_t base = native_history_profile_base();
     const uintptr_t artifact = native_history_find_subject(
         base, NativeHistoryObjectKind::Artifact, artifact_id);
@@ -180,6 +246,7 @@ static bool capture_native_conversation_choices(void *raw_entries, size_t count)
     const auto *entries = static_cast<unsigned char *const *>(raw_entries);
     std::vector<std::pair<std::string, std::string>> choices;
     std::vector<std::pair<std::string, std::string>> artifact_names;
+    Overlay::ConversationRumors rumors;
     choices.reserve(count);
     size_t total_bytes = 0;
     bool collection_changed = false;
@@ -192,14 +259,21 @@ static bool capture_native_conversation_choices(void *raw_entries, size_t count)
         total_bytes += caption.size() + keywords.size();
         if (total_bytes > (1u << 22)) return invalid();
         collection_changed |= capture_native_existing_conversation_collection(entry, caption);
-        if (const auto artifact = capture_native_conversation_artifact_name(entry))
-            artifact_names.emplace_back(keywords, *artifact);
+        int32_t type = -1;
+        if (const auto rumor = native_conversation_rumor(entry, type)) {
+            if (type >= 0 && type < 25)
+                capture_native_conversation_rumor(rumor, type, caption, rumors);
+            else if (type >= 25 && type <= 33) {
+                if (const auto artifact = capture_native_conversation_artifact_name(rumor))
+                    artifact_names.emplace_back(keywords, *artifact);
+            }
+        }
         choices.emplace_back(std::move(caption), std::move(keywords));
     }
     // Equal displayed text can acquire a different typed collection binding.
     // Clear the existing semantic cache before recapturing that same content.
     if (collection_changed) g_overlay.clear_conversation_choices();
-    g_overlay.capture_conversation_choices(choices, artifact_names);
+    g_overlay.capture_conversation_choices(choices, artifact_names, std::move(rumors));
     return true;
 }
 

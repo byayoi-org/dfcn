@@ -1,0 +1,166 @@
+base = "menu::the_long_night"
+
+[[rulesets]]
+[rulesets.rules]
+# The reaction and the consumable share a NAME. Only a job takes the verb.
+"{schematic}" = "制造{schematic}"
+"{::menu::the_long_night_printer}" = "{::menu::the_long_night_printer}"
+"Disassemble light structure into scrap" = "拆解轻型结构，回收古代合金"
+"Disassemble median structure into scrap" = "拆解中型结构，回收古代合金"
+"Disassemble heavy structure into scrap" = "拆解重型结构，回收古代合金"
+"Weave Metal Mesh" = "编织金属网"
+"Extract Energy From Protoplasm" = "从原生质中提取能量"
+"Extract Energy From Energetic Compound" = "从含能化合物中提取能量"
+"Manufacture Chemical Pack" = "制造化学剂包"
+"Process Factory Oil" = "加工工厂油料"
+"grow hyperbiological materials" = "培育超生体材料"
+"harvest hardlight from hardlight life" = "从硬光生命体采集硬光"
+"craft {::items::instrument::ln_instrument}" = "制作{::items::instrument::ln_instrument}"
+"weave crude polymer" = "编织粗制聚合物"
+"woven polymer into flexible polymer" = "将编织聚合物改织成柔性聚合物"
+"woven polymer into reactive polymer" = "将编织聚合物改织成反应型聚合物"
+"woven polymer into rugged polymer" = "将编织聚合物改织成耐磨聚合物"
+"woven polymer into ballistic polymer" = "将编织聚合物改织成防弹聚合物"
+"woven polymer into thermal polymer" = "将编织聚合物改织成隔热聚合物"
+"woven polymer into laminate polymer" = "将编织聚合物改织成层压聚合物"
+"Breed N-Matter" = "培育Ｎ物质"
+"Butcher N-Matter" = "分解Ｎ物质，回收原料"
+"Infuse Hyper-Technology" = "注入超级科技"
+"infuse hypertechnology" = "注入超级科技"
+# Keep the displayed material count independent of the program tier: the
+# author labels both tiers 8 and 9 with (80). Never recompute that number.
+"({#digits}) N-Core- Inductive- {core_size}" = "（{#digits}）{core_size}感应式Ｎ核心"
+"({#digits}) Blank Tier-{::items::tool::ln_tier} Transmutation Program" = "（{#digits}）空白{::items::tool::ln_tier}级嬗变程序"
+"Firewall-1 Datachip" = "一级防火墙数据芯片"
+"Firewall-2 Datachip" = "二级防火墙数据芯片"
+"Firewall-3 Datachip" = "三级防火墙数据芯片"
+"{site} {crop} Farm" = "{site}{crop}农场"
+"{site} {product} Microfactory" = "{site}{product}微型工厂"
+"make plastic gel" = "制作塑料凝胶"
+"make plastic jug" = "制作塑料壶"
+"make plastic bricks" = "制作塑料砖"
+"make plastic statue" = "制作塑料雕像"
+"make large plastic pot" = "制作塑料大罐"
+"make plastic crafts" = "制作塑料工艺品"
+"glaze plastic jug" = "给塑料壶上釉"
+"glaze plastic statue" = "给塑料雕像上釉"
+"glaze large plastic pot" = "给塑料大罐上釉"
+"glaze plastic craft" = "给塑料工艺品上釉"
+"make plastic hive" = "制作塑料蜂箱"
+"make cloth bed" = "制作布床"
+"process blocks to packets" = "将块材加工成材料包"
+"create power pack" = "制作动力包"
+"make multitool" = "制作多功能工具"
+"make portable refinery" = "制作便携精炼机"
+"make portable synthesizer" = "制作便携合成器"
+"make portable mass printer" = "制作便携物质打印机"
+"synthesize drink" = "合成饮品"
+"sew {::items::the_long_night::tarp_length} body tarp" = "缝制{::items::the_long_night::tarp_length}披布"
+"sew sparse body wraps" = "缝制稀疏裹身布"
+"sew modest body wraps" = "缝制普通裹身布"
+"sew dense body wraps" = "缝制密实裹身布"
+"sew short close-fit hood" = "缝制短款贴身兜帽"
+"sew long close-fit hood" = "缝制长款贴身兜帽"
+"sew short loose-fit hood" = "缝制短款宽松兜帽"
+"sew long loose-fit hood" = "缝制长款宽松兜帽"
+"sew turban" = "缝制头巾"
+"sew small turban" = "缝制小头巾"
+"sew large turban" = "缝制大头巾"
+
+[[rulesets]]
+name = "category"
+[rulesets.rules]
+"Architecture Disassembling" = "拆解建筑结构"
+"Antiviral Software" = "防病毒软件"
+"N-matter Breeding" = "Ｎ物质培育"
+"Blank Tablets" = "空白片剂"
+"Polymer Reweaving" = "聚合物再编织"
+"Farm Kits" = "农场套件"
+"Factory Kits" = "工厂套件"
+"refinery options" = "精炼机选项"
+"synthesizer options" = "合成器选项"
+"device construction" = "制造设备"
+"Skincraft" = "皮革加工"
+"Stonecraft" = "石雕"
+"bonecraft" = "骨雕"
+"Carpentry" = "木工"
+"Instruments" = "乐器"
+"Decoration" = "装饰"
+"N-life schematic" = "Ｎ生命体蓝图"
+"3D printer- ammo" = "三维打印：弹药"
+"3D printer- general" = "三维打印：通用物品"
+"3D printer- arm armor" = "三维打印：臂甲"
+"3D printer- body armor" = "三维打印：躯干甲"
+"3D printer- head armor" = "三维打印：头盔"
+"3D printer- leg armor" = "三维打印：腿甲"
+"3D printer- mask armor" = "三维打印：面甲"
+"3D printer- shields" = "三维打印：盾牌"
+"3D printer- light melee" = "三维打印：轻型近战武器"
+"3D printer- heavy melee" = "三维打印：重型近战武器"
+"3D printer- light ranged" = "三维打印：轻型远程武器"
+"3D printer- heavy ranged" = "三维打印：重型远程武器"
+
+[[rulesets]]
+name = "schematic"
+[rulesets.rules]
+"Schematic - {blueprint_body}" = "蓝图：{blueprint_body}"
+# MEAT_NAME appends s after the complete caste ID, not after the root noun.
+"Schematic - {blueprint_body}s" = "蓝图：{blueprint_body}"
+
+[[rulesets]]
+name = "blueprint_body"
+[rulesets.rules]
+# Use the same four fields as the creature ID; keep leading zeroes, the
+# experimental prefix, phenotype and weapon loadout, in the original order.
+"{::creatures::name::the_long_night::single_root} {blueprint_class}{::creatures::name::the_long_night::experiment}{#digits}{::creatures::name::the_long_night::variant}{::creatures::name::the_long_night::loadout}" = "{::creatures::name::the_long_night::single_root}{blueprint_class}{::creatures::name::the_long_night::experiment}{#digits}{::creatures::name::the_long_night::variant}{::creatures::name::the_long_night::loadout}"
+"{::creatures::name::the_long_night::singular}" = "{::creatures::name::the_long_night::singular}"
+
+# Specific transformation targets are sophonts, deviants and avatars.
+# The size identifies the required core; the literal code remains searchable
+# and can be compared with the source creature, secret and produced schematic.
+[[rulesets]]
+name = "blueprint_class"
+[rulesets.rules]
+"ID-MDM-SPNT-" = "（中型·智性体） ID-MDM-SPNT-"
+"ID-MDM-DVNT-" = "（中型·离群型） ID-MDM-DVNT-"
+"ID-LRG-SPNT-" = "（大型·智性体） ID-LRG-SPNT-"
+"ID-LRG-DVNT-" = "（大型·离群型） ID-LRG-DVNT-"
+"ID-HGE-SPNT-" = "（巨型·智性体） ID-HGE-SPNT-"
+"ID-HGE-DVNT-" = "（巨型·离群型） ID-HGE-DVNT-"
+"ID-GNT-AVTR-" = "（超巨型·化身） ID-GNT-AVTR-"
+"ID-TTN-AVTR-" = "（泰坦级·化身） ID-TTN-AVTR-"
+
+[[rulesets]]
+name = "core_size"
+[rulesets.rules]
+"Medium" = "中型"
+"Large" = "大型"
+"Huge" = "巨型"
+"Gigantic" = "超巨型"
+"Titanic" = "泰坦级"
+
+[[rulesets]]
+name = "site"
+[rulesets.rules]
+"Indoor" = "室内"
+"Outdoor" = "露天"
+
+[[rulesets]]
+name = "crop"
+[rulesets.rules]
+"Algae" = "藻类"
+"Fungus" = "真菌"
+"Vermin" = "害虫"
+"Grub" = "蛴螬"
+"Bread" = "面包"
+"Fish" = "鱼类"
+"Vegetable" = "蔬菜"
+"Fruit" = "水果"
+"Meat" = "肉类"
+
+[[rulesets]]
+name = "product"
+[rulesets.rules]
+"Fiber" = "纤维"
+"Laminate" = "层压板"
+"Oil" = "油料"

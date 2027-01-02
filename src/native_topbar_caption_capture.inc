@@ -6,6 +6,8 @@ static void capture_native_bounded_panel_caption(graphicst *graphics,
         uintptr_t native_caller, Draw &&draw) {
     NativeInputCallbackScope callback;
     const bool topbar = graphics && graphics == g_native_topbar_write_graphics;
+    const bool map_hover = graphics && graphics == g_native_map_hover_write_graphics;
+    const bool civilization = graphics && graphics == g_native_embark_civilization_write_graphics;
     NativeTopbarSiteClip site_clip(graphics, native_caller,
         topbar && g_overlay.translation_enabled());
     NativeDrawnTextRow row;
@@ -16,10 +18,8 @@ static void capture_native_bounded_panel_caption(graphicst *graphics,
     uint64_t epoch = 0;
     try {
         const bool designation = graphics && graphics == g_native_designation_write_graphics;
-        const bool civilization = graphics && graphics == g_native_embark_civilization_write_graphics;
         const bool petitions = graphics && graphics == g_native_petitions_write_graphics;
         const bool petition = graphics && graphics == g_native_petition_write_graphics;
-        const bool map_hover = graphics && graphics == g_native_map_hover_write_graphics;
         auto &pending = map_hover ? native_map_hover_clipped_pending()
             : designation ? native_designation_clipped_pending()
             : civilization ? native_embark_civilization_clipped_pending()
@@ -56,10 +56,15 @@ static void capture_native_bounded_panel_caption(graphicst *graphics,
                 submitted.find_first_of("\r\n") == std::string_view::npos &&
                 submitted.find('\0') == std::string_view::npos) {
             row.complete_source.assign(submitted);
-            // The top bar consumes the actual NativeString while it is live.
-            // Keep its submitted bytes separately from the full pre-shortening
-            // source; never reconstruct either from the rendered characters.
-            if (topbar) row.source.assign(submitted);
+            // Keep the bounded writer's mask separate from its full title.
+            if (topbar || civilization || map_hover) {
+                auto ink = submitted;
+#ifdef _WIN32
+                std::optional<NativeHistoryPageString> storage;
+                if (civilization || map_hover) ink = native_addst_ink(source, submitted, width, storage);
+#endif
+                if (!ink.empty()) row.source.assign(ink);
+            }
             if (shortened.owner == source && shortened.epoch == epoch &&
                     shortened.visible == submitted && !shortened.complete.empty())
                 row.complete_source = std::move(shortened.complete);
@@ -74,6 +79,10 @@ static void capture_native_bounded_panel_caption(graphicst *graphics,
             row.caption_source = true;
             row.top_layer = top_layer;
             row.native_caller = native_caller;
+#ifdef _WIN32
+            if (civilization)
+                row.embark_ruler = capture_native_embark_ruler(native_caller, row.address);
+#endif
             if (map_hover) {
                 row.map_hover = native_map_hover_context_for_draw(graphics, source, native_caller);
                 if (row.map_hover.kind == NativeMapHoverKind::Spoor)
@@ -121,8 +130,8 @@ static void capture_native_bounded_panel_caption(graphicst *graphics,
             native_designation_submit_span(first, y, last - first);
         row.x = first;
         row.y = y;
-        if (topbar) {
-            // All top-bar writers use left-justified addst. The native cursor
+        if (topbar || civilization || map_hover) {
+            // These writers submit their own strings. The native cursor
             // and clip supply geometry only; even an overwritten label keeps
             // its complete source and its own translation.
             const size_t offset = static_cast<size_t>(first - x);
